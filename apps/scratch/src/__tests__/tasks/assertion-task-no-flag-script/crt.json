@@ -1,0 +1,10 @@
+{
+  "allowedBlocks": {
+    "motion_movesteps": 6
+  },
+  "freezeStateByBlockId": {
+    "4_e9[GL:|#*oG]X]FdQm": "frozen"
+  },
+  "taskBlockIds": {},
+  "maximumExecutionTimeInMs": 1000
+}
