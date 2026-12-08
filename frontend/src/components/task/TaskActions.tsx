@@ -1,5 +1,5 @@
 import { defineMessages, useIntl } from "react-intl";
-import { LuDownload, LuTrash } from "react-icons/lu";
+import { LuCopy, LuDownload, LuTrash } from "react-icons/lu";
 import { useState } from "react";
 import { useRouter } from "next/router";
 import {
@@ -18,8 +18,13 @@ import { TaskType } from "@/api/collimator/generated/models";
 import DropdownMenu from "../DropdownMenu";
 import { toaster } from "../Toaster";
 import { Modal } from "../form/Modal";
+import CopyTaskModal from "../modals/CopyTaskModal";
 
 const messages = defineMessages({
+  copyTask: {
+    id: "TaskActions.copyTask",
+    defaultMessage: "Copy Task",
+  },
   deleteTask: {
     id: "TaskActions.deleteTask",
     defaultMessage: "Delete Task",
@@ -72,6 +77,7 @@ const TaskActions = ({
   const deleteTask = useDeleteTask();
   const isCreatorOrAdmin = useIsCreatorOrAdmin(task.creatorId);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
 
   const getTaskExportFilename = (taskType: TaskType): string => {
     switch (taskType) {
@@ -140,6 +146,15 @@ const TaskActions = ({
         >
           {intl.formatMessage(taskMessages.exportTask)}
         </DropdownMenu.Item>
+        {isCreatorOrAdmin && (
+          <DropdownMenu.Item
+            onClick={() => setIsCopyModalOpen(true)}
+            icon={<LuCopy />}
+            testId={`task-${task.id}-copy-button`}
+          >
+            {intl.formatMessage(messages.copyTask)}
+          </DropdownMenu.Item>
+        )}
         {isCreatorOrAdmin && !task.isInUse && (
           <DropdownMenu.Item
             onClick={() => setIsDeleteModalOpen(true)}
@@ -160,6 +175,11 @@ const TaskActions = ({
         onConfirm={handleDeleteConfirm}
         open={isDeleteModalOpen}
         onOpenChange={(details) => setIsDeleteModalOpen(details.open)}
+      />
+      <CopyTaskModal
+        isOpen={isCopyModalOpen}
+        onClose={() => setIsCopyModalOpen(false)}
+        task={task}
       />
     </>
   );

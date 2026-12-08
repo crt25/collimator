@@ -250,6 +250,73 @@ export class TasksService {
     });
   }
 
+  async copy(
+    id: TaskId,
+    title: string,
+    creatorId: number,
+  ): Promise<TaskWithoutData> {
+    return this.prisma.$transaction(async (tx) => {
+      const source = await tx.task.findUniqueOrThrow({
+        where: { id, deletedAt: null },
+        include: {
+          referenceSolutions: {
+            where: { deletedAt: null },
+            include: {
+              solution: { select: { data: true, mimeType: true, hash: true } },
+              tests: { where: { deletedAt: null } },
+            },
+          },
+        },
+      });
+
+      const createdTask = await tx.task.create({
+        data: {
+          title,
+          description: source.description,
+          type: source.type,
+          data: source.data,
+          mimeType: source.mimeType,
+          isPublic: false,
+          creatorId,
+        },
+        select: { id: true },
+      });
+
+      const copied = await tx.task.update({
+        where: { id: createdTask.id },
+        data: {
+          referenceSolutions: {
+            create: source.referenceSolutions.map((referenceSolution) => ({
+              title: referenceSolution.title,
+              description: referenceSolution.description,
+              isInitial: referenceSolution.isInitial,
+              tests: {
+                create: referenceSolution.tests.map((test) => ({
+                  identifier: test.identifier,
+                  name: test.name,
+                  contextName: test.contextName,
+                  passed: test.passed,
+                })),
+              },
+              solution: {
+                create: {
+                  taskId: createdTask.id,
+                  data: referenceSolution.solution.data,
+                  mimeType: referenceSolution.solution.mimeType,
+                  hash: referenceSolution.solution.hash,
+                },
+              },
+            })),
+          },
+        },
+        omit: omitData,
+      });
+
+      this.logger.log(`Copied task (id: ${id}) to new task (id: ${copied.id})`);
+      return copied;
+    });
+  }
+
   async update(
     id: TaskId,
     task: TaskUpdateInput,
