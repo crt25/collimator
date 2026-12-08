@@ -530,6 +530,27 @@
   "CopyLessonModal.title": {
     "message": "Copier une leçon existante"
   },
+  "CopyTaskModal.copyButton": {
+    "message": "Copier"
+  },
+  "CopyTaskModal.copyError": {
+    "message": "La copie de l'activité a échoué. Veuillez réessayer."
+  },
+  "CopyTaskModal.copySuccess": {
+    "message": "Activité copiée avec succès"
+  },
+  "CopyTaskModal.defaultTitle": {
+    "message": "Copie de {title}"
+  },
+  "CopyTaskModal.goToTask": {
+    "message": "Aller à l'activité"
+  },
+  "CopyTaskModal.title": {
+    "message": "Copier l'activité"
+  },
+  "CopyTaskModal.titleLabel": {
+    "message": "Titre"
+  },
   "CreateClass.errorMessage": {
     "message": "Une erreur est survenue lors de la création de la nouvelle leçon. Veuillez essayer de sauvegarder à nouveau !"
   },
@@ -1115,6 +1136,9 @@
   },
   "Task.sessionMenu.heading.title": {
     "message": "{sessionName} - Activités"
+  },
+  "TaskActions.copyTask": {
+    "message": "Copier l'activité"
   },
   "TaskActions.deleteConfirmation.body": {
     "message": "Êtes-vous sûr ? Cette action ne peut pas être annulée ensuite."

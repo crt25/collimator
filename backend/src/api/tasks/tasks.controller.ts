@@ -43,6 +43,7 @@ import {
   ExistingTaskDto,
   UpdateTaskDto,
   DeletedTaskDto,
+  CopyTaskDto,
   TaskId,
 } from "./dto";
 import {
@@ -381,6 +382,26 @@ export class TasksController {
       }
       throw error;
     }
+  }
+
+  @Post(":id/copy")
+  @ApiCreatedResponse({ type: ExistingTaskDto })
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async copy(
+    @AuthenticatedUser() user: User,
+    @Param("id", ParseIntPipe) id: TaskId,
+    @Body() copyTaskDto: CopyTaskDto,
+  ): Promise<ExistingTaskDto> {
+    const isAuthorized = await this.authorizationService.canCopyTask(user, id);
+
+    if (!isAuthorized) {
+      throw new ForbiddenException();
+    }
+
+    const task = await this.tasksService.copy(id, copyTaskDto.title, user.id);
+    return ExistingTaskDto.fromQueryResult({ ...task, isInUse: false });
   }
 
   @Delete(":id")

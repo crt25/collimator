@@ -623,6 +623,52 @@
       "value": "Copier une leçon existante"
     }
   ],
+  "CopyTaskModal.copyButton": [
+    {
+      "type": 0,
+      "value": "Copier"
+    }
+  ],
+  "CopyTaskModal.copyError": [
+    {
+      "type": 0,
+      "value": "La copie de l'activité a échoué. Veuillez réessayer."
+    }
+  ],
+  "CopyTaskModal.copySuccess": [
+    {
+      "type": 0,
+      "value": "Activité copiée avec succès"
+    }
+  ],
+  "CopyTaskModal.defaultTitle": [
+    {
+      "type": 0,
+      "value": "Copie de "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "CopyTaskModal.goToTask": [
+    {
+      "type": 0,
+      "value": "Aller à l'activité"
+    }
+  ],
+  "CopyTaskModal.title": [
+    {
+      "type": 0,
+      "value": "Copier l'activité"
+    }
+  ],
+  "CopyTaskModal.titleLabel": [
+    {
+      "type": 0,
+      "value": "Titre"
+    }
+  ],
   "CreateClass.errorMessage": [
     {
       "type": 0,
@@ -2302,6 +2348,12 @@
     {
       "type": 0,
       "value": " - Activités"
+    }
+  ],
+  "TaskActions.copyTask": [
+    {
+      "type": 0,
+      "value": "Copier l'activité"
     }
   ],
   "TaskActions.deleteConfirmation.body": [

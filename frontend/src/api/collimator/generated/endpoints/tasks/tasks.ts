@@ -7,6 +7,7 @@
  */
 import { fetchApi } from "../../../../fetch";
 import type {
+  CopyTaskDto,
   CreateTaskDto,
   DeletedTaskDto,
   ExistingTaskDto,
@@ -241,5 +242,22 @@ export const tasksControllerDownloadOneV0 = async (
   return fetchApi<void>(getTasksControllerDownloadOneV0Url(id, params), {
     ...options,
     method: "GET",
+  });
+};
+
+export const getTasksControllerCopyV0Url = (id: number) => {
+  return `/api/v0/tasks/${id}/copy`;
+};
+
+export const tasksControllerCopyV0 = async (
+  id: number,
+  copyTaskDto: CopyTaskDto,
+  options?: RequestInit,
+): Promise<ExistingTaskDto> => {
+  return fetchApi<ExistingTaskDto>(getTasksControllerCopyV0Url(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(copyTaskDto),
   });
 };
