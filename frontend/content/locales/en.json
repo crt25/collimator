@@ -903,6 +903,12 @@
   "TaskActions.taskIsAlreadyInUseMessage": {
     "message": "This task cannot be deleted because it is currently in use by one or more classes."
   },
+  "TaskDetail.solutionSelectLabel": {
+    "message": "Show"
+  },
+  "TaskDetail.taskOption": {
+    "message": "Task"
+  },
   "TaskDetail.title": {
     "message": "Task - {title}"
   },

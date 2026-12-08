@@ -1143,6 +1143,12 @@
   "TaskActions.taskIsAlreadyInUseMessage": {
     "message": "Impossible de supprimer cette tâche : elle est actuellement utilisée par une ou plusieurs classes."
   },
+  "TaskDetail.solutionSelectLabel": {
+    "message": "Afficher"
+  },
+  "TaskDetail.taskOption": {
+    "message": "Activité"
+  },
   "TaskDetail.title": {
     "message": "Activité - {title}"
   },
