@@ -537,7 +537,7 @@ class Blocks extends React.Component<Props, State> {
       addBlockConfigButtons(this.props.vm, this.blocks, this.props.canEditTask);
 
       if (!this.props.canEditTask) {
-        freezeTaskBlocks(this.props.vm, this.blocks);
+        freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
       }
     }
   }
@@ -642,7 +642,7 @@ class Blocks extends React.Component<Props, State> {
     if (this.blocks && !this.props.canEditTask) {
       // the project is frequently reloaded in dev mode,
       // so we need to re-freeze the blocks on reload.
-      freezeTaskBlocks(this.props.vm, this.blocks);
+      freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
     }
   };
 
