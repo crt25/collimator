@@ -801,6 +801,12 @@ class Blocks extends React.Component<Props, State> {
     }
     this.reAttachWorkspaceListeners();
 
+    // With restricted blocks the toolbox xml can be identical between sprites, so
+    // componentDidUpdate skips the update. Always update to refresh the sprite's
+    // variables in the palette (the draggable block list next to the categories,
+    // called the "flyout" in Blockly) and re-freeze the new blocks.
+    this.requestToolboxUpdate();
+
     if (
       this.props.vm.editingTarget &&
       this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]
