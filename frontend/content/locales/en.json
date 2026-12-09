@@ -290,6 +290,27 @@
   "CopyLessonModal.title": {
     "message": "Copy existing lesson"
   },
+  "CopyTaskModal.copyButton": {
+    "message": "Copy"
+  },
+  "CopyTaskModal.copyError": {
+    "message": "Failed to copy task. Please try again."
+  },
+  "CopyTaskModal.copySuccess": {
+    "message": "Task copied successfully"
+  },
+  "CopyTaskModal.defaultTitle": {
+    "message": "Copy of {title}"
+  },
+  "CopyTaskModal.goToTask": {
+    "message": "Go to task"
+  },
+  "CopyTaskModal.title": {
+    "message": "Copy task"
+  },
+  "CopyTaskModal.titleLabel": {
+    "message": "Title"
+  },
   "CreateClass.errorMessage": {
     "message": "There was an error creating the new Class. Please try to save again!"
   },
@@ -875,6 +896,9 @@
   },
   "Task.sessionMenu.heading.title": {
     "message": "{sessionName} - Tasks"
+  },
+  "TaskActions.copyTask": {
+    "message": "Copy Task"
   },
   "TaskActions.deleteConfirmation.body": {
     "message": "Are you sure? You can't undo this action afterwards."
