@@ -2358,6 +2358,18 @@
       "value": "Impossible de supprimer cette tâche : elle est actuellement utilisée par une ou plusieurs classes."
     }
   ],
+  "TaskDetail.solutionSelectLabel": [
+    {
+      "type": 0,
+      "value": "Afficher"
+    }
+  ],
+  "TaskDetail.taskOption": [
+    {
+      "type": 0,
+      "value": "Activité"
+    }
+  ],
   "TaskDetail.title": [
     {
       "type": 0,
