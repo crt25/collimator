@@ -1,6 +1,7 @@
 import { AstNodeType, GeneralAst } from "src/ast/types/general-ast";
 import {
   ActorNode,
+  StatementNode,
   StatementNodeType,
 } from "src/ast/types/general-ast/ast-nodes";
 import { ExpressionNodeType } from "src/ast/types/general-ast/ast-nodes/expression-node";
@@ -5573,6 +5574,69 @@ describe("Scratch AST converter", () => {
           functionDeclarations: [],
         },
       ] as GeneralAst);
+    });
+
+    it("drops blocks of ignored extensions such as pen", () => {
+      const moveSteps = {
+        opcode: "motion_movesteps",
+        inputs: { STEPS: [1, [4, "10"]] as [1, [4, string]] },
+        fields: {},
+        shadow: false,
+        topLevel: false,
+      };
+
+      const ast = convertScratchToGeneralAst(
+        createScratchCodeInput(
+          [
+            moveSteps,
+            {
+              opcode: "pen_penDown",
+              inputs: {},
+              fields: {},
+              shadow: false,
+              topLevel: false,
+            },
+            {
+              opcode: "pen_setPenColorParamTo",
+              inputs: { COLOR_PARAM: [1, "menu"], VALUE: [1, [4, "50"]] },
+              fields: {},
+              shadow: false,
+              topLevel: false,
+            },
+            moveSteps,
+          ],
+          [
+            {
+              id: "menu",
+              opcode: "pen_menu_colorParam",
+              next: null,
+              parent: "2",
+              inputs: {},
+              fields: { colorParam: ["color", null] },
+              shadow: true,
+              topLevel: false,
+            },
+          ],
+        ),
+      );
+
+      const moveStepsStatement: StatementNode = {
+        nodeType: AstNodeType.statement,
+        statementType: StatementNodeType.functionCall,
+        name: "motion_movesteps",
+        arguments: [
+          {
+            nodeType: AstNodeType.expression,
+            expressionType: ExpressionNodeType.literal,
+            type: "number",
+            value: "10",
+          },
+        ],
+      };
+
+      expect(ast).toEqual(
+        createScratchCodeOutput([moveStepsStatement, moveStepsStatement]),
+      );
     });
   });
 });

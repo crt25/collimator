@@ -75,6 +75,18 @@
       "value": "Affirmations"
     }
   ],
+  "crt.extension.pen.description": [
+    {
+      "type": 0,
+      "value": "Dessine avec tes lutins."
+    }
+  ],
+  "crt.extension.pen.name": [
+    {
+      "type": 0,
+      "value": "Stylo"
+    }
+  ],
   "crt.extensions.assertions.assert": [
     {
       "type": 0,

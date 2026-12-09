@@ -1,6 +1,7 @@
 import { FormattedMessage } from "react-intl";
 import React from "react";
 import VM from "@scratch/scratch-vm";
+import penIconURL from "@scratch-submodule/packages/scratch-gui/src/lib/libraries/extensions/pen/pen-small.svg";
 import { ArgumentType } from "../blocks/argument-type";
 import { BlockType } from "../blocks/block-type";
 
@@ -9,7 +10,14 @@ import assertionsInsetIconURL from "./assertions/test-icon-white.svg";
 
 export enum ExtensionId {
   Assertions = "assertions",
+  // built-in scratch-vm extension, the id must match scratch-vm's builtinExtensions key
+  Pen = "pen",
 }
+
+/**
+ * Extensions shipped with scratch-vm that we load through scratch-vm's own loader.
+ */
+export const builtinExtensionIds: readonly string[] = [ExtensionId.Pen];
 
 export interface Extension {
   name: React.ReactNode;
@@ -87,6 +95,25 @@ export default {
         defaultMessage="Assert conditions on students' code"
         description="Description for the 'Assertions' extension"
         id="crt.extension.assertions.description"
+      />
+    ),
+    featured: true,
+  },
+  [ExtensionId.Pen]: {
+    name: (
+      <FormattedMessage
+        defaultMessage="Pen"
+        description="Name for the 'Pen' extension"
+        id="crt.extension.pen.name"
+      />
+    ),
+    iconURL: penIconURL,
+    insetIconURL: penIconURL,
+    description: (
+      <FormattedMessage
+        defaultMessage="Draw with your sprites."
+        description="Description for the 'Pen' extension"
+        id="crt.extension.pen.description"
       />
     ),
     featured: true,
