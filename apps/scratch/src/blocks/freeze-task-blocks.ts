@@ -1,4 +1,5 @@
 import VM from "@scratch/scratch-vm";
+import { Workspace } from "scratch-blocks";
 import {
   isScratchBlock,
   isVisualTopOfStackWithId,
@@ -140,7 +141,11 @@ export const removeFreezeButtons = (vm: VM, stack: SVGGElement): void => {
   stack.querySelector(isFreezeBlockButton)?.remove();
 };
 
-export const freezeTaskBlocks = (vm: VM, container: HTMLElement): void => {
+export const freezeTaskBlocks = (
+  vm: VM,
+  workspace: Workspace,
+  container: HTMLElement,
+): void => {
   const stateByBlockId = Object.entries(
     // by default a stack is editable, i.e. does not have an entry
     vm.crtConfig?.freezeStateByBlockId ?? {},
@@ -156,5 +161,13 @@ export const freezeTaskBlocks = (vm: VM, container: HTMLElement): void => {
     stack
       ?.querySelectorAll(isScratchBlock)
       .forEach((block) => block.classList.add(`frozen-block-${freezeState}`));
+
+    workspace
+      .getBlockById(taskBlockId)
+      ?.getDescendants(false)
+      .forEach((block) => {
+        block.setDeletable(false);
+        block.setEditable(false);
+      });
   }
 };
