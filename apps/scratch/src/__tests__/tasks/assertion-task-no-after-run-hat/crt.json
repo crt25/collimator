@@ -1,0 +1,12 @@
+{
+  "allowedBlocks": {
+    "motion_movesteps": 6
+  },
+  "freezeStateByBlockId": {
+    "HN(hP9y9,$[q0=u7VklJ": "appendable"
+  },
+  "taskBlockIds": {
+    "HN(hP9y9,$[q0=u7VklJ": "appendable"
+  },
+  "maximumExecutionTimeInMs": 5000
+}
