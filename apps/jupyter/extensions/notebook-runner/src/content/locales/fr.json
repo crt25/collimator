@@ -23,6 +23,15 @@
   "crt.notebookRunner.packageInstallationFailedTitle": {
     "message": "Échec de l'installation des paquets"
   },
+  "crt.notebookRunner.runUntilCell": {
+    "message": "Exécuter toutes les cellules jusqu'à la cellule sélectionnée incluse"
+  },
+  "crt.notebookRunner.runUntilCellGoneBody": {
+    "message": "La cellule sélectionnée n'existe plus, aucune cellule n'a donc été exécutée."
+  },
+  "crt.notebookRunner.runUntilCellGoneTitle": {
+    "message": "Aucune cellule exécutée"
+  },
   "crt.notebookRunner.savingTask": {
     "message": "Enregistrement de l'activité et génération de la version pour les élèves..."
   },

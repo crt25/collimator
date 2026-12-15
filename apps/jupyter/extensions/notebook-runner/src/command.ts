@@ -11,6 +11,7 @@ const logModule = "[Jupyter][command]";
 export const runAssignCommand = "notebook-runner:run-assign";
 export const runGradingCommand = "notebook-runner:run-grading";
 export const runAllCellsCommand = "notebook-runner:run-all-cells";
+export const runUntilCellCommand = "notebook-runner:run-until-cell";
 
 export enum CommandType {
   RunNotebook = "run_notebook",

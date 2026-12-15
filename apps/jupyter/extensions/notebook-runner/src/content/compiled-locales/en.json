@@ -47,6 +47,24 @@
       "value": "Package Installation Failed"
     }
   ],
+  "crt.notebookRunner.runUntilCell": [
+    {
+      "type": 0,
+      "value": "Run all cells up to and including the selected one"
+    }
+  ],
+  "crt.notebookRunner.runUntilCellGoneBody": [
+    {
+      "type": 0,
+      "value": "The selected cell no longer exists, so no cells were run."
+    }
+  ],
+  "crt.notebookRunner.runUntilCellGoneTitle": [
+    {
+      "type": 0,
+      "value": "No Cells Run"
+    }
+  ],
   "crt.notebookRunner.savingTask": [
     {
       "type": 0,

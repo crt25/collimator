@@ -107,8 +107,6 @@ export const setupKernel = async (
 
   const kernel = await waitForKernel(sessionContext);
 
-  await prepare(kernel);
-
   const handleKernelChanged = async (
     sessionCtx: ISessionContext,
     change: KernelChangedArgs,
@@ -163,8 +161,6 @@ export const setupKernel = async (
     });
   };
 
-  sessionContext.kernelChanged.connect(restartListener);
-
   // A restart keeps the kernel connection and only signals it again once the
   // restart is done. Reset its preparation as soon as the restart starts so
   // that nobody is handed the kernel before it is prepared again.
@@ -176,7 +172,13 @@ export const setupKernel = async (
     }
   };
 
-  sessionContext.statusChanged.connect(handleStatusChanged);
+  try {
+    await prepare(kernel);
+  } finally {
+    // also after a failure, so that a restarted or new kernel is set up again
+    sessionContext.kernelChanged.connect(restartListener);
+    sessionContext.statusChanged.connect(handleStatusChanged);
+  }
 };
 
 /**

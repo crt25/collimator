@@ -62,6 +62,27 @@ describe("setupKernel", () => {
     await expect(waitForKernelToBePrepared(kernel)).rejects.toBe(setupFailed);
   });
 
+  it("still sets up later kernels if the initial setup fails", async () => {
+    const { sessionContext, kernelChanged } =
+      createMockSessionContext(createMockKernel());
+    const setup = jest
+      .fn()
+      .mockRejectedValueOnce(new Error("setup failed"))
+      .mockResolvedValue(undefined);
+    await expect(setupKernel(sessionContext, setup)).rejects.toThrow();
+
+    const replacement = createMockKernel();
+    kernelChanged.emit({
+      name: "kernel",
+      oldValue: null,
+      newValue: replacement,
+    });
+
+    await expect(
+      waitForKernelToBePrepared(replacement),
+    ).resolves.toBeUndefined();
+  });
+
   it("stops reporting the kernel as prepared as soon as it restarts", async () => {
     const kernel = createMockKernel();
     const { sessionContext, statusChanged } = createMockSessionContext(kernel);

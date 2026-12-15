@@ -8,7 +8,12 @@ import { formatMessage } from "./i18n/intl";
 
 const logModule = "[Jupyter][loading-state]";
 
-const executionToolbarButtons = new Set(["run", "advance"]);
+const executionToolbarButtons = new Set([
+  "run",
+  "advance",
+  "run-all-cells",
+  "run-until-cell",
+]);
 const alwaysDisabledToolbarButtons = new Set([
   "restart",
   "restart-and-run",
@@ -31,6 +36,7 @@ type BlockedAction = (typeof blockedActions)[number];
 
 export class LoadingStateManager {
   private isLoading = false;
+  private hasFailed = false;
   private originalActions: Partial<
     Record<BlockedAction, (typeof NotebookActions)[BlockedAction]>
   > = {};
@@ -128,23 +134,38 @@ export class LoadingStateManager {
     );
   }
 
+  private async showExecutionButtons(): Promise<void> {
+    await this.setExecutionButtonsDisabled(false);
+
+    await this.notify(
+      messages.taskReadyTitle,
+      messages.taskReadyBody,
+      ToastType.Success,
+    );
+  }
+
+  /** Brings the buttons back if a kernel is set up after loading has failed. */
+  async recover(): Promise<void> {
+    if (!this.hasFailed) {
+      return;
+    }
+
+    this.hasFailed = false;
+    await this.showExecutionButtons();
+  }
+
   async finishLoading(success: boolean): Promise<void> {
     if (!this.isLoading) {
       return;
     }
 
     this.isLoading = false;
+    this.hasFailed = !success;
 
     this.unblockNotebookActions();
 
     if (success) {
-      await this.setExecutionButtonsDisabled(false);
-
-      await this.notify(
-        messages.taskReadyTitle,
-        messages.taskReadyBody,
-        ToastType.Success,
-      );
+      await this.showExecutionButtons();
     } else {
       // leave the buttons disabled as running cells on a broken setup is worse than not being able to run them
       await this.notify(
