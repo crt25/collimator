@@ -349,6 +349,10 @@ export class EmbeddedScratchCallbacks {
 
       console.debug(`${logModule} Loading project`);
 
+      // forget the ids of an earlier submission, everything loaded here is the task
+      this.vm.taskBlockIds = undefined;
+      this.vm.taskVariableIds = undefined;
+
       if (!isLoadTaskWithTask(request.params)) {
         return;
       }
@@ -414,6 +418,16 @@ export class EmbeddedScratchCallbacks {
     );
 
     this.vm.taskBlockIds = taskBlockIds;
+
+    // lists are stored apart from the other variables
+    this.vm.taskVariableIds = new Set<string>(
+      taskProject.targets.flatMap(
+        (target: { variables?: object; lists?: object }) => [
+          ...Object.keys(target.variables ?? {}),
+          ...Object.keys(target.lists ?? {}),
+        ],
+      ),
+    );
 
     zip.remove("project.json");
     zip.file("project.json", submission);

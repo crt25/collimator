@@ -59,19 +59,22 @@ body > div[id] > div {
 
 .enabled-block-button,
 .disabled-block-button,
-.stack-freeze-button {
+.stack-freeze-button,
+.variable-lock-button {
   cursor: pointer;
 }
 
 .enabled-block-button text,
 .disabled-block-button text,
-.stack-freeze-button text {
+.stack-freeze-button text,
+.variable-lock-button text {
   fill: white;
 }
 
 .enabled-block-button:hover rect,
 .disabled-block-button:hover rect,
-.stack-freeze-button:hover rect {
+.stack-freeze-button:hover rect,
+.variable-lock-button:hover rect {
   stroke: #000;
   stroke-width: 2;
 }
@@ -84,7 +87,8 @@ body > div[id] > div {
   fill: var(--disabled-block-button-background-color);
 }
 
-.stack-freeze-button rect {
+.stack-freeze-button rect,
+.variable-lock-button rect {
   fill: var(--freeze-block-stack-button-background-color);
 }
 

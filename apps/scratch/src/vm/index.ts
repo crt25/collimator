@@ -8,6 +8,7 @@ import {
   restoreSpriteStateForSerialization,
   restoreStageStateForSerialization,
 } from "./target-state";
+import { patchTaskVariables } from "./task-variables";
 import { iterateAllBlocks } from "./utils";
 
 const clearStartState = (startState: StartState): void => {
@@ -129,6 +130,7 @@ export const patchScratchVm = (vm: VM): void => {
 
   patchExtensionManager(vm);
   initializeTaskBlocksOnLoad(vm, startState);
+  patchTaskVariables(vm);
   snapshotOnGreenFlag(vm, startState);
   patchSerialization(vm, startState);
 };

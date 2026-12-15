@@ -1,7 +1,26 @@
 import VM from "@scratch/scratch-vm";
 import JSZip from "jszip";
 import { loadCrtProject } from "./load-crt-project";
+import { getAllVariables } from "./task-variables";
 import { iterateAllBlocks } from "./utils";
+
+/** The config without the lock states of variables that were deleted. */
+const getCrtConfigToSave = (vm: VM): VM["crtConfig"] => {
+  const variableIds = new Set(
+    getAllVariables(vm).map((variable) => variable.id),
+  );
+
+  return (
+    vm.crtConfig && {
+      ...vm.crtConfig,
+      lockStateByVariableId: Object.fromEntries(
+        Object.entries(vm.crtConfig.lockStateByVariableId).filter(
+          ([variableId]) => variableIds.has(variableId),
+        ),
+      ),
+    }
+  );
+};
 
 /**
  * @returns Project in a Scratch 3.0 JSON representation.
@@ -12,7 +31,7 @@ export const saveCrtProject = async (vm: VM): Promise<Blob> => {
   const zip = new JSZip();
   await zip.loadAsync(blob);
 
-  zip.file("crt.json", JSON.stringify(vm.crtConfig));
+  zip.file("crt.json", JSON.stringify(getCrtConfigToSave(vm)));
 
   return zip.generateAsync({
     // options consistent with https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/virtual-machine.js#L400C19-L407C12
