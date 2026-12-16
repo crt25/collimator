@@ -3,7 +3,7 @@ import { VariableLockStates, defaultVariableLockState } from "../blocks/types";
 
 /**
  * What a user can do with a variable or list.
- * Every place that shows or changes one asks isActionAllowedByRules first.
+ * Every place that shows or changes one asks isVariableActionAllowed first.
  */
 export enum VariableAction {
   SeeOnStage = "see-on-stage",
@@ -13,26 +13,26 @@ export enum VariableAction {
   Delete = "delete",
 }
 
-export interface VariableRules {
-  canEditTask: boolean | undefined;
-  /** Ids of the variables and lists that come with the task. */
-  lockedVariableIds: ReadonlySet<string> | undefined;
-  /** What students may do with each of them, a missing entry means the default state. */
-  lockStateByVariableId:
-    | Readonly<Record<string, VariableLockStates | undefined>>
-    | undefined;
-}
-
-export const isActionAllowedByRules = (
+/**
+ * Only the variables and lists that come with the task can be locked. A missing
+ * lock state means the default one. Without any states we cannot tell, so those
+ * variables are all hidden.
+ */
+export const isVariableActionAllowed = (
+  vm: VM,
   action: VariableAction,
   variableId: string,
-  { canEditTask, lockedVariableIds, lockStateByVariableId }: VariableRules,
 ): boolean => {
-  if (canEditTask || !lockedVariableIds?.has(variableId)) {
+  if (vm.canEditTask || !vm.lockableVariableIds?.has(variableId)) {
     return true;
   }
 
-  switch (lockStateByVariableId?.[variableId] ?? defaultVariableLockState) {
+  const lockStateByVariableId = vm.crtConfig?.lockStateByVariableId;
+  const lockState = lockStateByVariableId
+    ? (lockStateByVariableId[variableId] ?? defaultVariableLockState)
+    : VariableLockStates.hidden;
+
+  switch (lockState) {
     case VariableLockStates.free:
       return true;
 
@@ -45,14 +45,3 @@ export const isActionAllowedByRules = (
       return action === VariableAction.SeeOnStage;
   }
 };
-
-export const isVariableActionAllowed = (
-  vm: VM,
-  action: VariableAction,
-  variableId: string,
-): boolean =>
-  isActionAllowedByRules(action, variableId, {
-    canEditTask: vm.canEditTask,
-    lockedVariableIds: vm.lockedVariableIds,
-    lockStateByVariableId: vm.crtConfig?.lockStateByVariableId,
-  });

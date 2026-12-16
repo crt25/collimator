@@ -133,18 +133,37 @@ const overrideVariablePrototypes = (
   };
 
   // copying a block would let students use its hidden variables in their own scripts
+  const isCopyAllowed = (toCopy: any): boolean =>
+    ((toCopy.getDescendants?.(false) ?? []) as any[]).every((block) =>
+      isActionAllowedForBlock(block, VariableAction.Change, isActionAllowed),
+    );
+
   const originalCopy = scratchBlocks.copy_;
   scratchBlocks.copy_ = function (this: any, toCopy: any): void {
-    const copiedBlocks: any[] = toCopy.getDescendants?.(false) ?? [];
-
-    if (
-      copiedBlocks.every((block) =>
-        isActionAllowedForBlock(block, VariableAction.Change, isActionAllowed),
-      )
-    ) {
+    if (isCopyAllowed(toCopy)) {
       originalCopy.call(this, toCopy);
     }
   };
+
+  // cutting copies and then deletes, without the copy the block would be lost
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      const isCut =
+        event.key.toLowerCase() === "x" &&
+        (event.ctrlKey || event.metaKey || event.altKey);
+
+      if (
+        isCut &&
+        !scratchBlocks.utils.isTargetInput(event) &&
+        scratchBlocks.selected &&
+        !isCopyAllowed(scratchBlocks.selected)
+      ) {
+        event.stopImmediatePropagation();
+      }
+    },
+    { capture: true },
+  );
 
   // drops the entries of a task variable's block that students may not use: in the
   // workspace they switch to another variable, in the palette they rename and delete it
@@ -205,6 +224,84 @@ const overrideVariableCreation = (scratchBlocks: any, vm: VM): void => {
   };
 };
 
+const getSensingOfTarget = (vm: VM, block: any): VM.Target | undefined => {
+  const menu = block?.getInput("OBJECT")?.connection?.targetBlock();
+
+  if (!menu) {
+    // the block is still being built
+    return undefined;
+  }
+
+  const targetName = menu.isShadow() ? menu.getFieldValue("OBJECT") : "_stage_";
+
+  return targetName === "_stage_"
+    ? vm.runtime.getTargetForStage()
+    : vm.runtime.getSpriteTargetByName(targetName);
+};
+
+const getHiddenNames = (
+  targets: VM.Target[],
+  isActionAllowed: IsVariableActionAllowed,
+): Set<string> =>
+  new Set(
+    targets
+      .flatMap((target) => Object.values(target.variables))
+      .filter(
+        (variable) =>
+          !isActionAllowed(VariableAction.OfferInMenus, variable.id),
+      )
+      .map((variable) => variable.name),
+  );
+
+/** Whether the user plugged a reporter into the sprite slot, or pulled one out. */
+const isReporterChange = (event: any, block: any): boolean =>
+  event.type === "move" &&
+  ((event.newParentId === block.id && event.newInputName === "OBJECT") ||
+    (event.oldParentId === block.id && event.oldInputName === "OBJECT"));
+
+/**
+ * Scratch resets the property when another sprite is picked, but not when a
+ * reporter is plugged in or out. Picking a variable and then doing that would
+ * read a hidden one of the same name. Blocks nobody touches stay as they are.
+ */
+const resetHiddenVariableChoice = (
+  scratchBlocks: any,
+  vm: VM,
+  block: any,
+  event: any,
+  isActionAllowed: IsVariableActionAllowed,
+): void => {
+  // undo and redo only bring back states that were already checked
+  if (!event.recordUndo || !isReporterChange(event, block)) {
+    return;
+  }
+
+  const property = block.getFieldValue("PROPERTY");
+  const menu = block.getInputTargetBlock("OBJECT");
+  const target = menu?.isShadow() ? getSensingOfTarget(vm, block) : undefined;
+
+  // a reporter can name any sprite when the script runs
+  const targets = target ? [target] : vm.runtime.targets;
+
+  if (
+    builtInSensingOfValues.has(property) ||
+    !getHiddenNames(targets, isActionAllowed).has(property)
+  ) {
+    return;
+  }
+
+  const { Events } = scratchBlocks;
+
+  const previousGroup = Events.getGroup();
+
+  event.group ||= scratchBlocks.utils.genUid();
+  Events.setGroup(event.group);
+
+  // offered for the stage and for sprites
+  block.setFieldValue("volume", "PROPERTY");
+  Events.setGroup(previousGroup);
+};
+
 /**
  * The "(property) of (sprite)" block builds its menu from variable names in the VM.
  */
@@ -223,25 +320,25 @@ const overrideSensingOfMenu = (
   sensingOfBlock.init = function (this: any): void {
     originalInit.call(this);
 
+    this.setOnChange((event: unknown) =>
+      resetHiddenVariableChoice(
+        scratchBlocks,
+        vm,
+        this,
+        event,
+        isActionAllowed,
+      ),
+    );
+
     const propertyField = this.getField("PROPERTY");
     const originalMenuGenerator = propertyField.menuGenerator_;
 
     propertyField.menuGenerator_ = function (this: any): [string, string][] {
       const menuOptions: [string, string][] = originalMenuGenerator.call(this);
-      const allVariables = vm.runtime.targets.flatMap((target) =>
-        Object.values(target.variables),
-      );
-      const offeredNames = new Set(
-        allVariables
-          .filter((variable) =>
-            isActionAllowed(VariableAction.OfferInMenus, variable.id),
-          )
-          .map((variable) => variable.name),
-      );
-      const hiddenNames = new Set(
-        allVariables
-          .filter((variable) => !offeredNames.has(variable.name))
-          .map((variable) => variable.name),
+      const target = getSensingOfTarget(vm, this.sourceBlock_);
+      const hiddenNames = getHiddenNames(
+        target ? [target] : vm.runtime.targets,
+        isActionAllowed,
       );
       const currentValue = this.getValue();
 

@@ -204,6 +204,8 @@ interface State {
 }
 
 class Blocks extends React.Component<Props, State> {
+  private canvasObserver?: MutationObserver;
+  private flyoutObserver?: MutationObserver;
   private ScratchBlocks: typeof ScratchBlocks;
   private toolboxUpdateQueue: (() => void)[];
   private workspace?: Workspace;
@@ -395,17 +397,17 @@ class Blocks extends React.Component<Props, State> {
       throw new Error("Could not find the block canvas");
     }
 
-    const observer = new MutationObserver(this.onBlocksChange);
-    observer.observe(canvas, { childList: true, subtree: true });
+    this.canvasObserver = new MutationObserver(this.onBlocksChange);
+    this.canvasObserver.observe(canvas, { childList: true, subtree: true });
 
     // the palette is rebuilt whenever a variable is made, renamed or deleted
     const flyoutCanvas = this.blocks.querySelector(isBlockFlyoutCanvas);
 
     if (flyoutCanvas && this.props.canEditTask) {
-      new MutationObserver(this.addLockButtonsToVariables).observe(
-        flyoutCanvas,
-        { childList: true },
+      this.flyoutObserver = new MutationObserver(
+        this.addLockButtonsToVariables,
       );
+      this.flyoutObserver.observe(flyoutCanvas, { childList: true });
     }
 
     // trigger onNewStacks for any existing stacks
@@ -483,6 +485,8 @@ class Blocks extends React.Component<Props, State> {
   }
 
   componentWillUnmount() {
+    this.canvasObserver?.disconnect();
+    this.flyoutObserver?.disconnect();
     this.flushPendingFieldChanges();
     this.detachVM();
     this.getWorkspace().dispose();

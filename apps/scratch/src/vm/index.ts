@@ -5,6 +5,7 @@ import {
   RememberedStageState,
   StartState,
   backupTargetsState,
+  restoreReadOnlyVariables,
   restoreSpriteStateForSerialization,
   restoreStageStateForSerialization,
 } from "./target-state";
@@ -25,6 +26,7 @@ const resetTargetsForSerialization = (vm: VM, state: StartState): void => {
   for (const target of vm.runtime.targets) {
     if (isStageWithStartState(target, state.stage)) {
       restoreStageStateForSerialization(target, state.stage);
+      restoreReadOnlyVariables(vm, target, state.stage);
       continue;
     }
 
@@ -34,6 +36,7 @@ const resetTargetsForSerialization = (vm: VM, state: StartState): void => {
     }
 
     restoreSpriteStateForSerialization(target, sprite);
+    restoreReadOnlyVariables(vm, target, sprite);
   }
 };
 

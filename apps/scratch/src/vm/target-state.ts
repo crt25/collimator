@@ -7,6 +7,9 @@ export interface RememberedTargetState {
   currentCostume: number;
   volume: number;
   customState: Partial<VM.CustomState>;
+  variableValues: {
+    [variableId: string]: VM.Target["variables"][string]["value"];
+  };
 }
 
 export interface RememberedStageState extends RememberedTargetState {
@@ -30,6 +33,36 @@ const cloneCustomState = (
   customState: Partial<VM.CustomState>,
 ): Partial<VM.CustomState> => structuredClone(customState);
 
+const rememberVariableValues = (
+  target: VM.Target,
+): RememberedTargetState["variableValues"] =>
+  Object.fromEntries(
+    Object.values(target.variables).map(({ id, value }) => [
+      id,
+      structuredClone(value),
+    ]),
+  );
+
+/**
+ * Restores the variables that the user cannot change, as they cannot reset them either.
+ * The others keep their values between runs, like everywhere in Scratch.
+ */
+export const restoreReadOnlyVariables = (
+  vm: VM,
+  target: VM.Target,
+  { variableValues }: RememberedTargetState,
+): void => {
+  for (const variable of Object.values(target.variables)) {
+    if (variable.id in variableValues && vm.isVariableReadOnly?.(variable.id)) {
+      // the flag makes the VM refresh the box of a list on the stage
+      Object.assign(variable, {
+        value: structuredClone(variableValues[variable.id]),
+        _monitorUpToDate: false,
+      });
+    }
+  }
+};
+
 export const rememberStageState = (
   target: VM.Target,
 ): RememberedStageState => ({
@@ -38,6 +71,7 @@ export const rememberStageState = (
   tempo: target.tempo,
   videoTransparency: target.videoTransparency,
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
 
 export const rememberSpriteState = (
@@ -55,6 +89,7 @@ export const rememberSpriteState = (
   rotationStyle: target.rotationStyle,
   layerOrder: target.getLayerOrder(),
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
 
 export const restoreStageStateForExecution = (

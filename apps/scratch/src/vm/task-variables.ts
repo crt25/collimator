@@ -13,6 +13,8 @@ type VariableReceiver = VM.Target & {
   createVariable(id: string, name: string, type: string): void;
 };
 
+type DuplicableSprite = VM.Target & { duplicate(): Promise<VM.Target> };
+
 // the VM gives the copy of a sprite variable on the stage this prefix, followed by the original id
 const stageCopyPrefix = "StageVarFromLocal_";
 // ours for copies on a sprite, followed by the sprite's id (always 20 characters) and the original id
@@ -25,13 +27,18 @@ const findOriginalId = (vm: VM, variableId: string): string | undefined => {
   const originalId = copiedVariableId.exec(variableId)?.[1];
 
   // a copy can be copied again
-  return !originalId || vm.lockedVariableIds?.has(originalId)
+  return !originalId || vm.lockableVariableIds?.has(originalId)
     ? originalId
     : findOriginalId(vm, originalId);
 };
 
-const lockCopy = (vm: VM, copyId: string, originalId: string): void => {
-  vm.lockedVariableIds?.add(copyId);
+// variables that the teacher made since the project was loaded only have a lock state
+const isLockable = (vm: VM, variableId: string): boolean =>
+  !!vm.lockableVariableIds?.has(variableId) ||
+  !!vm.crtConfig?.lockStateByVariableId[variableId];
+
+const copyLockState = (vm: VM, copyId: string, originalId: string): void => {
+  vm.lockableVariableIds?.add(copyId);
 
   if (vm.crtConfig) {
     vm.crtConfig.lockStateByVariableId = {
@@ -44,18 +51,18 @@ const lockCopy = (vm: VM, copyId: string, originalId: string): void => {
 /**
  * Records which variables came with the task, in the same way task blocks are marked.
  */
-const lockTaskVariablesOnLoad = (vm: VM): void => {
+const collectLockableVariablesOnLoad = (vm: VM): void => {
   vm.runtime.on("PROJECT_LOADED", () => {
     const variableIds = getAllVariables(vm).map((variable) => variable.id);
 
-    vm.lockedVariableIds = new Set(vm.taskVariableIds ?? variableIds);
+    vm.lockableVariableIds = new Set(vm.taskVariableIds ?? variableIds);
 
     // a submission can contain copies of task variables
     for (const variableId of variableIds) {
       const originalId = findOriginalId(vm, variableId);
 
-      if (originalId && !vm.lockedVariableIds.has(variableId)) {
-        lockCopy(vm, variableId, originalId);
+      if (originalId && !vm.lockableVariableIds.has(variableId)) {
+        copyLockState(vm, variableId, originalId);
       }
     }
   });
@@ -63,9 +70,10 @@ const lockTaskVariablesOnLoad = (vm: VM): void => {
 
 /**
  * Dragging a script to another sprite or the stage copies the sprite's local variables
- * under new ids. The copies of task variables must keep the lock state of the original.
+ * under new ids. The copies of task variables must keep the lock state of the original,
+ * and students cannot copy blocks that use a hidden variable at all.
  */
-const lockCopiedTaskVariables = (vm: VM): void => {
+const keepLockStateWhenSharingBlocks = (vm: VM): void => {
   const originalShareBlocksToTarget = vm.shareBlocksToTarget.bind(vm);
 
   vm.shareBlocksToTarget = async (
@@ -73,6 +81,21 @@ const lockCopiedTaskVariables = (vm: VM): void => {
     targetId,
     optFromTargetId,
   ): Promise<void> => {
+    const sharedVariableIds = new Set(
+      blocks
+        .flatMap((block) => Object.values(block.fields ?? {}))
+        .map((field) => field.id),
+    );
+
+    for (const variableId of sharedVariableIds) {
+      if (
+        variableId &&
+        !isVariableActionAllowed(vm, VariableAction.Change, variableId)
+      ) {
+        return;
+      }
+    }
+
     const target = vm.runtime.getTargetById(targetId) as
       | VariableReceiver
       | undefined;
@@ -81,17 +104,10 @@ const lockCopiedTaskVariables = (vm: VM): void => {
       ? vm.runtime.getTargetById(optFromTargetId)
       : undefined;
 
-    const sharedVariableIds = new Set(
-      blocks
-        .flatMap((block) => Object.values(block.fields ?? {}))
-        .map((field) => field.id),
-    );
-
     const sharedTaskVariables =
       fromTarget && !fromTarget.isStage
         ? Object.values(fromTarget.variables).filter(
-            ({ id }) =>
-              sharedVariableIds.has(id) && vm.lockedVariableIds?.has(id),
+            ({ id }) => sharedVariableIds.has(id) && isLockable(vm, id),
           )
         : [];
 
@@ -100,13 +116,13 @@ const lockCopiedTaskVariables = (vm: VM): void => {
         const copyId = `${stageCopyPrefix}${id}`;
 
         if (!target.variables[copyId]) {
-          lockCopy(vm, copyId, id);
+          copyLockState(vm, copyId, id);
         }
       } else if (target && !target.lookupVariableByNameAndType(name, type)) {
         const copyId = `${spriteCopyPrefix}${target.id}${id}`;
 
         target.createVariable(copyId, name, type);
-        lockCopy(vm, copyId, id);
+        copyLockState(vm, copyId, id);
       }
     }
 
@@ -114,10 +130,53 @@ const lockCopiedTaskVariables = (vm: VM): void => {
   };
 };
 
+/**
+ * Duplicating a sprite copies its local variables under random new ids.
+ */
+const keepLockStateWhenDuplicatingSprites = (vm: VM): void => {
+  const originalDuplicateSprite = vm.duplicateSprite.bind(vm);
+
+  vm.duplicateSprite = async (targetId): Promise<void> => {
+    const sprite = vm.runtime.getTargetById(targetId) as
+      | DuplicableSprite
+      | undefined;
+
+    if (!sprite) {
+      return originalDuplicateSprite(targetId);
+    }
+
+    const originalDuplicate = sprite.duplicate;
+
+    // the VM opens the duplicate right away, so the lock states have to be there before that
+    sprite.duplicate = async (): Promise<VM.Target> => {
+      const duplicate = await originalDuplicate.call(sprite);
+
+      for (const copy of Object.values(duplicate.variables)) {
+        const original = Object.values(sprite.variables).find(
+          ({ name, type }) => name === copy.name && type === copy.type,
+        );
+
+        if (original && isLockable(vm, original.id)) {
+          copyLockState(vm, copy.id, original.id);
+        }
+      }
+
+      return duplicate;
+    };
+
+    try {
+      await originalDuplicateSprite(targetId);
+    } finally {
+      sprite.duplicate = originalDuplicate;
+    }
+  };
+};
+
 export const patchTaskVariables = (vm: VM): void => {
   vm.isVariableReadOnly = (variableId: string): boolean =>
     !isVariableActionAllowed(vm, VariableAction.Change, variableId);
 
-  lockTaskVariablesOnLoad(vm);
-  lockCopiedTaskVariables(vm);
+  collectLockableVariablesOnLoad(vm);
+  keepLockStateWhenSharingBlocks(vm);
+  keepLockStateWhenDuplicatingSprites(vm);
 };

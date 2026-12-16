@@ -310,7 +310,7 @@ declare class VMExtended extends VM {
   /** Variable ids of the task file, set when a submission is loaded over it. */
   taskVariableIds?: Set<string>;
   /** Variable ids a student may not touch, set whenever a project loads. */
-  lockedVariableIds?: Set<string>;
+  lockableVariableIds?: Set<string>;
   canEditTask?: boolean;
   /** Read by the stage monitors in scratch-gui. */
   isVariableReadOnly?: (variableId: string) => boolean;

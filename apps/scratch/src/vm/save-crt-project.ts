@@ -64,9 +64,14 @@ export const prepareCrtProjectForExport = async (vm: VM): Promise<Blob> => {
     isTaskBlockById.set(block.id, block.isTaskBlock);
   }
 
+  // the reload would also count the variables that students made as task variables
+  const lockableVariableIds = vm.lockableVariableIds;
+
   try {
     await loadCrtProject(vm, exportedTask);
   } finally {
+    vm.lockableVariableIds = lockableVariableIds;
+
     for (const block of iterateAllBlocks(vm.runtime)) {
       if (isTaskBlockById.has(block.id)) {
         block.isTaskBlock = isTaskBlockById.get(block.id);

@@ -162,6 +162,8 @@ export const loadCrtProject = async (
 
   isLoading = true;
 
+  const previousConfig = vm.crtConfig;
+
   // overwrite any existing config
   vm.crtConfig = structuredClone(defaultCrtConfig);
 
@@ -178,6 +180,13 @@ export const loadCrtProject = async (
     await vm.loadProject(input);
   } catch (e) {
     clearNextProject();
+
+    if (previousConfig) {
+      // the previous project stays open, it must not lose its limits and locks
+      vm.crtConfig = previousConfig;
+      vm.runtime.emit("CRT_CONFIG_CHANGED", previousConfig);
+    }
+
     if (e instanceof ScratchProjectError) {
       throw e;
     }

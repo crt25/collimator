@@ -12,6 +12,7 @@ import {
   RememberedStageState,
   rememberSpriteState,
   rememberStageState,
+  restoreReadOnlyVariables,
   restoreSpriteStateForExecution,
   restoreStageStateForExecution,
 } from "../../vm/target-state";
@@ -264,8 +265,14 @@ class AssertionExtension {
 
       if (target.isStage && this.rememberedStageState) {
         restoreStageStateForExecution(target, this.rememberedStageState);
+        restoreReadOnlyVariables(this.vm, target, this.rememberedStageState);
       } else if (target.isSprite() && this.rememberedSpriteState[target.id]) {
         restoreSpriteStateForExecution(
+          target,
+          this.rememberedSpriteState[target.id],
+        );
+        restoreReadOnlyVariables(
+          this.vm,
           target,
           this.rememberedSpriteState[target.id],
         );
