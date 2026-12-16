@@ -8,6 +8,7 @@ import { FakeEditor } from "./task-fake-editor";
 import {
   TaskFormWithEditor,
   createTaskWithFakeEditor,
+  submitNewTask,
 } from "./task-form-with-editor";
 import { FakeViewApp } from "./task-view-fake-app";
 import { TaskFormReferenceSolutionsPageModel } from "./task-form-reference-solutions-page-model";
@@ -71,15 +72,7 @@ const createTaskWithRealEditor = async (
   });
   await form.saveTask();
 
-  const responsePromise = page.waitForResponse(
-    (r) =>
-      r.request().method() === "POST" &&
-      /\/api\/v0\/tasks\/?$/.test(new URL(r.url()).pathname),
-  );
-  await form.submitButton.click();
-  const created = (await (await responsePromise).json()) as { id: number };
-  await page.waitForURL(`**/task/${created.id}/detail`);
-  return created.id;
+  return submitNewTask(page, form);
 };
 
 test.describe("/task/[taskId]/view without reference solutions", () => {
