@@ -69,16 +69,9 @@ export const sendTask = async (
     method?: "loadTask" | "importTask";
     params?: Record<string, unknown>;
     id?: number;
-    /** send the request without a task, as the platform does to open the default task */
-    omitTask?: boolean;
   } = {},
 ): Promise<RpcMessage> => {
-  const {
-    method = "loadTask",
-    params = {},
-    id = 0,
-    omitTask = false,
-  } = options;
+  const { method = "loadTask", params = {}, id = 0 } = options;
   const url = `https://example.com/rpc-${(fileIndex += 1)}.sb3`;
   const body = await file;
 
@@ -91,20 +84,18 @@ export const sendTask = async (
   );
 
   await pwPage.evaluate(
-    async ({ url, id, method, params, omitTask }) => {
-      const task = omitTask
-        ? undefined
-        : await fetch(url).then((response) => response.blob());
+    async ({ url, id, method, params }) => {
+      const task = await fetch(url).then((response) => response.blob());
 
       window.dispatchEvent(
         new window.MockMessageEvent(window.parent, {
           id,
           method,
-          params: { ...(task ? { task } : {}), language: "en", ...params },
+          params: { task, language: "en", ...params },
         }),
       );
     },
-    { url, id, method, params, omitTask },
+    { url, id, method, params },
   );
 
   return waitForResponse(pwPage, id, method);

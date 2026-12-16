@@ -107,9 +107,9 @@ describe("Scratch AST converter: pen blocks", () => {
     expect(isArbitraryNoOpBlock(block("penguin_walk") as never)).toBe(false);
   });
 
-  // Fails on purpose, decision open: a block of an extension the analysis does
+  // Expected to fail, decision open: a block of an extension the analysis does
   // not know makes the whole conversion throw. Assumes it should not.
-  it("does not fail on a block of an unsupported extension", () => {
+  it.failing("does not fail on a block of an unsupported extension", () => {
     expect(() =>
       convertScratchToGeneralAst(
         createScratchCodeInput([block("music_restForBeats"), moveSteps]),

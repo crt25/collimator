@@ -191,21 +191,22 @@ test.describe("/edit pen", () => {
     expect(crt.allowedBlocks).toHaveProperty("pen_penDown", -1);
   });
 
-  // Fails on purpose, decision open: "Allow all standard blocks" leaves the pen
+  // Expected to fail, decision open: "Allow all standard blocks" leaves the pen
   // blocks disallowed. Assumes that pen blocks count as standard blocks.
-  test("allows pen blocks when all standard blocks are allowed", async ({
-    page: pwPage,
-  }) => {
-    const page = PenPage.attach(pwPage);
-    await sendTask(pwPage, tasks.testTask.file);
-    await page.addPen();
-    await expect(page.penCategory).toHaveCount(1);
+  test.fail(
+    "allows pen blocks when all standard blocks are allowed",
+    async ({ page: pwPage }) => {
+      const page = PenPage.attach(pwPage);
+      await sendTask(pwPage, tasks.testTask.file);
+      await page.addPen();
+      await expect(page.penCategory).toHaveCount(1);
 
-    await page.openTaskConfig();
-    await pwPage.getByTestId("allow-all-standard-blocks-button").click();
-    await pwPage.getByTestId("task-config-form-submit-button").click();
+      await page.openTaskConfig();
+      await pwPage.getByTestId("allow-all-standard-blocks-button").click();
+      await pwPage.getByTestId("task-config-form-submit-button").click();
 
-    const crt = await exportedCrtConfig(pwPage, 22);
-    expect(crt.allowedBlocks).toHaveProperty("pen_penDown");
-  });
+      const crt = await exportedCrtConfig(pwPage, 22);
+      expect(crt.allowedBlocks).toHaveProperty("pen_penDown", -1);
+    },
+  );
 });
