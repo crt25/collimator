@@ -135,7 +135,13 @@ export class LoadingStateManager {
   }
 
   private async showExecutionButtons(): Promise<void> {
-    await this.setExecutionButtonsDisabled(false);
+    try {
+      await this.setExecutionButtonsDisabled(false);
+    } catch (error) {
+      // the buttons are still disabled, let the next kernel setup try again
+      this.hasFailed = true;
+      throw error;
+    }
 
     await this.notify(
       messages.taskReadyTitle,
@@ -151,7 +157,13 @@ export class LoadingStateManager {
     }
 
     this.hasFailed = false;
-    await this.showExecutionButtons();
+
+    try {
+      await this.showExecutionButtons();
+    } catch (error) {
+      this.hasFailed = true;
+      throw error;
+    }
   }
 
   async finishLoading(success: boolean): Promise<void> {

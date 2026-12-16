@@ -9,6 +9,7 @@ import {
 } from "./utils";
 import { EmbeddedPythonCallbacks } from "./iframe-api";
 import { LoadingStateManager } from "./loading-state";
+import { gradingPanels } from "./kernel/kernel-preparation";
 
 const logModule = "[Jupyter][packages]";
 
@@ -135,6 +136,10 @@ const trackSession = async (
       error,
     );
   });
+
+  if (gradingPanels.has(panel)) {
+    return;
+  }
 
   const install = autoInstallPackages(contentsManager, notebookPath);
 

@@ -87,11 +87,36 @@ const waitForKernel = async (
  * Runs `setup` on the kernel of the session and on every kernel that replaces
  * it or is restarted. The outcome of each setup is recorded on the kernel, so
  * callers can wait for it with `waitForKernelToBePrepared`.
+ *
+ * Settles with the outcome of the initial setup. If the kernel is replaced in
+ * the meantime, that is the outcome of its replacement.
  */
 export const setupKernel = async (
   sessionContext: ISessionContext,
   setup: (kernel: IKernelConnection) => Promise<void>,
 ): Promise<void> => {
+  let isInitialSetup = true;
+  let resolveInitialSetup: () => void = () => {};
+  let rejectInitialSetup: (reason: unknown) => void = () => {};
+
+  const initialSetup = new Promise<void>((resolve, reject) => {
+    resolveInitialSetup = resolve;
+    rejectInitialSetup = reject;
+  });
+
+  const finishInitialSetup = (
+    kernel: IKernelConnection,
+    finish: () => void,
+  ): void => {
+    if (sessionContext.session?.kernel !== kernel) {
+      // replaced during its setup, the outcome of the new kernel is what counts
+      return;
+    }
+
+    isInitialSetup = false;
+    finish();
+  };
+
   const prepare = async (kernel: IKernelConnection): Promise<void> => {
     resetKernelPreparation(kernel);
 
@@ -99,8 +124,10 @@ export const setupKernel = async (
       await kernel.info;
       await setup(kernel);
       setKernelIsPrepared(kernel);
+      finishInitialSetup(kernel, resolveInitialSetup);
     } catch (error) {
       setKernelIsPrepared(kernel, false, error);
+      finishInitialSetup(kernel, () => rejectInitialSetup(error));
       throw error;
     }
   };
@@ -153,6 +180,12 @@ export const setupKernel = async (
     sessionCtx: ISessionContext,
     change: KernelChangedArgs,
   ): void => {
+    if (isInitialSetup && change.newValue === null) {
+      // The session is being closed, or its next kernel is signaled separately.
+      // Starting a kernel here would leave one running for a closed notebook.
+      return;
+    }
+
     handleKernelChanged(sessionCtx, change).catch((error) => {
       console.error(
         `${logModule} Error setting up the kernel after it changed:`,
@@ -172,13 +205,16 @@ export const setupKernel = async (
     }
   };
 
-  try {
-    await prepare(kernel);
-  } finally {
-    // also after a failure, so that a restarted or new kernel is set up again
-    sessionContext.kernelChanged.connect(restartListener);
-    sessionContext.statusChanged.connect(handleStatusChanged);
-  }
+  // Connect before the setup, which takes long enough for the kernel to be
+  // replaced meanwhile. A kernel that is missed would never be prepared.
+  sessionContext.kernelChanged.connect(restartListener);
+  sessionContext.statusChanged.connect(handleStatusChanged);
+
+  prepare(kernel).catch((error) => {
+    console.debug(`${logModule} Initial kernel setup failed:`, error);
+  });
+
+  return initialSetup;
 };
 
 /**

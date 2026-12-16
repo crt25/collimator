@@ -1,9 +1,5 @@
 import { JupyterFrontEnd } from "@jupyterlab/application";
-import {
-  INotebookTracker,
-  NotebookActions,
-  NotebookPanel,
-} from "@jupyterlab/notebook";
+import { INotebookTracker, NotebookActions } from "@jupyterlab/notebook";
 import { runUntilCellCommand } from "../command";
 import { messages } from "../i18n/messages";
 import { formatMessage } from "../i18n/intl";
@@ -22,9 +18,6 @@ export const registerRunUntilCellCommand = (
   notebookTracker: INotebookTracker,
   sendRequest: AppCrtIframeApi["sendRequest"],
 ): void => {
-  // further clicks during the wait would each queue another run
-  const waitingNotebooks = new WeakSet<NotebookPanel>();
-
   app.commands.addCommand(runUntilCellCommand, {
     iconClass: "fa fa-step-forward",
     caption: formatMessage(messages.runUntilCell),
@@ -38,19 +31,7 @@ export const registerRunUntilCellCommand = (
         return;
       }
 
-      if (waitingNotebooks.has(currentNotebook)) {
-        return;
-      }
-
-      waitingNotebooks.add(currentNotebook);
-      const isReady = await waitForPackagesOrNotify(
-        currentNotebook,
-        sendRequest,
-      ).finally(() => {
-        waitingNotebooks.delete(currentNotebook);
-      });
-
-      if (!isReady) {
+      if (!(await waitForPackagesOrNotify(currentNotebook, sendRequest))) {
         return;
       }
 

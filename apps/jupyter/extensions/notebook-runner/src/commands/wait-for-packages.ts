@@ -9,15 +9,24 @@ import { AppCrtIframeApi, ToastType } from "../iframe-rpc/src";
 
 const logModule = "[Jupyter][commands/wait-for-packages]";
 
+const waitingNotebooks = new WeakSet<NotebookPanel>();
+
 /**
  * Waits until Otter is installed and the tests are available in the kernel of
  * the given notebook, which cells may depend on.
- * @returns false if the installation failed, in which case the user has been notified.
+ * @returns false if no cells should be run: either the installation failed, in
+ * which case the user has been notified, or another run is already waiting.
  */
 export const waitForPackagesOrNotify = async (
   panel: NotebookPanel,
   sendRequest: AppCrtIframeApi["sendRequest"],
 ): Promise<boolean> => {
+  if (waitingNotebooks.has(panel)) {
+    return false;
+  }
+
+  waitingNotebooks.add(panel);
+
   console.debug(
     `${logModule} awaiting for packages to be ready before running cells...`,
   );
@@ -56,6 +65,8 @@ export const waitForPackagesOrNotify = async (
     });
 
     return false;
+  } finally {
+    waitingNotebooks.delete(panel);
   }
 
   console.debug(`${logModule} packages are ready, running cells...`);
