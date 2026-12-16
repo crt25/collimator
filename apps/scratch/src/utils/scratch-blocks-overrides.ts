@@ -2,11 +2,11 @@
 import VM from "@scratch/scratch-vm";
 import ScratchBlocks from "scratch-blocks";
 import { initializeLockState } from "../blocks/lock-task-variables";
+import { isHiddenInSensingOf } from "../permissions/sensing-of-permissions";
 import {
   VariableAction,
   isVariableActionAllowed,
 } from "../permissions/variable-permissions";
-import { builtInSensingOfValues } from "./sensing-of-built-in-values";
 
 interface OverrideOptions {
   canEditTask: boolean;
@@ -57,8 +57,25 @@ const isActionAllowedForBlock = (
     isActionAllowed(action, variable.getId()),
   );
 
+/** The sprite picked in the block, undefined if a reporter is plugged in instead. */
+const getSensingOfTargetName = (block: any): string | undefined => {
+  const menu = block?.getInputTargetBlock("OBJECT");
+
+  return menu?.isShadow() ? menu.getFieldValue("OBJECT") : undefined;
+};
+
+/** Whether this is a "(property) of (sprite)" block that reads a hidden variable. */
+const readsHiddenVariable = (vm: VM, block: any): boolean =>
+  block.type === "sensing_of" &&
+  isHiddenInSensingOf(
+    vm,
+    block.getFieldValue("PROPERTY"),
+    getSensingOfTargetName(block),
+  );
+
 const overrideVariablePrototypes = (
   scratchBlocks: any,
+  vm: VM,
   isActionAllowed: IsVariableActionAllowed,
 ): void => {
   const { Workspace, VariableMap, FieldVariable, BlockSvg } = scratchBlocks;
@@ -134,8 +151,13 @@ const overrideVariablePrototypes = (
 
   // copying a block would let students use its hidden variables in their own scripts
   const isCopyAllowed = (toCopy: any): boolean =>
-    ((toCopy.getDescendants?.(false) ?? []) as any[]).every((block) =>
-      isActionAllowedForBlock(block, VariableAction.Change, isActionAllowed),
+    ((toCopy.getDescendants?.(false) ?? []) as any[]).every(
+      (block) =>
+        isActionAllowedForBlock(
+          block,
+          VariableAction.Change,
+          isActionAllowed,
+        ) && !readsHiddenVariable(vm, block),
     );
 
   const originalCopy = scratchBlocks.copy_;
@@ -224,35 +246,6 @@ const overrideVariableCreation = (scratchBlocks: any, vm: VM): void => {
   };
 };
 
-const getSensingOfTarget = (vm: VM, block: any): VM.Target | undefined => {
-  const menu = block?.getInput("OBJECT")?.connection?.targetBlock();
-
-  if (!menu) {
-    // the block is still being built
-    return undefined;
-  }
-
-  const targetName = menu.isShadow() ? menu.getFieldValue("OBJECT") : "_stage_";
-
-  return targetName === "_stage_"
-    ? vm.runtime.getTargetForStage()
-    : vm.runtime.getSpriteTargetByName(targetName);
-};
-
-const getHiddenNames = (
-  targets: VM.Target[],
-  isActionAllowed: IsVariableActionAllowed,
-): Set<string> =>
-  new Set(
-    targets
-      .flatMap((target) => Object.values(target.variables))
-      .filter(
-        (variable) =>
-          !isActionAllowed(VariableAction.OfferInMenus, variable.id),
-      )
-      .map((variable) => variable.name),
-  );
-
 /** Whether the user plugged a reporter into the sprite slot, or pulled one out. */
 const isReporterChange = (event: any, block: any): boolean =>
   event.type === "move" &&
@@ -269,24 +262,13 @@ const resetHiddenVariableChoice = (
   vm: VM,
   block: any,
   event: any,
-  isActionAllowed: IsVariableActionAllowed,
 ): void => {
   // undo and redo only bring back states that were already checked
   if (!event.recordUndo || !isReporterChange(event, block)) {
     return;
   }
 
-  const property = block.getFieldValue("PROPERTY");
-  const menu = block.getInputTargetBlock("OBJECT");
-  const target = menu?.isShadow() ? getSensingOfTarget(vm, block) : undefined;
-
-  // a reporter can name any sprite when the script runs
-  const targets = target ? [target] : vm.runtime.targets;
-
-  if (
-    builtInSensingOfValues.has(property) ||
-    !getHiddenNames(targets, isActionAllowed).has(property)
-  ) {
+  if (!readsHiddenVariable(vm, block)) {
     return;
   }
 
@@ -305,11 +287,7 @@ const resetHiddenVariableChoice = (
 /**
  * The "(property) of (sprite)" block builds its menu from variable names in the VM.
  */
-const overrideSensingOfMenu = (
-  scratchBlocks: any,
-  vm: VM,
-  isActionAllowed: IsVariableActionAllowed,
-): void => {
+const overrideSensingOfMenu = (scratchBlocks: any, vm: VM): void => {
   const sensingOfBlock = scratchBlocks.Blocks.sensing_of;
   const originalInit = sensingOfBlock.init;
 
@@ -321,13 +299,7 @@ const overrideSensingOfMenu = (
     originalInit.call(this);
 
     this.setOnChange((event: unknown) =>
-      resetHiddenVariableChoice(
-        scratchBlocks,
-        vm,
-        this,
-        event,
-        isActionAllowed,
-      ),
+      resetHiddenVariableChoice(scratchBlocks, vm, this, event),
     );
 
     const propertyField = this.getField("PROPERTY");
@@ -335,24 +307,16 @@ const overrideSensingOfMenu = (
 
     propertyField.menuGenerator_ = function (this: any): [string, string][] {
       const menuOptions: [string, string][] = originalMenuGenerator.call(this);
-      const target = getSensingOfTarget(vm, this.sourceBlock_);
-      const hiddenNames = getHiddenNames(
-        target ? [target] : vm.runtime.targets,
-        isActionAllowed,
-      );
+      const targetName = getSensingOfTargetName(this.sourceBlock_);
       const currentValue = this.getValue();
 
       // a block already reading a task variable cannot be switched away from it
-      if (
-        hiddenNames.has(currentValue) &&
-        !builtInSensingOfValues.has(currentValue)
-      ) {
+      if (isHiddenInSensingOf(vm, currentValue, targetName)) {
         return [[currentValue, currentValue]];
       }
 
       return menuOptions.filter(
-        ([, value]) =>
-          builtInSensingOfValues.has(value) || !hiddenNames.has(value),
+        ([, value]) => !isHiddenInSensingOf(vm, value, targetName),
       );
     };
   };
@@ -374,10 +338,10 @@ export const overrideVariableAccess = (
     isVariableActionAllowed(vm, action, variableId);
 
   if (!scratchBlocksWithVariableAccess.has(scratchBlocks)) {
-    overrideVariablePrototypes(scratchBlocks, isActionAllowed);
+    overrideVariablePrototypes(scratchBlocks, vm, isActionAllowed);
     overrideVariableCreation(scratchBlocks, vm);
     scratchBlocksWithVariableAccess.add(scratchBlocks);
   }
 
-  overrideSensingOfMenu(scratchBlocks, vm, isActionAllowed);
+  overrideSensingOfMenu(scratchBlocks, vm);
 };

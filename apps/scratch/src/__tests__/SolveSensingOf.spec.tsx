@@ -17,6 +17,7 @@ declare global {
 
 const HIDDEN = "hidden-score";
 const OWN = "own-score";
+const HIDDEN_ON_SPRITE = "hidden-secret";
 
 /** A "(score) of (sprite)" block on the workspace. */
 const sensingOf = (
@@ -47,54 +48,89 @@ const sensingOf = (
 });
 
 /**
- * The stage has a hidden "score", Sprite2 an unrestricted one. Sprite1's
- * workspace reads the one of Sprite2 once and, as a teacher block, the hidden one.
+ * The stage has a hidden "score", Sprite2 an unrestricted one and a hidden
+ * "secret". On Sprite1, "untouched" and "dynamic" are blocks of the teacher that
+ * read the hidden ones, "switched" and "answer" were added by the student.
  */
-const task = async (): Promise<Buffer> => {
+const createProject = async (): Promise<{
+  task: Buffer;
+  submission: string;
+}> => {
   const zip = await JSZip.loadAsync(await tasks.testTask.file);
   const project = JSON.parse(await zip.file("project.json")!.async("string"));
   const sprite = (name: string) =>
     project.targets.find((t: { name: string }) => t.name === name);
 
+  const dynamic = sensingOf("dynamic", "_stage_", 325);
+  Object.assign(dynamic.dynamic as object, {
+    inputs: { OBJECT: [3, "dynamic-answer", "dynamic-menu"] },
+    fields: { PROPERTY: ["secret", null] },
+  });
+
   sprite("Stage").variables = { [HIDDEN]: ["score", 42] };
-  sprite("Sprite2").variables = { [OWN]: ["score", 1] };
+  sprite("Sprite2").variables = {
+    [OWN]: ["score", 1],
+    [HIDDEN_ON_SPRITE]: ["secret", 7],
+  };
   sprite("Sprite1").blocks = {
-    ...sensingOf("switched", "Sprite2", 100),
     ...sensingOf("untouched", "_stage_", 250),
-    answer: {
+    ...dynamic,
+    "dynamic-answer": {
       opcode: "sensing_answer",
       next: null,
-      parent: null,
+      parent: "dynamic",
       inputs: {},
       fields: {},
       shadow: false,
-      topLevel: true,
-      x: 150,
-      y: 400,
+      topLevel: false,
     },
   };
   zip.file("project.json", JSON.stringify(project));
   zip.file(
     "crt.json",
     JSON.stringify({
-      allowedBlocks: {},
+      allowedBlocks: { sensing_of: 10 },
       freezeStateByBlockId: {
-        switched: "editable",
         untouched: "editable",
-        answer: "editable",
+        dynamic: "editable",
       },
-      lockStateByVariableId: { [HIDDEN]: "hidden" },
+      lockStateByVariableId: {
+        [HIDDEN]: "hidden",
+        [HIDDEN_ON_SPRITE]: "hidden",
+      },
     }),
   );
 
-  return zip.generateAsync({ type: "nodebuffer" });
+  const task = await zip.generateAsync({ type: "nodebuffer" });
+
+  Object.assign(
+    sprite("Sprite1").blocks,
+    sensingOf("switched", "Sprite2", 100),
+    {
+      answer: {
+        opcode: "sensing_answer",
+        next: null,
+        parent: null,
+        inputs: {},
+        fields: {},
+        shadow: false,
+        topLevel: true,
+        x: 150,
+        y: 400,
+      },
+    },
+  );
+
+  return { task, submission: JSON.stringify(project) };
 };
 
-const loadTask = async (page: Page, file: Buffer): Promise<void> => {
+const loadProject = async (page: Page): Promise<void> => {
+  const { task, submission } = await createProject();
+
   await page.route("https://example.com/of.sb3", (route) =>
-    route.fulfill({ body: file, status: 200 }),
+    route.fulfill({ body: task, status: 200 }),
   );
-  await page.evaluate(async () => {
+  await page.evaluate(async (submission) => {
     const task = await fetch("https://example.com/of.sb3").then((r) =>
       r.blob(),
     );
@@ -102,11 +138,11 @@ const loadTask = async (page: Page, file: Buffer): Promise<void> => {
     window.dispatchEvent(
       new window.MockMessageEvent(window.parent, {
         id: 0,
-        method: "loadTask",
-        params: { task, language: "en" },
+        method: "loadSubmission",
+        params: { task, submission: new Blob([submission]), language: "en" },
       }),
     );
-  });
+  }, submission);
 };
 
 const workspaceBlock = (page: Page, id: string) =>
@@ -115,6 +151,18 @@ const workspaceBlock = (page: Page, id: string) =>
 /** The texts of the two dropdowns of the block: property and sprite. */
 const fieldsOf = (page: Page, id: string) =>
   workspaceBlock(page, id).locator("text.blocklyText");
+
+/** The blocks on the workspace that read a variable called "score". */
+const scoreFields = (page: Page) =>
+  page
+    .locator("svg.blocklySvg g.blocklyDraggable text.blocklyText")
+    .filter({ hasText: /^score$/ });
+
+class SolvePage extends ScratchEditorPage {
+  constructor(page: Page) {
+    super(page);
+  }
+}
 
 test.describe("/solve (property) of (sprite) with a hidden variable", () => {
   test.beforeEach(async ({ page, baseURL }) => {
@@ -126,7 +174,7 @@ test.describe("/solve (property) of (sprite) with a hidden variable", () => {
     await page.goto(`${baseURL!}/solve`);
     await page.waitForSelector(ScratchEditorPage.zoomResetButtonSelector);
     await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
-    await loadTask(page, await task());
+    await loadProject(page);
     await expect(workspaceBlock(page, "switched")).toHaveCount(1);
   });
 
@@ -147,10 +195,70 @@ test.describe("/solve (property) of (sprite) with a hidden variable", () => {
     await page.mouse.move(slot.x, slot.y + slot.height / 2, { steps: 20 });
     await page.mouse.up();
 
-    await expect(fieldsOf(page, "switched")).toContainText(["volume"]);
+    // the reporter stays in the slot and the property is reset
+    await expect(fieldsOf(page, "switched")).toHaveText([
+      "volume",
+      "of",
+      "answer",
+    ]);
+    await page.waitForTimeout(500);
+    await expect(fieldsOf(page, "switched")).toHaveText([
+      "volume",
+      "of",
+      "answer",
+    ]);
   });
 
   test("leaves a block of the teacher as it is", async ({ page }) => {
     await expect(fieldsOf(page, "untouched")).toContainText(["Stage", "score"]);
+  });
+
+  test("cannot copy or cut a block that reads a hidden variable", async ({
+    page,
+  }) => {
+    const editor = new SolvePage(page);
+    await expect(scoreFields(page)).toHaveCount(2);
+
+    await editor.copyStack(workspaceBlock(page, "untouched"));
+    await editor.pasteStack();
+    await page.keyboard.press("ControlOrMeta+X");
+    await editor.pasteStack();
+    await editor.copyStack(workspaceBlock(page, "switched"));
+    await editor.pasteStack();
+
+    // only the block with the unrestricted variable was pasted
+    await expect(scoreFields(page)).toHaveCount(3);
+    await expect(
+      page
+        .locator("svg.blocklySvg g.blocklyDraggable text.blocklyText")
+        .filter({ hasText: /^Stage$/ }),
+    ).toHaveCount(1);
+  });
+
+  test("cannot drag a copy of such a block to another sprite", async ({
+    page,
+  }) => {
+    const editor = new SolvePage(page);
+
+    await editor.dragBlockToSprite(
+      workspaceBlock(page, "untouched"),
+      "Sprite2",
+    );
+    await editor.dragBlockToSprite(workspaceBlock(page, "switched"), "Sprite2");
+    await editor.getSpriteSelectorItem("Sprite2").click();
+
+    // only the block with the unrestricted variable was copied
+    await expect(workspaceBlock(page, "switched")).toHaveCount(0);
+    await expect(scoreFields(page)).toHaveCount(1);
+  });
+
+  test("cannot switch a teacher block with a reporter away from its hidden variable", async ({
+    page,
+  }) => {
+    await fieldsOf(page, "dynamic").filter({ hasText: "secret" }).click();
+
+    await expect(page.locator(".blocklyDropDownDiv .goog-menuitem")).toHaveText(
+      [/secret/],
+    );
   });
 });

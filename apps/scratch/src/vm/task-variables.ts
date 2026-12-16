@@ -1,4 +1,5 @@
 import VM from "@scratch/scratch-vm";
+import { isHiddenInSensingOf } from "../permissions/sensing-of-permissions";
 import {
   VariableAction,
   isVariableActionAllowed,
@@ -12,6 +13,8 @@ type VariableReceiver = VM.Target & {
   lookupVariableByNameAndType(name: string, type: string): unknown;
   createVariable(id: string, name: string, type: string): void;
 };
+
+type SharedBlock = Parameters<VM["shareBlocksToTarget"]>[0][number];
 
 type DuplicableSprite = VM.Target & { duplicate(): Promise<VM.Target> };
 
@@ -68,6 +71,27 @@ const collectLockableVariablesOnLoad = (vm: VM): void => {
   });
 };
 
+/** Whether this is a "(property) of (sprite)" block that reads a hidden variable. */
+const readsHiddenVariable = (
+  vm: VM,
+  block: SharedBlock,
+  blocks: SharedBlock[],
+): boolean => {
+  if (block.opcode !== "sensing_of") {
+    return false;
+  }
+
+  const pluggedInId = block.inputs.OBJECT?.block;
+  const menu = blocks.find(({ id }) => id === pluggedInId);
+
+  // a reporter that is plugged in has no such field
+  return isHiddenInSensingOf(
+    vm,
+    block.fields.PROPERTY.value,
+    menu?.shadow ? menu.fields.OBJECT?.value : undefined,
+  );
+};
+
 /**
  * Dragging a script to another sprite or the stage copies the sprite's local variables
  * under new ids. The copies of task variables must keep the lock state of the original,
@@ -94,6 +118,10 @@ const keepLockStateWhenSharingBlocks = (vm: VM): void => {
       ) {
         return;
       }
+    }
+
+    if (blocks.some((block) => readsHiddenVariable(vm, block, blocks))) {
+      return;
     }
 
     const target = vm.runtime.getTargetById(targetId) as

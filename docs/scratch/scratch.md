@@ -168,14 +168,14 @@ All other variables keep their values between runs, as is usual in Scratch.
 
 #### Implementation
 
-The rules are all in `src/permissions/variable-permissions.ts`.
+The rules are all in `apps/scratch/src/permissions/variable-permissions.ts`.
 Because Scratch does not know about them, we override the functions of Scratch that list or change variables:
 
-- `src/utils/scratch-blocks-overrides.ts`: the toolbox, the dropdowns and context menus of blocks, and copying and cutting blocks.
-- `src/utils/scratch-gui-overrides.tsx`: the boxes on the stage.
-- `src/vm/task-variables.ts`: dragging blocks to another sprite and duplicating sprites.
+- `apps/scratch/src/utils/scratch-blocks-overrides.ts`: the toolbox, the dropdowns and context menus of blocks, and copying and cutting blocks.
+- `apps/scratch/src/utils/scratch-gui-overrides.tsx`: the boxes on the stage.
+- `apps/scratch/src/vm/task-variables.ts`: dragging blocks to another sprite and duplicating sprites.
 
-The last two copy the variables of a sprite under new ids.
+Dragging blocks to another sprite and duplicating a sprite copy its variables under new ids.
 The copies keep the state of the original. When students make them, the new id contains the original one, so that they are recognized when the submission is loaded again.
 The id is `StageVarFromLocal_<original id>` on the stage (set by the VM) and `SpriteVarFromLocal_<sprite id><original id>` on a sprite (set by us).
 
@@ -192,5 +192,5 @@ Saving a submission reloads the project, so it restores the ids afterwards.
 Students can still move task blocks that use a hidden variable, for example drag its reporter into their own script.
 To prevent this, freeze the stacks that use hidden variables (frozen or appendable).
 
-The options of the "(property) of (sprite)" block are not exported by Scratch, so we keep a list of them in `src/utils/sensing-of-built-in-values.ts`.
+The options of the "(property) of (sprite)" block are not exported by Scratch, so we keep a list of them in `apps/scratch/src/utils/sensing-of-built-in-values.ts`.
 A test fails if a Scratch update changes them.

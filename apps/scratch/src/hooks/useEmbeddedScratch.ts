@@ -428,34 +428,34 @@ export class EmbeddedScratchCallbacks {
       taskProject.targets.flatMap((target) => Object.keys(target.blocks ?? {})),
     );
 
-    this.vm.taskBlockIds = taskBlockIds;
-
-    // lists are stored apart from the other variables
-    this.vm.taskVariableIds = new Set<string>(
-      taskProject.targets.flatMap(
-        (target: { variables?: object; lists?: object }) => [
-          ...Object.keys(target.variables ?? {}),
-          ...Object.keys(target.lists ?? {}),
-        ],
-      ),
-    );
-
-    zip.remove("project.json");
-    zip.file("project.json", submission);
-
-    const taskMergedWithSubmission = await zip
-      .generateAsync({
-        // options consistent with https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/virtual-machine.js#L400C19-L407C12
-        type: "blob",
-        mimeType: "application/x.scratch.sb3",
-        compression: "DEFLATE",
-        compressionOptions: {
-          level: 6,
-        },
-      })
-      .then((blob) => blob.arrayBuffer());
-
     try {
+      this.vm.taskBlockIds = taskBlockIds;
+
+      // lists are stored apart from the other variables
+      this.vm.taskVariableIds = new Set<string>(
+        taskProject.targets.flatMap(
+          (target: { variables?: object; lists?: object }) => [
+            ...Object.keys(target.variables ?? {}),
+            ...Object.keys(target.lists ?? {}),
+          ],
+        ),
+      );
+
+      zip.remove("project.json");
+      zip.file("project.json", submission);
+
+      const taskMergedWithSubmission = await zip
+        .generateAsync({
+          // options consistent with https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/virtual-machine.js#L400C19-L407C12
+          type: "blob",
+          mimeType: "application/x.scratch.sb3",
+          compression: "DEFLATE",
+          compressionOptions: {
+            level: 6,
+          },
+        })
+        .then((blob) => blob.arrayBuffer());
+
       console.debug(`${logModule} Loading project`);
       await loadCrtProject(this.vm, taskMergedWithSubmission);
       const { subTaskId } = request.params;
