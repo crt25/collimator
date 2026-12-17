@@ -8,7 +8,13 @@ export class TaskViewPageModel {
   }
 
   get solutionOptions(): Locator {
-    return this.solutionSelect.locator("option");
+    // Chakra allows only one open select, so these options are this select's
+    return this.page.locator('[data-testid^="select-option-"]');
+  }
+
+  async selectSolution(label: string): Promise<void> {
+    await this.solutionSelect.click();
+    await this.page.getByRole("option", { name: label }).click();
   }
 
   get appFrame(): Locator {

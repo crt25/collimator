@@ -2358,6 +2358,16 @@
       "value": "Impossible de supprimer cette tâche : elle est actuellement utilisée par une ou plusieurs classes."
     }
   ],
+  "TaskDetail.referenceOption": [
+    {
+      "type": 0,
+      "value": "Référence : "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
   "TaskDetail.solutionSelectLabel": [
     {
       "type": 0,

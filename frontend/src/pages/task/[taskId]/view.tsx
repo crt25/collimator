@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
-import { Container, NativeSelect } from "@chakra-ui/react";
+import { Container } from "@chakra-ui/react";
 import { Language } from "iframe-rpc-react/src";
 import TaskActions from "@/components/task/TaskActions";
 import TaskNavigation from "@/components/task/TaskNavigation";
@@ -11,6 +11,7 @@ import MultiSwrContent from "@/components/MultiSwrContent";
 import Header from "@/components/header/Header";
 import CrtNavigation from "@/components/CrtNavigation";
 import PageHeading from "@/components/PageHeading";
+import Select from "@/components/form/Select";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import EmbeddedApp, { EmbeddedAppRef } from "@/components/EmbeddedApp";
 import { useFileHash } from "@/hooks/useFileHash";
@@ -31,7 +32,13 @@ const messages = defineMessages({
     id: "TaskDetail.taskOption",
     defaultMessage: "Task",
   },
+  referenceOption: {
+    id: "TaskDetail.referenceOption",
+    defaultMessage: "Reference: {title}",
+  },
 });
+
+const taskOptionValue = "task";
 
 const TaskDetail = () => {
   const router = useRouter();
@@ -60,11 +67,19 @@ const TaskDetail = () => {
       taskWithSolutions?.referenceSolutions.filter((s) => !s.isInitial) ?? [],
     [taskWithSolutions],
   );
-  const [selectedSolutionId, setSelectedSolutionId] = useState<number | null>(
-    null,
+  const solutionOptions = useMemo(
+    () => [
+      { value: taskOptionValue, label: messages.taskOption },
+      ...referenceSolutions.map((s) => ({
+        value: `${s.id}`,
+        label: intl.formatMessage(messages.referenceOption, { title: s.title }),
+      })),
+    ],
+    [referenceSolutions, intl],
   );
+  const [selectedValue, setSelectedValue] = useState(taskOptionValue);
   const selectedSolution = referenceSolutions.find(
-    (s) => s.id === selectedSolutionId,
+    (s) => `${s.id}` === selectedValue,
   );
 
   const iframeSrc = useMemo(
@@ -128,30 +143,15 @@ const TaskDetail = () => {
               </PageHeading>
               <TaskNavigation taskId={task?.id} />
               {referenceSolutions.length > 0 && (
-                <NativeSelect.Root size="sm" maxWidth="xs" marginBottom="md">
-                  <NativeSelect.Field
-                    data-testid="task-view-solution-select"
-                    aria-label={intl.formatMessage(
-                      messages.solutionSelectLabel,
-                    )}
-                    value={selectedSolutionId ?? ""}
-                    onChange={(e) =>
-                      setSelectedSolutionId(
-                        e.target.value ? Number(e.target.value) : null,
-                      )
-                    }
-                  >
-                    <option value="">
-                      {intl.formatMessage(messages.taskOption)}
-                    </option>
-                    {referenceSolutions.map((s) => (
-                      <option key={s.id} value={String(s.id)}>
-                        {s.title}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                <Select
+                  testID="task-view-solution-select"
+                  label={messages.solutionSelectLabel}
+                  options={solutionOptions}
+                  value={selectedValue}
+                  onValueChange={setSelectedValue}
+                  size="sm"
+                  maxWidth="xs"
+                />
               )}
               {(!!iframeSrc && (
                 <EmbeddedApp

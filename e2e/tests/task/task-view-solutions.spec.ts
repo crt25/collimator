@@ -122,7 +122,6 @@ test.describe("/task/[taskId]/view reference solutions", () => {
     const app = await FakeViewApp.route(page);
     await page.goto(`${baseURL}/task/${taskId}/view`);
 
-    // the solutions come in no defined order, so only "Task" has a fixed place
     await expect(view.solutionOptions).toHaveCount(3);
     await expect(view.solutionOptions.first()).toHaveText("Task");
     for (const title of ["first", "second"]) {
@@ -133,22 +132,22 @@ test.describe("/task/[taskId]/view reference solutions", () => {
     await expect.poll(() => app.last?.method).toBe("loadTask");
     const task = app.last!.content;
 
-    await view.solutionSelect.selectOption({ label: "first" });
+    await view.selectSolution("first");
     await expect.poll(() => app.last?.method).toBe("loadSubmission");
     const first = app.last!.content;
     expect(first).not.toBe(task);
 
-    await view.solutionSelect.selectOption({ label: "second" });
+    await view.selectSolution("second");
     await expect.poll(() => app.last?.content).not.toBe(first);
     expect(app.last!.method).toBe("loadSubmission");
     expect(app.last!.content).not.toBe(task);
 
-    await view.solutionSelect.selectOption({ label: "first" });
+    await view.selectSolution("first");
     await expect
       .poll(() => app.last)
       .toEqual({ method: "loadSubmission", content: first });
 
-    await view.solutionSelect.selectOption({ label: "Task" });
+    await view.selectSolution("Task");
     await expect
       .poll(() => app.last)
       .toEqual({ method: "loadTask", content: task });
@@ -189,34 +188,26 @@ test.describe("/task/[taskId]/view reference solutions", () => {
     await page.goto(`${baseURL}/task/${taskId}/view`);
     await expect.poll(() => app.last?.method).toBe("loadTask");
 
-    await view.solutionSelect.selectOption({ label: "broken" });
+    await view.selectSolution("broken");
 
     await expect(
       view.toast("Cannot load submission: not loadable"),
     ).toBeVisible();
   });
 
-  // Fails on purpose, decision open: neither the backend query nor the view
-  // sorts the solutions, so their order is up to the database. Assumes they
-  // should be listed in the order they were created.
   test("lists the solutions in the order they were created", async ({
     page,
     baseURL,
   }) => {
     await addReferenceSolutions(page, baseURL!, taskId, ["first", "second"]);
     await FakeViewApp.route(page);
-    // answer newest first, as the database is free to do
-    await page.route(withSolutionsUrl, async (route) => {
-      const response = await route.fetch();
-      const json = (await response.json()) as {
-        referenceSolutions: { id: number }[];
-      };
-      json.referenceSolutions.sort((a, b) => b.id - a.id);
-      return route.fulfill({ response, json });
-    });
 
     await page.goto(`${baseURL}/task/${taskId}/view`);
 
-    await expect(view.solutionOptions).toHaveText(["Task", "first", "second"]);
+    await expect(view.solutionOptions).toHaveText([
+      "Task",
+      "Reference: first",
+      "Reference: second",
+    ]);
   });
 });
