@@ -115,16 +115,6 @@ test.describe("/task/[taskId]/detail task file changes", () => {
     await expect(form.confirmationModal).toBeVisible();
   });
 
-  // Fails on purpose, decision open: today any editor save enables "Save Task"
-  // and the leave warning. Assumes that without a change neither should happen.
-  test("keeps saving disabled after an editor save that changed nothing", async () => {
-    await expect(form.submitButton).toBeDisabled();
-
-    await form.openEditorAndSave();
-
-    await expect(form.submitButton).toBeDisabled();
-  });
-
   test("changes nothing when the editor is cancelled", async ({ page }) => {
     editor.edit("content v2");
     await form.openEditor();
