@@ -12,9 +12,9 @@ import {
   RememberedStageState,
   rememberSpriteState,
   rememberStageState,
-  restoreReadOnlyVariables,
   restoreSpriteStateForExecution,
   restoreStageStateForExecution,
+  restoreVariableValues,
 } from "../../vm/target-state";
 import testIconWhite from "./test-icon-white.svg";
 import testIconBlack from "./test-icon-black.svg";
@@ -265,17 +265,19 @@ class AssertionExtension {
 
       if (target.isStage && this.rememberedStageState) {
         restoreStageStateForExecution(target, this.rememberedStageState);
-        restoreReadOnlyVariables(this.vm, target, this.rememberedStageState);
       } else if (target.isSprite() && this.rememberedSpriteState[target.id]) {
         restoreSpriteStateForExecution(
           target,
           this.rememberedSpriteState[target.id],
         );
-        restoreReadOnlyVariables(
-          this.vm,
-          target,
-          this.rememberedSpriteState[target.id],
-        );
+      }
+
+      const startState = target.isStage
+        ? this.rememberedStageState
+        : this.rememberedSpriteState[target.id];
+
+      if (startState) {
+        restoreVariableValues(target, startState);
       }
 
       // reset the assertions state for each target

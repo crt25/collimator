@@ -163,8 +163,8 @@ Variables made by students can never be locked.
 In order to tell them apart, the Scratch VM keeps the ids of all variables that come with the task in `lockableVariableIds`.
 Note that this includes the free ones, so always ask `isVariableActionAllowed` whether something is allowed.
 
-For students, hidden variables are reset together with the sprites: when a submission is saved, and between runs if the task uses the assertions extension.
-All other variables keep their values between runs, as is usual in Scratch.
+All variables and lists, whatever their state, are reset together with the sprites and the stage: when a project is saved after a run, and, if the assertions extension is enabled, when the green flag or the stop button is clicked.
+Without the extension they keep their values between runs, as is usual in Scratch.
 
 #### Implementation
 

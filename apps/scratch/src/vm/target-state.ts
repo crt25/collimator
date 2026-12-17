@@ -43,17 +43,13 @@ const rememberVariableValues = (
     ]),
   );
 
-/**
- * Restores the variables that the user cannot change, as they cannot reset them either.
- * The others keep their values between runs, like everywhere in Scratch.
- */
-export const restoreReadOnlyVariables = (
-  vm: VM,
+export const restoreVariableValues = (
   target: VM.Target,
   { variableValues }: RememberedTargetState,
 ): void => {
   for (const variable of Object.values(target.variables)) {
-    if (variable.id in variableValues && vm.isVariableReadOnly?.(variable.id)) {
+    // the value of a broadcast message is its name, not something a run changes
+    if (variable.id in variableValues && variable.type !== "broadcast_msg") {
       // the flag makes the VM refresh the box of a list on the stage
       Object.assign(variable, {
         value: structuredClone(variableValues[variable.id]),
