@@ -1150,7 +1150,7 @@
     "message": "Afficher"
   },
   "TaskDetail.taskOption": {
-    "message": "Activité"
+    "message": "Activité : {title}"
   },
   "TaskDetail.title": {
     "message": "Activité - {title}"

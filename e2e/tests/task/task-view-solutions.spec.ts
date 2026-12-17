@@ -123,7 +123,7 @@ test.describe("/task/[taskId]/view reference solutions", () => {
     await page.goto(`${baseURL}/task/${taskId}/view`);
 
     await expect(view.solutionOptions).toHaveCount(3);
-    await expect(view.solutionOptions.first()).toHaveText("Task");
+    await expect(view.solutionOptions.first()).toHaveText("Task: viewed task");
     for (const title of ["first", "second"]) {
       await expect(view.solutionOptions.filter({ hasText: title })).toHaveCount(
         1,
@@ -147,7 +147,7 @@ test.describe("/task/[taskId]/view reference solutions", () => {
       .poll(() => app.last)
       .toEqual({ method: "loadSubmission", content: first });
 
-    await view.selectSolution("Task");
+    await view.selectSolution("Task: viewed task");
     await expect
       .poll(() => app.last)
       .toEqual({ method: "loadTask", content: task });
@@ -205,7 +205,7 @@ test.describe("/task/[taskId]/view reference solutions", () => {
     await page.goto(`${baseURL}/task/${taskId}/view`);
 
     await expect(view.solutionOptions).toHaveText([
-      "Task",
+      "Task: viewed task",
       "Reference: first",
       "Reference: second",
     ]);

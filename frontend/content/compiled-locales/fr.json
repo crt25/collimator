@@ -2377,7 +2377,11 @@
   "TaskDetail.taskOption": [
     {
       "type": 0,
-      "value": "Activité"
+      "value": "Activité : "
+    },
+    {
+      "type": 1,
+      "value": "title"
     }
   ],
   "TaskDetail.title": [

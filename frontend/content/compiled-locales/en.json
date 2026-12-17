@@ -1914,7 +1914,11 @@
   "TaskDetail.taskOption": [
     {
       "type": 0,
-      "value": "Task"
+      "value": "Task: "
+    },
+    {
+      "type": 1,
+      "value": "title"
     }
   ],
   "TaskDetail.title": [

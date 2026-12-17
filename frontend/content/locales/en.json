@@ -910,7 +910,7 @@
     "message": "Show"
   },
   "TaskDetail.taskOption": {
-    "message": "Task"
+    "message": "Task: {title}"
   },
   "TaskDetail.title": {
     "message": "Task - {title}"

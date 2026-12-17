@@ -30,7 +30,7 @@ const messages = defineMessages({
   },
   taskOption: {
     id: "TaskDetail.taskOption",
-    defaultMessage: "Task",
+    defaultMessage: "Task: {title}",
   },
   referenceOption: {
     id: "TaskDetail.referenceOption",
@@ -69,13 +69,16 @@ const TaskDetail = () => {
   );
   const solutionOptions = useMemo(
     () => [
-      { value: taskOptionValue, label: messages.taskOption },
+      {
+        value: taskOptionValue,
+        label: intl.formatMessage(messages.taskOption, { title: task?.title }),
+      },
       ...referenceSolutions.map((s) => ({
         value: `${s.id}`,
         label: intl.formatMessage(messages.referenceOption, { title: s.title }),
       })),
     ],
-    [referenceSolutions, intl],
+    [referenceSolutions, intl, task?.title],
   );
   const [selectedValue, setSelectedValue] = useState(taskOptionValue);
   const selectedSolution = referenceSolutions.find(
