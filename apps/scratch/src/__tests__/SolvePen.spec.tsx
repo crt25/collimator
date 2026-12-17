@@ -79,6 +79,23 @@ test.describe("/solve pen", () => {
     );
   });
 
+  test("erases the drawing when the stop button resets the sprites", async ({
+    page: pwPage,
+  }) => {
+    const page = PenPage.attach(pwPage);
+    await sendTask(pwPage, penTask(tasks.testTask).file);
+    await expect(page.blocksOfCurrentTarget).toHaveCount(4);
+    const empty = await page.stagePicture();
+
+    await page.pressGreenFlag();
+    await expect.poll(() => page.stagePicture()).not.toBe(empty);
+
+    // the reset moves the sprite back: with the pen still down, that would draw a line
+    await page.pressStopButton();
+
+    await expect.poll(() => page.stagePicture()).toBe(empty);
+  });
+
   test("submits the pen blocks of the solution", async ({ page: pwPage }) => {
     const page = PenPage.attach(pwPage);
     await sendTask(pwPage, penTask(tasks.testTask).file);
