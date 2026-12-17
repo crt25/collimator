@@ -99,7 +99,7 @@ const CopyTaskModal = ({ isOpen, onClose, task }: CopyTaskModalProps) => {
   return (
     <Dialog.Root
       open={isOpen}
-      onOpenChange={(details) => !details.open && onClose()}
+      onOpenChange={(details) => !details.open && !isSubmitting && onClose()}
     >
       <Portal>
         <Dialog.Backdrop />
@@ -123,6 +123,7 @@ const CopyTaskModal = ({ isOpen, onClose, task }: CopyTaskModalProps) => {
               <Button
                 onClick={onClose}
                 variant="secondary"
+                disabled={isSubmitting}
                 data-testid="copy-task-cancel-button"
               >
                 {intl.formatMessage(ModalMessages.cancel)}

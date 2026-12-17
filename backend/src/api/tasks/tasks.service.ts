@@ -250,11 +250,7 @@ export class TasksService {
     });
   }
 
-  async copy(
-    id: TaskId,
-    title: string,
-    creatorId: number,
-  ): Promise<TaskWithoutData> {
+  copy(id: TaskId, title: string, creatorId: number): Promise<TaskWithoutData> {
     return this.prisma.$transaction(async (tx) => {
       const source = await tx.task.findUniqueOrThrow({
         where: { id, deletedAt: null },

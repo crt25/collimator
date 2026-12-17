@@ -146,15 +146,13 @@ const TaskActions = ({
         >
           {intl.formatMessage(taskMessages.exportTask)}
         </DropdownMenu.Item>
-        {isCreatorOrAdmin && (
-          <DropdownMenu.Item
-            onClick={() => setIsCopyModalOpen(true)}
-            icon={<LuCopy />}
-            testId={`task-${task.id}-copy-button`}
-          >
-            {intl.formatMessage(messages.copyTask)}
-          </DropdownMenu.Item>
-        )}
+        <DropdownMenu.Item
+          onClick={() => setIsCopyModalOpen(true)}
+          icon={<LuCopy />}
+          testId={`task-${task.id}-copy-button`}
+        >
+          {intl.formatMessage(messages.copyTask)}
+        </DropdownMenu.Item>
         {isCreatorOrAdmin && !task.isInUse && (
           <DropdownMenu.Item
             onClick={() => setIsDeleteModalOpen(true)}

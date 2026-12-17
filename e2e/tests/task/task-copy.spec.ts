@@ -148,6 +148,7 @@ test.describe("/task/[taskId]/detail copy task", () => {
     await copy.confirmButton.click();
 
     await expect(copy.confirmButton).toBeDisabled();
+    await expect(copy.cancelButton).toBeDisabled();
     release();
     await expect(copy.modal).toBeHidden();
     expect(requests).toBe(1);
@@ -184,7 +185,7 @@ test.describe("/task/[taskId]/detail copy task", () => {
 });
 
 test.describe("/task/[taskId]/detail copy task", () => {
-  test("is not offered to a teacher who is not the creator", async ({
+  test("is offered to a teacher who can see a public task of someone else", async ({
     context,
     page,
     baseURL,
@@ -207,7 +208,8 @@ test.describe("/task/[taskId]/detail copy task", () => {
     await copy.openActions(taskId);
 
     await expect(copy.exportItem(taskId)).toBeVisible();
-    await expect(copy.copyItem(taskId)).toHaveCount(0);
+    await expect(copy.copyItem(taskId)).toBeVisible();
+    await expect(copy.deleteItem(taskId)).toHaveCount(0);
   });
 });
 

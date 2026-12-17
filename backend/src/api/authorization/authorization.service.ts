@@ -150,7 +150,8 @@ export class AuthorizationService {
   }
 
   async canCopyTask(authenticatedUser: User, taskId: number): Promise<boolean> {
-    return this.isAdminOrCreatorOfTask(authenticatedUser, taskId);
+    // whoever can see a task can copy it
+    return this.canViewTask(authenticatedUser, null, taskId);
   }
 
   protected async isAdminOrTeacherOfClass(

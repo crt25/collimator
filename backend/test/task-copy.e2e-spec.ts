@@ -98,9 +98,6 @@ describe("POST /tasks/:id/copy (e2e)", () => {
     await copy(taskId, { title: "taken" }).expect(403);
   });
 
-  // Fails on purpose, decision open: the pull request says authors and admins
-  // can copy "any task they can access", which includes public tasks of others.
-  // Today only the creator and admins may copy (403).
   it("lets another teacher copy a public task", async () => {
     await prisma.task.update({
       where: { id: taskId },
@@ -147,10 +144,14 @@ describe("POST /tasks/:id/copy (e2e)", () => {
     await copy(taskId, body).expect(400);
   });
 
-  // Fails on purpose, decision open: the UI refuses a blank title, the API
-  // accepts it (201). Assumes the API should refuse it too.
   it("rejects a title of spaces only", async () => {
     await copy(taskId, { title: "   " }).expect(400);
+  });
+
+  it("trims the title", async () => {
+    const response = await copy(taskId, { title: "  trimmed  " }).expect(201);
+
+    expect(response.body.title).toBe("trimmed");
   });
 
   it("accepts a title of 60 characters", async () => {
