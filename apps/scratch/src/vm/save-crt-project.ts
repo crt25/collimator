@@ -1,26 +1,25 @@
 import VM from "@scratch/scratch-vm";
 import JSZip from "jszip";
+import { defaultVariableLockState } from "../blocks/types";
+import { getLockState } from "../permissions/variable-permissions";
 import { loadCrtProject } from "./load-crt-project";
 import { getAllVariables } from "./task-variables";
 import { iterateAllBlocks } from "./utils";
 
-/** The config without the lock states of variables that were deleted. */
-const getCrtConfigToSave = (vm: VM): VM["crtConfig"] => {
-  const variableIds = new Set(
-    getAllVariables(vm).map((variable) => variable.id),
-  );
-
-  return (
-    vm.crtConfig && {
-      ...vm.crtConfig,
-      lockStateByVariableId: Object.fromEntries(
-        Object.entries(vm.crtConfig.lockStateByVariableId).filter(
-          ([variableId]) => variableIds.has(variableId),
-        ),
-      ),
-    }
-  );
-};
+/**
+ * The config with a lock state for exactly the variables that exist. The default one
+ * is written out too: a copy without a state takes over the one of its original.
+ */
+const getCrtConfigToSave = (vm: VM): VM["crtConfig"] =>
+  vm.crtConfig && {
+    ...vm.crtConfig,
+    lockStateByVariableId: Object.fromEntries(
+      getAllVariables(vm).map(({ id }) => [
+        id,
+        getLockState(vm, id) ?? defaultVariableLockState,
+      ]),
+    ),
+  };
 
 /**
  * @returns Project in a Scratch 3.0 JSON representation.
@@ -64,14 +63,9 @@ export const prepareCrtProjectForExport = async (vm: VM): Promise<Blob> => {
     isTaskBlockById.set(block.id, block.isTaskBlock);
   }
 
-  // the reload would also count the variables that students made as task variables
-  const lockableVariableIds = vm.lockableVariableIds;
-
   try {
     await loadCrtProject(vm, exportedTask);
   } finally {
-    vm.lockableVariableIds = lockableVariableIds;
-
     for (const block of iterateAllBlocks(vm.runtime)) {
       if (isTaskBlockById.has(block.id)) {
         block.isTaskBlock = isTaskBlockById.get(block.id);

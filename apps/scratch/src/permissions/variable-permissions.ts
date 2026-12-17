@@ -13,26 +13,22 @@ export enum VariableAction {
   Delete = "delete",
 }
 
-/**
- * Only the variables and lists that come with the task can be locked. A missing
- * lock state means the default one. Without any states we cannot tell, so those
- * variables are all hidden.
- */
+export const getLockState = (
+  vm: VM,
+  variableId: string,
+): VariableLockStates | undefined =>
+  vm.crtConfig?.lockStateByVariableId[variableId];
+
 export const isVariableActionAllowed = (
   vm: VM,
   action: VariableAction,
   variableId: string,
 ): boolean => {
-  if (vm.canEditTask || !vm.lockableVariableIds?.has(variableId)) {
+  if (vm.canEditTask) {
     return true;
   }
 
-  const lockStateByVariableId = vm.crtConfig?.lockStateByVariableId;
-  const lockState = lockStateByVariableId
-    ? (lockStateByVariableId[variableId] ?? defaultVariableLockState)
-    : VariableLockStates.hidden;
-
-  switch (lockState) {
+  switch (getLockState(vm, variableId) ?? defaultVariableLockState) {
     case VariableLockStates.free:
       return true;
 

@@ -344,7 +344,7 @@ export class EmbeddedScratchCallbacks {
   }
 
   async loadTask(request: LoadTask["request"]): Promise<undefined> {
-    const { taskBlockIds, taskVariableIds } = this.vm;
+    const { taskBlockIds } = this.vm;
 
     try {
       this.setScratchLocale(request.params.language);
@@ -353,7 +353,6 @@ export class EmbeddedScratchCallbacks {
 
       // forget the ids of an earlier submission, everything loaded here is the task
       this.vm.taskBlockIds = undefined;
-      this.vm.taskVariableIds = undefined;
 
       if (!isLoadTaskWithTask(request.params)) {
         return;
@@ -366,7 +365,6 @@ export class EmbeddedScratchCallbacks {
     } catch (e) {
       // the previous project stays open
       this.vm.taskBlockIds = taskBlockIds;
-      this.vm.taskVariableIds = taskVariableIds;
 
       console.error(
         `${logModule} RPC: ${request.method} failed with error:`,
@@ -418,10 +416,7 @@ export class EmbeddedScratchCallbacks {
     const taskProjectJson = await taskProjectFile.async("string");
     const taskProject = JSON.parse(taskProjectJson);
 
-    const {
-      taskBlockIds: previousTaskBlockIds,
-      taskVariableIds: previousTaskVariableIds,
-    } = this.vm;
+    const { taskBlockIds: previousTaskBlockIds } = this.vm;
 
     // collect all block ids in the project before merging the initial task with the submission
     const taskBlockIds = new Set<string>(
@@ -430,16 +425,6 @@ export class EmbeddedScratchCallbacks {
 
     try {
       this.vm.taskBlockIds = taskBlockIds;
-
-      // lists are stored apart from the other variables
-      this.vm.taskVariableIds = new Set<string>(
-        taskProject.targets.flatMap(
-          (target: { variables?: object; lists?: object }) => [
-            ...Object.keys(target.variables ?? {}),
-            ...Object.keys(target.lists ?? {}),
-          ],
-        ),
-      );
 
       zip.remove("project.json");
       zip.file("project.json", submission);
@@ -474,7 +459,6 @@ export class EmbeddedScratchCallbacks {
     } catch (e) {
       // the previous project stays open
       this.vm.taskBlockIds = previousTaskBlockIds;
-      this.vm.taskVariableIds = previousTaskVariableIds;
 
       console.error(`${logModule} Project load failure: ${e}`);
 

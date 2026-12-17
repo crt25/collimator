@@ -2,6 +2,7 @@ import VM from "@scratch/scratch-vm";
 import { isHiddenInSensingOf } from "../permissions/sensing-of-permissions";
 import {
   VariableAction,
+  getLockState,
   isVariableActionAllowed,
 } from "../permissions/variable-permissions";
 
@@ -26,46 +27,41 @@ const copiedVariableId = new RegExp(
   `^(?:${stageCopyPrefix}|${spriteCopyPrefix}.{20})(.+)$`,
 );
 
+/** The closest variable with a lock state that this one is a copy of. */
 const findOriginalId = (vm: VM, variableId: string): string | undefined => {
   const originalId = copiedVariableId.exec(variableId)?.[1];
 
   // a copy can be copied again
-  return !originalId || vm.lockableVariableIds?.has(originalId)
+  return !originalId || getLockState(vm, originalId)
     ? originalId
     : findOriginalId(vm, originalId);
 };
 
-// variables that the teacher made since the project was loaded only have a lock state
-const isLockable = (vm: VM, variableId: string): boolean =>
-  !!vm.lockableVariableIds?.has(variableId) ||
-  !!vm.crtConfig?.lockStateByVariableId[variableId];
-
 const copyLockState = (vm: VM, copyId: string, originalId: string): void => {
-  vm.lockableVariableIds?.add(copyId);
+  const lockState = getLockState(vm, originalId);
 
-  if (vm.crtConfig) {
+  if (vm.crtConfig && lockState) {
     vm.crtConfig.lockStateByVariableId = {
       ...vm.crtConfig.lockStateByVariableId,
-      [copyId]: vm.crtConfig.lockStateByVariableId[originalId],
+      [copyId]: lockState,
     };
   }
 };
 
 /**
- * Records which variables came with the task, in the same way task blocks are marked.
+ * A submission can contain copies of task variables, but it is loaded with the config
+ * of the task, which has no lock states for them. The variables of the task itself
+ * all have one, see getCrtConfigToSave.
  */
-const collectLockableVariablesOnLoad = (vm: VM): void => {
+const restoreLockStatesOfCopiesOnLoad = (vm: VM): void => {
   vm.runtime.on("PROJECT_LOADED", () => {
-    const variableIds = getAllVariables(vm).map((variable) => variable.id);
+    for (const { id } of getAllVariables(vm)) {
+      const originalId = getLockState(vm, id)
+        ? undefined
+        : findOriginalId(vm, id);
 
-    vm.lockableVariableIds = new Set(vm.taskVariableIds ?? variableIds);
-
-    // a submission can contain copies of task variables
-    for (const variableId of variableIds) {
-      const originalId = findOriginalId(vm, variableId);
-
-      if (originalId && !vm.lockableVariableIds.has(variableId)) {
-        copyLockState(vm, variableId, originalId);
+      if (originalId) {
+        copyLockState(vm, id, originalId);
       }
     }
   });
@@ -135,7 +131,7 @@ const keepLockStateWhenSharingBlocks = (vm: VM): void => {
     const sharedTaskVariables =
       fromTarget && !fromTarget.isStage
         ? Object.values(fromTarget.variables).filter(
-            ({ id }) => sharedVariableIds.has(id) && isLockable(vm, id),
+            ({ id }) => sharedVariableIds.has(id) && getLockState(vm, id),
           )
         : [];
 
@@ -184,7 +180,7 @@ const keepLockStateWhenDuplicatingSprites = (vm: VM): void => {
           ({ name, type }) => name === copy.name && type === copy.type,
         );
 
-        if (original && isLockable(vm, original.id)) {
+        if (original) {
           copyLockState(vm, copy.id, original.id);
         }
       }
@@ -204,7 +200,7 @@ export const patchTaskVariables = (vm: VM): void => {
   vm.isVariableReadOnly = (variableId: string): boolean =>
     !isVariableActionAllowed(vm, VariableAction.Change, variableId);
 
-  collectLockableVariablesOnLoad(vm);
+  restoreLockStatesOfCopiesOnLoad(vm);
   keepLockStateWhenSharingBlocks(vm);
   keepLockStateWhenDuplicatingSprites(vm);
 };

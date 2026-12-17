@@ -159,9 +159,9 @@ In Edit mode, each variable and list in the toolbox has a button that iterates t
 New variables start with the state that was picked last.
 The states are stored in the ClassMosaic config (`lockStateByVariableId`, indexed by the id of the variable).
 
-Variables made by students can never be locked.
-In order to tell them apart, the Scratch VM keeps the ids of all variables that come with the task in `lockableVariableIds`.
-Note that this includes the free ones, so always ask `isVariableActionAllowed` whether something is allowed.
+The config is the only place that says what is locked.
+Variables made by students have no state in it, so they are free.
+Always ask `isVariableActionAllowed` whether something is allowed.
 
 All variables and lists, whatever their state, are reset together with the sprites and the stage: when a project is saved after a run, and, if the assertions extension is enabled, when the green flag or the stop button is clicked.
 Without the extension they keep their values between runs, as is usual in Scratch.
@@ -176,16 +176,14 @@ Because Scratch does not know about them, we override the functions of Scratch t
 - `apps/scratch/src/vm/task-variables.ts`: dragging blocks to another sprite and duplicating sprites.
 
 Dragging blocks to another sprite and duplicating a sprite copy its variables under new ids.
-The copies keep the state of the original. When students make them, the new id contains the original one, so that they are recognized when the submission is loaded again.
+The copies keep the state of the original. When students make them, the new id contains the original one, so that they are recognized when the submission is loaded again with the config of the task.
+Saving writes a state for every variable, including the free ones, so only copies made by students are without one.
 The id is `StageVarFromLocal_<original id>` on the stage (set by the VM) and `SpriteVarFromLocal_<sprite id><original id>` on a sprite (set by us).
 
 On every Scratch update, check that these overridden internals still exist, as an override of a renamed one fails silently:
 `Workspace.getVariablesOfType`, `Workspace.renameVariableById`, `VariableMap.deleteVariableById`, `FieldVariable.showEditor_`,
 `FieldVariable.dropdownCreate`, `copy_`, `BlockSvg.showContextMenu_`, `Variables.createVariable`, `Blocks.sensing_of.init`,
 `render` of the `Monitor` component, `vm.shareBlocksToTarget` and `vm.duplicateSprite`.
-
-`lockableVariableIds` is rebuilt whenever a project loads, from the task file if a submission was loaded over it.
-Saving a submission reloads the project, so it restores the ids afterwards.
 
 #### Known limits
 
