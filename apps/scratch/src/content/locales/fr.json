@@ -48,7 +48,7 @@
   },
   "crt.extension.pen.description": {
     "description": "Description for the 'Pen' extension",
-    "message": "Dessine avec tes lutins."
+    "message": "Dessine avec tes sprites."
   },
   "crt.extension.pen.name": {
     "description": "Name for the 'Pen' extension",
