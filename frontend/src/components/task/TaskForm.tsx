@@ -415,6 +415,7 @@ const TaskForm = ({
     setValueClean("initialSolution", null);
     setValueClean("initialSolutionFile", null);
     setHasTypeChanged(true);
+    setHasTaskFileChanged(false);
     setClearSolutionsOnSave(true);
     setPendingTypeChange(null);
     setOpenModal(ModalStates.none);
