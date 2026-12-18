@@ -3,6 +3,7 @@ import { IDocumentManager } from "@jupyterlab/docmanager";
 import { NotebookActions, NotebookPanel } from "@jupyterlab/notebook";
 import { Contents, ContentsManager } from "@jupyterlab/services";
 import { NotebookRunnerState } from "./notebook-runner-state";
+import { gradingPanels } from "./kernel/kernel-preparation";
 import { waitForKernelSpecs } from "./kernel/wait-for-kernel-specs";
 import { executePythonInKernel, writeJsonToVirtualFilesystem } from "./utils";
 
@@ -11,6 +12,7 @@ const logModule = "[Jupyter][command]";
 export const runAssignCommand = "notebook-runner:run-assign";
 export const runGradingCommand = "notebook-runner:run-grading";
 export const runAllCellsCommand = "notebook-runner:run-all-cells";
+export const runUntilCellCommand = "notebook-runner:run-until-cell";
 
 export enum CommandType {
   RunNotebook = "run_notebook",
@@ -46,6 +48,9 @@ export const executeRunNotebookCommand = async (
   if (!newNotebookPanel) {
     throw new Error(`Notebook at path ${notebookPath} could not be opened`);
   }
+
+  // before any await, the setup checks this as soon as the notebook has loaded
+  gradingPanels.add(newNotebookPanel);
 
   // focus the old notebook
   if (notebookPanel) {

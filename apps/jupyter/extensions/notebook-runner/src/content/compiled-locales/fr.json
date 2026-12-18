@@ -47,6 +47,24 @@
       "value": "Échec de l'installation des paquets"
     }
   ],
+  "crt.notebookRunner.runUntilCell": [
+    {
+      "type": 0,
+      "value": "Exécuter toutes les cellules jusqu'à la cellule sélectionnée incluse"
+    }
+  ],
+  "crt.notebookRunner.runUntilCellGoneBody": [
+    {
+      "type": 0,
+      "value": "La cellule sélectionnée n'existe plus, aucune cellule n'a donc été exécutée."
+    }
+  ],
+  "crt.notebookRunner.runUntilCellGoneTitle": [
+    {
+      "type": 0,
+      "value": "Aucune cellule exécutée"
+    }
+  ],
   "crt.notebookRunner.savingTask": [
     {
       "type": 0,

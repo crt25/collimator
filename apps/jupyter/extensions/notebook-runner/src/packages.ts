@@ -9,6 +9,7 @@ import {
 } from "./utils";
 import { EmbeddedPythonCallbacks } from "./iframe-api";
 import { LoadingStateManager } from "./loading-state";
+import { gradingPanels } from "./kernel/kernel-preparation";
 
 const logModule = "[Jupyter][packages]";
 
@@ -108,6 +109,7 @@ const autoInstallPackages =
 const trackSession = async (
   contentsManager: ContentsManager,
   panel: NotebookPanel,
+  onKernelPrepared: () => void,
 ): Promise<void> => {
   const notebookPath = panel.context.path;
   const sessionContext = panel.sessionContext;
@@ -135,10 +137,17 @@ const trackSession = async (
     );
   });
 
-  return setupKernel(
-    sessionContext,
-    autoInstallPackages(contentsManager, notebookPath),
-  ).then(_setPackagesReady, (error) => {
+  if (gradingPanels.has(panel)) {
+    return;
+  }
+
+  const install = autoInstallPackages(contentsManager, notebookPath);
+
+  // the setup also runs for every restarted or new kernel
+  return setupKernel(sessionContext, async (kernel) => {
+    await install(kernel);
+    onKernelPrepared();
+  }).then(_setPackagesReady, (error) => {
     _setPackagesFailed(error);
     throw error;
   });
@@ -152,8 +161,9 @@ const trackSession = async (
 const trackSessionAndReportFailure = (
   contentsManager: ContentsManager,
   panel: NotebookPanel,
+  onKernelPrepared: () => void,
 ): void => {
-  trackSession(contentsManager, panel).catch((error) => {
+  trackSession(contentsManager, panel, onKernelPrepared).catch((error) => {
     console.error(
       `${logModule} Failed to set up the kernel of`,
       panel.context.path,
@@ -166,13 +176,14 @@ export const preInstallPackages = (
   _app: JupyterFrontEnd,
   contentsManager: ContentsManager,
   notebookTracker: INotebookTracker,
+  onKernelPrepared: () => void,
 ): void => {
   notebookTracker.forEach((panel) =>
-    trackSessionAndReportFailure(contentsManager, panel),
+    trackSessionAndReportFailure(contentsManager, panel, onKernelPrepared),
   );
 
   notebookTracker.widgetAdded.connect((_, panel) => {
-    trackSessionAndReportFailure(contentsManager, panel);
+    trackSessionAndReportFailure(contentsManager, panel, onKernelPrepared);
   });
 };
 
@@ -184,7 +195,11 @@ export const installPackagesWithLoadingState = async (
 ): Promise<void> => {
   await loadingStateManager.startLoading();
 
-  preInstallPackages(app, contentsManager, notebookTracker);
+  preInstallPackages(app, contentsManager, notebookTracker, () => {
+    loadingStateManager.recover().catch((error) => {
+      console.error(`${logModule} Failed to restore the run buttons:`, error);
+    });
+  });
 
   waitForPackagesReady()
     .then(() => loadingStateManager.finishLoading(true))

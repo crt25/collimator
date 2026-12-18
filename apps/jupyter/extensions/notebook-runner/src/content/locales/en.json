@@ -23,6 +23,15 @@
   "crt.notebookRunner.packageInstallationFailedTitle": {
     "message": "Package Installation Failed"
   },
+  "crt.notebookRunner.runUntilCell": {
+    "message": "Run all cells up to and including the selected one"
+  },
+  "crt.notebookRunner.runUntilCellGoneBody": {
+    "message": "The selected cell no longer exists, so no cells were run."
+  },
+  "crt.notebookRunner.runUntilCellGoneTitle": {
+    "message": "No Cells Run"
+  },
   "crt.notebookRunner.savingTask": {
     "message": "Saving the task and generating the student version..."
   },

@@ -1,4 +1,8 @@
+import { NotebookPanel } from "@jupyterlab/notebook";
 import { IKernelConnection } from "@jupyterlab/services/lib/kernel/kernel";
+
+/** Hidden notebooks used for grading. They run on the otter kernel, so they need no setup. */
+export const gradingPanels = new WeakSet<NotebookPanel>();
 
 enum PreparationState {
   Pending = "Pending",
