@@ -182,6 +182,8 @@ export type TaskFormSubmission = {
   clearAllReferenceSolutions: boolean;
 };
 
+export const taskTitleMaxLength = 60;
+
 const getYupSchema = (intl: IntlShape) => ({
   title: yup
     .string()
@@ -190,7 +192,7 @@ const getYupSchema = (intl: IntlShape) => ({
     .min(1)
     // Keep titles short so they don't break the task-page layout.
     // The student view is unaffected; this only constrains the editor.
-    .max(60),
+    .max(taskTitleMaxLength),
   description: yup
     .string()
     .label(intl.formatMessage(messages.description))
