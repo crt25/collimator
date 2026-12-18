@@ -907,7 +907,7 @@
     "message": "Reference: {title}"
   },
   "TaskDetail.solutionSelectLabel": {
-    "message": "Show"
+    "message": "Displaying"
   },
   "TaskDetail.taskOption": {
     "message": "Task: {title}"

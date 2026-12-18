@@ -26,7 +26,7 @@ const messages = defineMessages({
   },
   solutionSelectLabel: {
     id: "TaskDetail.solutionSelectLabel",
-    defaultMessage: "Show",
+    defaultMessage: "Displaying",
   },
   taskOption: {
     id: "TaskDetail.taskOption",
@@ -71,7 +71,9 @@ const TaskDetail = () => {
     () => [
       {
         value: taskOptionValue,
-        label: intl.formatMessage(messages.taskOption, { title: task?.title }),
+        label: intl.formatMessage(messages.taskOption, {
+          title: task?.title ?? "",
+        }),
       },
       ...referenceSolutions.map((s) => ({
         value: `${s.id}`,
@@ -154,6 +156,9 @@ const TaskDetail = () => {
                   onValueChange={setSelectedValue}
                   size="sm"
                   maxWidth="xs"
+                  flexDirection="row"
+                  alignItems="center"
+                  css={{ "& [data-part='control']": { flex: 1 } }}
                 />
               )}
               {(!!iframeSrc && (
