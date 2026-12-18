@@ -1,9 +1,13 @@
 import { AstNodeType, GeneralAst } from "src/ast/types/general-ast";
 import {
   ActorNode,
+  StatementNode,
   StatementNodeType,
 } from "src/ast/types/general-ast/ast-nodes";
-import { ExpressionNodeType } from "src/ast/types/general-ast/ast-nodes/expression-node";
+import {
+  ExpressionNode,
+  ExpressionNodeType,
+} from "src/ast/types/general-ast/ast-nodes/expression-node";
 import { convertScratchToGeneralAst } from "../";
 import {
   createScratchBlockInput,
@@ -5573,6 +5577,151 @@ describe("Scratch AST converter", () => {
           functionDeclarations: [],
         },
       ] as GeneralAst);
+    });
+  });
+
+  describe("Pen Blocks", () => {
+    const literal = (type: string, value: string): ExpressionNode => ({
+      nodeType: AstNodeType.expression,
+      expressionType: ExpressionNodeType.literal,
+      type,
+      value,
+    });
+
+    const call = (
+      name: string,
+      args: ExpressionNode[] = [],
+    ): StatementNode => ({
+      nodeType: AstNodeType.statement,
+      statementType: StatementNodeType.functionCall,
+      name,
+      arguments: args,
+    });
+
+    it.each(["pen_clear", "pen_stamp", "pen_penDown", "pen_penUp"])(
+      "can convert '%s' blocks to general AST nodes",
+      (opcode) => {
+        const ast = convertScratchToGeneralAst(
+          createScratchCodeInput([
+            { opcode, inputs: {}, fields: {}, shadow: false, topLevel: false },
+          ]),
+        );
+
+        expect(ast).toEqual(createScratchCodeOutput([call(opcode)]));
+      },
+    );
+
+    it.each([
+      ["pen_changePenSizeBy", "SIZE", "1"],
+      ["pen_setPenSizeTo", "SIZE", "5"],
+      ["pen_changePenHueBy", "HUE", "10"],
+    ])(
+      "can convert '%s' blocks to general AST nodes",
+      (opcode, input, value) => {
+        const ast = convertScratchToGeneralAst(
+          createScratchCodeInput([
+            {
+              opcode,
+              inputs: { [input]: [1, [4, value]] },
+              fields: {},
+              shadow: false,
+              topLevel: false,
+            },
+          ]),
+        );
+
+        expect(ast).toEqual(
+          createScratchCodeOutput([call(opcode, [literal("number", value)])]),
+        );
+      },
+    );
+
+    it("can convert 'pen_setPenColorToColor' blocks to general AST nodes", () => {
+      const ast = convertScratchToGeneralAst(
+        createScratchCodeInput([
+          {
+            opcode: "pen_setPenColorToColor",
+            inputs: { COLOR: [1, [9, "#ff0000"]] },
+            fields: {},
+            shadow: false,
+            topLevel: false,
+          },
+        ]),
+      );
+
+      expect(ast).toEqual(
+        createScratchCodeOutput([
+          call("pen_setPenColorToColor", [literal("color", "#ff0000")]),
+        ]),
+      );
+    });
+
+    it.each(["pen_setPenColorParamTo", "pen_changePenColorParamBy"])(
+      "can convert '%s' blocks with their color parameter menu to general AST nodes",
+      (opcode) => {
+        const ast = convertScratchToGeneralAst(
+          createScratchCodeInput(
+            [
+              {
+                opcode,
+                inputs: { COLOR_PARAM: [1, "menu"], VALUE: [1, [4, "50"]] },
+                fields: {},
+                shadow: false,
+                topLevel: false,
+              },
+            ],
+            [
+              {
+                id: "menu",
+                opcode: "pen_menu_colorParam",
+                next: null,
+                parent: "0",
+                inputs: {},
+                fields: { colorParam: ["saturation", null] },
+                shadow: true,
+                topLevel: false,
+              },
+            ],
+          ),
+        );
+
+        expect(ast).toEqual(
+          createScratchCodeOutput([
+            call(opcode, [
+              literal("string", "saturation"),
+              literal("number", "50"),
+            ]),
+          ]),
+        );
+      },
+    );
+
+    it("keeps pen blocks in sequence with other blocks", () => {
+      const moveSteps = {
+        opcode: "motion_movesteps",
+        inputs: { STEPS: [1, [4, "10"]] as [1, [4, string]] },
+        fields: {},
+        shadow: false,
+        topLevel: false,
+      };
+      const penDown = {
+        opcode: "pen_penDown",
+        inputs: {},
+        fields: {},
+        shadow: false,
+        topLevel: false,
+      };
+
+      const ast = convertScratchToGeneralAst(
+        createScratchCodeInput([penDown, moveSteps]),
+      );
+
+      expect(ast).toEqual(
+        createScratchCodeOutput([
+          call("pen_penDown"),
+          call("motion_movesteps", [literal("number", "10")]),
+        ]),
+      );
     });
   });
 });

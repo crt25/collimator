@@ -75,6 +75,18 @@
       "value": "Assertions"
     }
   ],
+  "crt.extension.pen.description": [
+    {
+      "type": 0,
+      "value": "Draw with your sprites."
+    }
+  ],
+  "crt.extension.pen.name": [
+    {
+      "type": 0,
+      "value": "Pen"
+    }
+  ],
   "crt.extensions.assertions.assert": [
     {
       "type": 0,

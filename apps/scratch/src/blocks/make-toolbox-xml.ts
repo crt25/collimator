@@ -8,6 +8,7 @@ import { buildEventXml, EventOpCode } from "./xml/event";
 import { buildControlXml, ControlOpCode } from "./xml/control";
 import { buildSensingXml, SensingOpCode } from "./xml/sensing";
 import { buildOperatorsXml, OperatorsOpCode } from "./xml/operators";
+import { PenOpCode } from "./xml/pen";
 import { buildVariablesXml } from "./xml/data";
 import { buildMyBlocksXml } from "./xml/my-blocks";
 import { categorySeparator } from "./xml/constants";
@@ -58,7 +59,8 @@ export type BlockLimits = Partial<Record<MotionOpCode, number>> &
   Partial<Record<EventOpCode, number>> &
   Partial<Record<ControlOpCode, number>> &
   Partial<Record<SensingOpCode, number>> &
-  Partial<Record<OperatorsOpCode, number>> & {
+  Partial<Record<OperatorsOpCode, number>> &
+  Partial<Record<PenOpCode, number>> & {
     variables?: boolean;
     customBlocks?: boolean;
   } & {
@@ -91,6 +93,9 @@ const allowAllSensingBlocks: BlockLimits =
 const allowAllOperatorsBlocks: BlockLimits =
   createDictionaryWithAllValuesInfinite(OperatorsOpCode);
 
+const allowAllPenBlocks: BlockLimits =
+  createDictionaryWithAllValuesInfinite(PenOpCode);
+
 export const allowAllStandardBlocks: BlockLimits = {
   ...allowAllMotionBlocks,
   ...allowAllLooksBlocks,
@@ -99,6 +104,7 @@ export const allowAllStandardBlocks: BlockLimits = {
   ...allowAllControlBlocks,
   ...allowAllSensingBlocks,
   ...allowAllOperatorsBlocks,
+  ...allowAllPenBlocks,
   variables: true,
   customBlocks: true,
 };
