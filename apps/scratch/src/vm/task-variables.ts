@@ -88,6 +88,27 @@ const readsHiddenVariable = (
   );
 };
 
+const copyLockStatesToVariableCopies = (
+  vm: VM,
+  variables: { id: string; name: string; type: string }[],
+  target: VariableReceiver,
+): void => {
+  for (const { id, name, type } of variables) {
+    if (target.isStage) {
+      const copyId = `${stageCopyPrefix}${id}`;
+
+      if (!target.variables[copyId]) {
+        copyLockState(vm, copyId, id);
+      }
+    } else if (!target.lookupVariableByNameAndType(name, type)) {
+      const copyId = `${spriteCopyPrefix}${target.id}${id}`;
+
+      target.createVariable(copyId, name, type);
+      copyLockState(vm, copyId, id);
+    }
+  }
+};
+
 /**
  * Dragging a script to another sprite or the stage copies the sprite's local variables
  * under new ids. The copies of task variables must keep the lock state of the original,
@@ -135,19 +156,8 @@ const keepLockStateWhenSharingBlocks = (vm: VM): void => {
           )
         : [];
 
-    for (const { id, name, type } of sharedTaskVariables) {
-      if (target?.isStage) {
-        const copyId = `${stageCopyPrefix}${id}`;
-
-        if (!target.variables[copyId]) {
-          copyLockState(vm, copyId, id);
-        }
-      } else if (target && !target.lookupVariableByNameAndType(name, type)) {
-        const copyId = `${spriteCopyPrefix}${target.id}${id}`;
-
-        target.createVariable(copyId, name, type);
-        copyLockState(vm, copyId, id);
-      }
+    if (target) {
+      copyLockStatesToVariableCopies(vm, sharedTaskVariables, target);
     }
 
     await originalShareBlocksToTarget(blocks, targetId, optFromTargetId);

@@ -26,9 +26,9 @@ export const createBlockButton = (
 ): { button: SVGGElement; text: SVGTextElement } => {
   const button = document.createElementNS(svgNamespace, "g");
 
-  button.setAttribute("class", kind);
-  button.setAttribute("data-testid", kind);
-  button.setAttribute("transform", "translate(0, -10)");
+  button.dataset.class = kind;
+  button.dataset.testId = kind;
+  button.dataset.transform = "translate(0, -10)";
   button.addEventListener("click", onClick);
   button.addEventListener("mousedown", ignoreEvent);
   button.addEventListener("mouseup", ignoreEvent);
@@ -36,18 +36,18 @@ export const createBlockButton = (
   // create svg rect element with text inside
   const rect = document.createElementNS(svgNamespace, "rect");
 
-  rect.setAttribute("class", "interactive");
-  rect.setAttribute("width", widthByButtonKind[kind].toString());
-  rect.setAttribute("height", buttonHeight.toString());
-  rect.setAttribute("x", "0");
-  rect.setAttribute("y", "0");
-  rect.setAttribute("rx", "5");
-  rect.setAttribute("ry", "5");
+  rect.dataset.class = "interactive";
+  rect.dataset.width = widthByButtonKind[kind].toString();
+  rect.dataset.height = buttonHeight.toString();
+  rect.dataset.x = "0";
+  rect.dataset.y = "0";
+  rect.dataset.rx = "5";
+  rect.dataset.ry = "5";
 
   const text = document.createElementNS(svgNamespace, "text");
 
-  text.setAttribute("x", "5");
-  text.setAttribute("y", "15");
+  text.dataset.x = "5";
+  text.dataset.y = "15";
 
   button.appendChild(rect);
   button.appendChild(text);

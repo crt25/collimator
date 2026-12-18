@@ -32,7 +32,7 @@ const getVariableId = (
   flyoutWorkspace: any,
   reporter: SVGGElement,
 ): string | undefined => {
-  const block = flyoutWorkspace.getBlockById(reporter.getAttribute("data-id"));
+  const block = flyoutWorkspace.getBlockById(reporter.dataset.testId);
   const fieldName = variableFieldByReporterType[block?.type];
 
   return fieldName ? block.getFieldValue(fieldName) : undefined;
