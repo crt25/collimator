@@ -9,10 +9,6 @@ import { waitForPackagesOrNotify } from "./wait-for-packages";
 
 const logModule = "[Jupyter][commands/run-until-cell]";
 
-/**
- * Runs all cells from the top up to and including the selected one,
- * and with them the Otter checks in between.
- */
 export const registerRunUntilCellCommand = (
   app: JupyterFrontEnd,
   notebookTracker: INotebookTracker,
