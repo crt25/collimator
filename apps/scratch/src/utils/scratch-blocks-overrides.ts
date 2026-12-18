@@ -160,19 +160,31 @@ const overrideVariablePrototypes = (
         ) && !readsHiddenVariable(vm, block),
     );
 
+  // a refused copy must not leave an earlier copy behind, paste would bring it back
+  const emptyClipboard = (): void => {
+    scratchBlocks.clipboardXml_ = null;
+    scratchBlocks.clipboardSource_ = null;
+  };
+
   const originalCopy = scratchBlocks.copy_;
   scratchBlocks.copy_ = function (this: any, toCopy: any): void {
     if (isCopyAllowed(toCopy)) {
       originalCopy.call(this, toCopy);
+    } else {
+      emptyClipboard();
     }
   };
 
   // cutting copies and then deletes, without the copy the block would be lost
+  const cutKeyCode = 88;
+
   document.addEventListener(
     "keydown",
     (event) => {
+      // Scratch cuts on the physical X key, whatever character it makes: Option+X is "≈" on a Mac
+      // and Ctrl+X is "ч" on a Cyrillic layout, so the key code is what has to be looked at
       const isCut =
-        event.key.toLowerCase() === "x" &&
+        event.keyCode === cutKeyCode &&
         (event.ctrlKey || event.metaKey || event.altKey);
 
       if (
@@ -182,6 +194,7 @@ const overrideVariablePrototypes = (
         !isCopyAllowed(scratchBlocks.selected)
       ) {
         event.stopImmediatePropagation();
+        emptyClipboard();
       }
     },
     { capture: true },
