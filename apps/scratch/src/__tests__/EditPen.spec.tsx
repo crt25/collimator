@@ -191,22 +191,41 @@ test.describe("/edit pen", () => {
     expect(crt.allowedBlocks).toHaveProperty("pen_penDown", -1);
   });
 
-  // Expected to fail, decision open: "Allow all standard blocks" leaves the pen
-  // blocks disallowed. Assumes that pen blocks count as standard blocks.
-  test.fail(
-    "allows pen blocks when all standard blocks are allowed",
-    async ({ page: pwPage }) => {
-      const page = PenPage.attach(pwPage);
-      await sendTask(pwPage, tasks.testTask.file);
-      await page.addPen();
-      await expect(page.penCategory).toHaveCount(1);
+  test("allows all pen blocks when all standard blocks are allowed", async ({
+    page: pwPage,
+  }) => {
+    const page = PenPage.attach(pwPage);
+    await sendTask(pwPage, tasks.testTask.file);
+    await page.addPen();
+    await expect(page.penCategory).toHaveCount(1);
 
-      await page.openTaskConfig();
-      await pwPage.getByTestId("allow-all-standard-blocks-button").click();
-      await pwPage.getByTestId("task-config-form-submit-button").click();
+    await page.openTaskConfig();
+    await pwPage.getByTestId("allow-all-standard-blocks-button").click();
+    await pwPage.getByTestId("task-config-form-submit-button").click();
 
-      const crt = await exportedCrtConfig(pwPage, 22);
-      expect(crt.allowedBlocks).toHaveProperty("pen_penDown", -1);
-    },
-  );
+    const crt = await exportedCrtConfig(pwPage, 22);
+    expect(crt.allowedBlocks).toHaveProperty("motion_movesteps", -1);
+    expect(crt.allowedBlocks).toHaveProperty("pen_penDown", -1);
+    expect(crt.allowedBlocks).toHaveProperty("pen_setPenSizeTo", -1);
+  });
+
+  test("disallows all pen blocks when all blocks are disallowed", async ({
+    page: pwPage,
+  }) => {
+    const page = PenPage.attach(pwPage);
+    await sendTask(pwPage, tasks.testTask.file);
+    await page.addPen();
+    await expect(page.penCategory).toHaveCount(1);
+
+    await page.openTaskConfig();
+    await pwPage.getByTestId("allow-all-standard-blocks-button").click();
+    await pwPage.getByTestId("allow-no-blocks-button").click();
+    await pwPage.getByTestId("task-config-form-submit-button").click();
+
+    const crt = await exportedCrtConfig(pwPage, 23);
+    // a block that is missing or set to 0 cannot be used
+    const allowedBlocks = crt.allowedBlocks as Record<string, number>;
+    expect(allowedBlocks.pen_penDown ?? 0).toBe(0);
+    expect(allowedBlocks.motion_movesteps ?? 0).toBe(0);
+  });
 });
