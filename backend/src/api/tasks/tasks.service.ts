@@ -102,6 +102,7 @@ export class TasksService {
       include: {
         referenceSolutions: {
           where: includeSoftDelete ? undefined : { deletedAt: null },
+          orderBy: { id: "asc" },
           include: {
             solution: {
               select: {
