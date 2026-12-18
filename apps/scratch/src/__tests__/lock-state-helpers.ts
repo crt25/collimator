@@ -28,7 +28,7 @@ export interface TaskParts {
   emptyTargets?: string[];
   /** blocks per target name, added to the ones of the task */
   blocks?: { [targetName: string]: { [blockId: string]: unknown } };
-  /** the content of crt.json, or a string to write it as it is. undefined removes the file */
+  /** the content of crt.json, or a string to write it as it is. null removes the file */
   crt?: object | string | null;
 }
 
