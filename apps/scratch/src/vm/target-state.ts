@@ -7,6 +7,9 @@ export interface RememberedTargetState {
   currentCostume: number;
   volume: number;
   customState: Partial<VM.CustomState>;
+  variableValues: {
+    [variableId: string]: VM.Target["variables"][string]["value"];
+  };
 }
 
 export interface RememberedStageState extends RememberedTargetState {
@@ -30,6 +33,32 @@ const cloneCustomState = (
   customState: Partial<VM.CustomState>,
 ): Partial<VM.CustomState> => structuredClone(customState);
 
+const rememberVariableValues = (
+  target: VM.Target,
+): RememberedTargetState["variableValues"] =>
+  Object.fromEntries(
+    Object.values(target.variables).map(({ id, value }) => [
+      id,
+      structuredClone(value),
+    ]),
+  );
+
+export const restoreVariableValues = (
+  target: VM.Target,
+  { variableValues }: RememberedTargetState,
+): void => {
+  for (const variable of Object.values(target.variables)) {
+    // the value of a broadcast message is its name, not something a run changes
+    if (variable.id in variableValues && variable.type !== "broadcast_msg") {
+      // the flag makes the VM refresh the box of a list on the stage
+      Object.assign(variable, {
+        value: structuredClone(variableValues[variable.id]),
+        _monitorUpToDate: false,
+      });
+    }
+  }
+};
+
 export const rememberStageState = (
   target: VM.Target,
 ): RememberedStageState => ({
@@ -38,6 +67,7 @@ export const rememberStageState = (
   tempo: target.tempo,
   videoTransparency: target.videoTransparency,
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
 
 export const rememberSpriteState = (
@@ -55,6 +85,7 @@ export const rememberSpriteState = (
   rotationStyle: target.rotationStyle,
   layerOrder: target.getLayerOrder(),
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
 
 export const restoreStageStateForExecution = (

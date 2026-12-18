@@ -145,3 +145,50 @@ to ensure that if stack is frozen, nothing can be added.
 to ensure we can only append at the end if the stack is appendable.
 By reverse-engineering we determined the type `3` to stand for appending and `targetConnection` being the existing connection where a block is inserted.
 If there is no existing connection, i.e. the value is null, this means it is an insertion at the end (or within an empty control block slot).
+
+### Locking variables
+
+Teachers can decide what students may do with the variables and lists that come with a task.
+There are three possible states:
+
+- free (default): students can do everything with it, as if they had made it themselves.
+- shared: students can use it and change its value, but not rename or delete it.
+- hidden: students only see its value on the stage. It is not offered in the toolbox or any menu, and blocks using it cannot be copied.
+
+In Edit mode, each variable and list in the toolbox has a button that iterates through the states, analogous to the freeze buttons.
+New variables start with the state that was picked last.
+The states are stored in the ClassMosaic config (`lockStateByVariableId`, indexed by the id of the variable).
+
+The config is the only place that says what is locked.
+Variables made by students have no state in it, so they are free.
+Always ask `isVariableActionAllowed` whether something is allowed.
+
+All variables and lists, whatever their state, are reset together with the sprites and the stage: when a project is saved after a run, and, if the assertions extension is enabled, when the green flag or the stop button is clicked.
+Without the extension they keep their values between runs, as is usual in Scratch.
+
+#### Implementation
+
+The rules are all in `apps/scratch/src/permissions/variable-permissions.ts`.
+Because Scratch does not know about them, we override the functions of Scratch that list or change variables:
+
+- `apps/scratch/src/utils/scratch-blocks-overrides.ts`: the toolbox, the dropdowns and context menus of blocks, and copying and cutting blocks.
+- `apps/scratch/src/utils/scratch-gui-overrides.tsx`: the boxes on the stage.
+- `apps/scratch/src/vm/task-variables.ts`: dragging blocks to another sprite and duplicating sprites.
+
+Dragging blocks to another sprite and duplicating a sprite copy its variables under new ids.
+The copies keep the state of the original. When students make them, the new id contains the original one, so that they are recognized when the submission is loaded again with the config of the task.
+Saving writes a state for every variable, including the free ones, so only copies made by students are without one.
+The id is `StageVarFromLocal_<original id>` on the stage (set by the VM) and `SpriteVarFromLocal_<sprite id><original id>` on a sprite (set by us).
+
+On every Scratch update, check that these overridden internals still exist, as an override of a renamed one fails silently:
+`Workspace.getVariablesOfType`, `Workspace.renameVariableById`, `VariableMap.deleteVariableById`, `FieldVariable.showEditor_`,
+`FieldVariable.dropdownCreate`, `copy_`, `BlockSvg.showContextMenu_`, `Variables.createVariable`, `Blocks.sensing_of.init`,
+`render` of the `Monitor` component, `vm.shareBlocksToTarget` and `vm.duplicateSprite`.
+
+#### Known limits
+
+Students can still move task blocks that use a hidden variable, for example drag its reporter into their own script.
+To prevent this, freeze the stacks that use hidden variables (frozen or appendable).
+
+The options of the "(property) of (sprite)" block are not exported by Scratch, so we keep a list of them in `apps/scratch/src/utils/sensing-of-built-in-values.ts`.
+A test fails if a Scratch update changes them.

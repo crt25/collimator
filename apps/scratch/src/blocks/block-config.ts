@@ -2,15 +2,12 @@ import VM from "@scratch/scratch-vm";
 import { ModifyBlockConfigEvent } from "../events/modify-block-config";
 import { isBlockInFlyoutCanvas } from "../utilities/scratch-selectors";
 import { ScratchCrtConfig } from "../types/scratch-vm-custom";
-import { ignoreEvent, svgNamespace } from "./helpers";
+import { createBlockButton, ignoreEvent } from "./helpers";
+import { BlockButtonKind } from "./types";
 
 const logModule = "[Scratch][Block Config]";
 
-const buttonHeight = 20;
-const buttonWidth = 60;
-
-const blockConfigClass = "block-config-button";
-const blockConfigTestId = "block-config-button";
+const isBlockConfigButton = `g.${BlockButtonKind.limit}`;
 
 const enabledButtonClass = "enabled-block-button";
 const disabledButtonClass = "disabled-block-button";
@@ -128,7 +125,7 @@ const updateBlockConfigButton = (
 
   const isBlockEnabled = allowInfinite || remainingCount > 0;
 
-  const group = block.querySelector<SVGGElement>("g.block-config-button");
+  const group = block.querySelector<SVGGElement>(isBlockConfigButton);
 
   if (!group) {
     return;
@@ -136,7 +133,7 @@ const updateBlockConfigButton = (
 
   group.setAttribute(
     "class",
-    blockConfigClass +
+    BlockButtonKind.limit +
       " " +
       (isBlockEnabled ? enabledButtonClass : disabledButtonClass),
   );
@@ -277,35 +274,14 @@ const addBlockConfigButton = (
   }
 
   // ensure the buttons are not already present
-  if (block.querySelector(`g.${blockConfigClass}`)) {
+  if (block.querySelector(isBlockConfigButton)) {
     return;
   }
 
-  const group = document.createElementNS(svgNamespace, "g");
+  const { button } = createBlockButton(
+    BlockButtonKind.limit,
+    canEditTask ? onSetCount : ignoreEvent,
+  );
 
-  group.setAttribute("class", blockConfigClass);
-  group.setAttribute("data-testid", blockConfigTestId);
-  group.setAttribute("transform", `translate(0, -10)`);
-  group.addEventListener("click", canEditTask ? onSetCount : ignoreEvent);
-  group.addEventListener("mousedown", ignoreEvent);
-  group.addEventListener("mouseup", ignoreEvent);
-
-  // create svg rect element with text inside
-  const rect = document.createElementNS(svgNamespace, "rect");
-  rect.setAttribute("class", "interactive");
-  rect.setAttribute("width", buttonWidth.toString());
-  rect.setAttribute("height", buttonHeight.toString());
-  rect.setAttribute("x", "0");
-  rect.setAttribute("y", "0");
-  rect.setAttribute("rx", "5");
-  rect.setAttribute("ry", "5");
-
-  const text = document.createElementNS(svgNamespace, "text");
-  text.setAttribute("x", "5");
-  text.setAttribute("y", "15");
-  text.textContent = ``;
-
-  group.appendChild(rect);
-  group.appendChild(text);
-  block.appendChild(group);
+  block.appendChild(button);
 };

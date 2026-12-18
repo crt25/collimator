@@ -307,6 +307,11 @@ declare class VMExtended extends VM {
     */
   taskBlockIds?: Set<string>;
 
+  canEditTask?: boolean;
+  /** Read by the stage monitors in scratch-gui. */
+  isVariableReadOnly?: (variableId: string) => boolean;
+  refreshWorkspace(): void;
+
   // add a custom config
   crtConfig?: import("../src/types/scratch-vm-custom").ScratchCrtConfig;
 }

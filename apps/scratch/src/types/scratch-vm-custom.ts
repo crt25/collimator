@@ -1,5 +1,5 @@
 import { BlockLimits } from "../blocks/make-toolbox-xml";
-import { BlockFreezeStates } from "../blocks/types";
+import { BlockFreezeStates, VariableLockStates } from "../blocks/types";
 
 export interface CrtBlock {
   isTaskBlock?: boolean;
@@ -78,6 +78,19 @@ export interface ScratchCrtConfig {
   freezeStateByBlockId: {
     [taskBlockId: string]: BlockFreezeStates | undefined;
   };
+
+  /**
+   * What students may do with each variable and list that comes with the task.
+   * A missing entry means free.
+   */
+  lockStateByVariableId: {
+    [taskVariableId: string]: VariableLockStates | undefined;
+  };
+
+  /**
+   * The lock state the teacher picked last, which the next new variable or list starts with.
+   */
+  newVariableLockState?: VariableLockStates;
 
   /**
    * The maximum time in milliseconds that the solution is allowed to run.

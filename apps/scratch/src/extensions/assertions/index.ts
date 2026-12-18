@@ -14,6 +14,7 @@ import {
   rememberStageState,
   restoreSpriteStateForExecution,
   restoreStageStateForExecution,
+  restoreVariableValues,
 } from "../../vm/target-state";
 import testIconWhite from "./test-icon-white.svg";
 import testIconBlack from "./test-icon-black.svg";
@@ -269,6 +270,14 @@ class AssertionExtension {
           target,
           this.rememberedSpriteState[target.id],
         );
+      }
+
+      const startState = target.isStage
+        ? this.rememberedStageState
+        : this.rememberedSpriteState[target.id];
+
+      if (startState) {
+        restoreVariableValues(target, startState);
       }
 
       // reset the assertions state for each target
