@@ -5,24 +5,31 @@ version = "29.4.0"
 backend = "aqua:docker/cli"
 
 [tools.docker-cli."platforms.linux-arm64"]
+checksum = "sha256:f3b260fd888b12b34dc01b92c1e4d2576b1167a7d7e60e923d5782798fbefeb7"
 url = "https://download.docker.com/linux/static/stable/aarch64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.linux-arm64-musl"]
+checksum = "sha256:f3b260fd888b12b34dc01b92c1e4d2576b1167a7d7e60e923d5782798fbefeb7"
 url = "https://download.docker.com/linux/static/stable/aarch64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.linux-x64"]
+checksum = "sha256:56c90317a05d86bd84f2bf8d086faefce6f31f82e8c92880de7710dd5f8ce5b7"
 url = "https://download.docker.com/linux/static/stable/x86_64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.linux-x64-musl"]
+checksum = "sha256:56c90317a05d86bd84f2bf8d086faefce6f31f82e8c92880de7710dd5f8ce5b7"
 url = "https://download.docker.com/linux/static/stable/x86_64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.macos-arm64"]
+checksum = "sha256:a3a6a503fad49d3a4490bb7b8e1526e448736bc9a65e629fb4e22398b903853d"
 url = "https://download.docker.com/mac/static/stable/aarch64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.macos-x64"]
+checksum = "sha256:202c756a345dd582afcf62a86d7d64089be95675f0e2fac821f189dfe12f9013"
 url = "https://download.docker.com/mac/static/stable/x86_64/docker-29.4.0.tgz"
 
 [tools.docker-cli."platforms.windows-x64"]
+checksum = "sha256:a788f9ff37af446419a24eaf579da5c3da59995c708e6a5c908fe21519845b01"
 url = "https://download.docker.com/win/static/stable/x86_64/docker-29.4.0.zip"
 
 [[tools.node]]
