@@ -124,10 +124,23 @@ export const rememberSpriteState = (
   variableValues: rememberVariableValues(target),
 });
 
+/** Runs a block of the pen extension on the target, if the extension is loaded. */
+const runPenBlock = (
+  target: VM.Target,
+  opcode: "pen_clear" | "pen_penUp",
+): void => {
+  (target.runtime as VM.RuntimeExtended).getOpcodeFunction(opcode)?.(
+    {},
+    { target },
+  );
+};
+
 export const restoreStageStateForExecution = (
   target: VM.Target,
   state: RememberedStageState,
 ): void => {
+  // the pen drawing is on the stage
+  runPenBlock(target, "pen_clear");
   target.setCostume(state.currentCostume);
   target.volume = state.volume;
   target.tempo = state.tempo;
@@ -139,6 +152,9 @@ export const restoreSpriteStateForExecution = (
   target: VM.Target,
   state: RememberedSpriteState,
 ): void => {
+  // lift the pen before moving the sprite back, so that the move draws nothing
+  // and the pen extension stops following the sprite
+  runPenBlock(target, "pen_penUp");
   target.setCostume(state.currentCostume);
   target.volume = state.volume;
   target.sprite.name = state.name;

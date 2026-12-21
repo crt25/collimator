@@ -17,6 +17,7 @@ export * from "./classesControllerFindAllV0Params";
 export * from "./classesControllerFindOneV0Params";
 export * from "./classesControllerUpdateV0Params";
 export * from "./copySessionDto";
+export * from "./copyTaskDto";
 export * from "./createClassDto";
 export * from "./createKeyPairDto";
 export * from "./createPrivateKeyDto";

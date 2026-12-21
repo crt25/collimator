@@ -6,6 +6,10 @@
         "command": "notebook-runner:run-all-cells"
       },
       {
+        "name": "run-until-cell",
+        "command": "notebook-runner:run-until-cell"
+      },
+      {
         "name": "run-grading",
         "command": "notebook-runner:run-grading"
       },

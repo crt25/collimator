@@ -9,6 +9,7 @@ import { OperatorExpressionBlock } from "src/ast/types/input/scratch/blocks/oper
 import { ProcedureExpressionBlock } from "src/ast/types/input/scratch/blocks/procedure";
 import { SensingExpressionBlock } from "src/ast/types/input/scratch/blocks/sensing";
 import { SoundExpressionBlock } from "src/ast/types/input/scratch/blocks/sound";
+import { PenExpressionBlock } from "src/ast/types/input/scratch/blocks/pen";
 import { ExpressionBlockTree, NonHatBlockTree } from "./types";
 import {
   convertControlBlockTreeToExpression,
@@ -46,6 +47,10 @@ import {
   convertSoundBlockTreeToExpression,
   isSoundExpressionBlock,
 } from "./scratch-sound-block-converter";
+import {
+  convertPenBlockTreeToExpression,
+  isPenExpressionBlock,
+} from "./scratch-pen-block-converter";
 import { isExpressionBlock } from "./helpers";
 
 export const convertBlockTreeToExpression = (
@@ -109,5 +114,10 @@ export const convertExpressionBlockTreeToExpression = (
       P.when(isSoundExpressionBlock),
       (block: SoundExpressionBlock & ExpressionBlockTree) =>
         convertSoundBlockTreeToExpression(block),
+    )
+    .with(
+      P.when(isPenExpressionBlock),
+      (block: PenExpressionBlock & ExpressionBlockTree) =>
+        convertPenBlockTreeToExpression(block),
     )
     .exhaustive();
