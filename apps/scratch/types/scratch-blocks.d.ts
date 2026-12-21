@@ -34,6 +34,8 @@ declare namespace ScratchBlocksExtended {
     getParent: () => Block | null;
     getChildren: () => Block[];
     getDescendants: (ordered: boolean, ignoreShadows?: boolean) => Block[];
+    setDeletable: (deletable: boolean) => void;
+    setEditable: (editable: boolean) => void;
     id: string;
     type: string;
   }

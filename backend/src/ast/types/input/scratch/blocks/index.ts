@@ -39,6 +39,7 @@ import {
   SoundExpressionBlock,
   SoundHatBlock,
 } from "./sound";
+import { PenStatementBlock, PenExpressionBlock, PenHatBlock } from "./pen";
 
 /**
  * A hat block is a starting block for a script.
@@ -53,7 +54,8 @@ export type KnownBuiltinScratchHatBlock =
   | OperatorHatBlock
   | ProcedureHatBlock
   | SensingHatBlock
-  | SoundHatBlock;
+  | SoundHatBlock
+  | PenHatBlock;
 
 export type KnownBuiltinScratchStatementBlock =
   | ControlStatementBlock
@@ -64,7 +66,8 @@ export type KnownBuiltinScratchStatementBlock =
   | OperatorStatementBlock
   | ProcedureStatementBlock
   | SensingStatementBlock
-  | SoundStatementBlock;
+  | SoundStatementBlock
+  | PenStatementBlock;
 
 export type KnownBuiltinScratchExpressionBlock =
   | ControlExpressionBlock
@@ -75,4 +78,5 @@ export type KnownBuiltinScratchExpressionBlock =
   | OperatorExpressionBlock
   | ProcedureExpressionBlock
   | SensingExpressionBlock
-  | SoundExpressionBlock;
+  | SoundExpressionBlock
+  | PenExpressionBlock;

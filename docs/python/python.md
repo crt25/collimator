@@ -102,6 +102,11 @@ Finally, unless we are in `edit` mode, we also hide the [Grading folders](#jupyt
 ### Additional UI elements
 
 To allow users to run all cells in a notebook, the additional command `notebook-runner:run-all-cells` has been added and can be triggered by a play button displayed in the toolbar.
+Similarly, `notebook-runner:run-until-cell` runs all cells from the top up to and including the selected one.
+
+Any new command that runs cells must first call `waitForPackagesOrNotify` and stop if it returns `false`.
+While packages are installing, only some `NotebookActions` are blocked (see `loading-state.ts`); `runCells` is not one of them, so without the call, cells could run before Otter is installed.
+Also add the command's toolbar button to `executionToolbarButtons` in `loading-state.ts`, so that it is disabled during loading.
 
 ## Jupyterlite project structure
 

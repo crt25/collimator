@@ -1,5 +1,5 @@
 import VM from "@scratch/scratch-vm";
-import { ExtensionId } from "../extensions";
+import { builtinExtensionIds, ExtensionId } from "../extensions";
 import AssertionExtension from "../extensions/assertions";
 import {
   RememberedStageState,
@@ -62,6 +62,10 @@ const resetToStartState = (vm: VM, startState: StartState): (() => void) => {
 };
 
 const patchExtensionManager = (vm: VM): void => {
+  const originalLoadExtensionURL = vm.extensionManager.loadExtensionURL.bind(
+    vm.extensionManager,
+  );
+
   // patch extension manager load function with a custom implementation
   vm.extensionManager.loadExtensionURL = async (
     id: string,
@@ -83,6 +87,10 @@ const patchExtensionManager = (vm: VM): void => {
         break;
       }
       default:
+        // built-in scratch extensions are loaded by scratch-vm itself, anything else is ignored
+        if (builtinExtensionIds.includes(id)) {
+          await originalLoadExtensionURL(id);
+        }
         break;
     }
 

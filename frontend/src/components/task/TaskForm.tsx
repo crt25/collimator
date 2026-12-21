@@ -182,6 +182,8 @@ export type TaskFormSubmission = {
   clearAllReferenceSolutions: boolean;
 };
 
+export const taskTitleMaxLength = 60;
+
 const getYupSchema = (intl: IntlShape) => ({
   title: yup
     .string()
@@ -190,7 +192,7 @@ const getYupSchema = (intl: IntlShape) => ({
     .min(1)
     // Keep titles short so they don't break the task-page layout.
     // The student view is unaffected; this only constrains the editor.
-    .max(60),
+    .max(taskTitleMaxLength),
   description: yup
     .string()
     .label(intl.formatMessage(messages.description))
@@ -281,6 +283,10 @@ const TaskForm = ({
   // when true, the user can change the type without further confirmation and shows "Create" instead of "Edit" button
   const [hasTypeChanged, setHasTypeChanged] = useState(false);
 
+  // react-hook-form's dirty check compares objects by own keys and Blobs have none,
+  // so replacing the task file with another Blob never marks the form dirty
+  const [hasTaskFileChanged, setHasTaskFileChanged] = useState(false);
+
   // this holds the type change awaiting user confirmation in the modal
   // it temporarily stores the new type while the confirmation modal is open
   const [pendingTypeChange, setPendingTypeChange] = useState<TaskType | null>(
@@ -353,10 +359,10 @@ const TaskForm = ({
 
   // when the form becomes dirty, we do not allow navigation
   const shouldStopNavigation = useCallback(() => {
-    cannotNavigate.current = isDirty;
+    cannotNavigate.current = isDirty || hasTaskFileChanged;
 
     return cannotNavigate.current;
-  }, [isDirty]);
+  }, [isDirty, hasTaskFileChanged]);
 
   const onNavigate = useCallback(() => {
     setOpenModal(ModalStates.quitNoSave);
@@ -411,6 +417,7 @@ const TaskForm = ({
     setValueClean("initialSolution", null);
     setValueClean("initialSolutionFile", null);
     setHasTypeChanged(true);
+    setHasTaskFileChanged(false);
     setClearSolutionsOnSave(true);
     setPendingTypeChange(null);
     setOpenModal(ModalStates.none);
@@ -455,6 +462,7 @@ const TaskForm = ({
           tests: createSubmissionTests(task.initialSolution),
         } satisfies UpdateReferenceSolutionDto,
       );
+      setHasTaskFileChanged(true);
       setOpenModal(ModalStates.none);
     },
     [initialSolution, setValueClean],
@@ -495,6 +503,7 @@ const TaskForm = ({
         cannotNavigate.current = false;
 
         setHasTypeChanged(false);
+        setHasTaskFileChanged(false);
         setClearSolutionsOnSave(false);
 
         // reset the form to the updated values
@@ -550,7 +559,7 @@ const TaskForm = ({
   // If the initialValues are provided, show the EditedBadge for fields that have been modified
   const showEditedBadges = !!initialValues;
 
-  const canSubmit = isDirty;
+  const canSubmit = isDirty || hasTaskFileChanged;
 
   return (
     <>
