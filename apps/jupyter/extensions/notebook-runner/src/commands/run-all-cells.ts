@@ -2,11 +2,8 @@ import { JupyterFrontEnd } from "@jupyterlab/application";
 import { INotebookTracker, NotebookActions } from "@jupyterlab/notebook";
 import { NotebookRunnerState } from "../notebook-runner-state";
 import { runAllCellsCommand } from "../command";
-import { waitForPackagesReady } from "../packages";
-import { sendMessage } from "../send-message";
-import { messages } from "../i18n/messages";
-import { formatMessage } from "../i18n/intl";
-import { AppCrtIframeApi, ToastType } from "../iframe-rpc/src";
+import { AppCrtIframeApi } from "../iframe-rpc/src";
+import { waitForPackagesOrNotify } from "./wait-for-packages";
 
 const logModule = "[Jupyter][commands/run-all-cells]";
 
@@ -26,34 +23,9 @@ export const registerRunAllCellsCommand = (
         return;
       }
 
-      console.debug(
-        `${logModule} awaiting for packages to be ready before running cells...`,
-      );
-
-      try {
-        await waitForPackagesReady();
-      } catch (error) {
-        console.error(
-          `${logModule} Cannot run cells, package installation failed:`,
-          error,
-        );
-
-        await sendMessage(
-          formatMessage(messages.packageInstallationFailedTitle),
-          formatMessage(messages.packageInstallationFailedBody),
-          ToastType.Error,
-          sendRequest,
-        ).catch((messageError) => {
-          console.error(
-            `${logModule} Failed to show error notification:`,
-            messageError,
-          );
-        });
-
+      if (!(await waitForPackagesOrNotify(currentNotebook, sendRequest))) {
         return;
       }
-
-      console.debug(`${logModule} packages are ready, running cells...`);
 
       await NotebookActions.runAll(
         currentNotebook.content,

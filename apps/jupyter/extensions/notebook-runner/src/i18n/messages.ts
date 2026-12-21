@@ -46,6 +46,18 @@ export const messages = defineMessages({
     defaultMessage:
       "Cannot run cells because package installation failed. Please reload the page and try again.",
   },
+  runUntilCell: {
+    id: "crt.notebookRunner.runUntilCell",
+    defaultMessage: "Run all cells up to and including the selected one",
+  },
+  runUntilCellGoneTitle: {
+    id: "crt.notebookRunner.runUntilCellGoneTitle",
+    defaultMessage: "No Cells Run",
+  },
+  runUntilCellGoneBody: {
+    id: "crt.notebookRunner.runUntilCellGoneBody",
+    defaultMessage: "The selected cell no longer exists, so no cells were run.",
+  },
   savingTask: {
     id: "crt.notebookRunner.savingTask",
     defaultMessage: "Saving the task and generating the student version...",
