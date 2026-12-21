@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { Locator, Page } from "@playwright/test";
 import { expect } from "../../helpers";
 import { FakeEditor } from "./task-fake-editor";
 import { TaskEditModalPageModel } from "./task-edit-modal-page-model";
@@ -6,6 +6,16 @@ import { TaskFormPageModel } from "./task-form-page-model";
 
 /** The task form, with the few things the shared page model does not offer. */
 export class TaskFormWithEditor extends TaskFormPageModel {
+  get confirmationModal(): Locator {
+    return this.page.getByTestId("confirmation-modal");
+  }
+
+  toast(text: string): Locator {
+    return this.page
+      .locator("[data-scope=toast][data-part=root]")
+      .filter({ hasText: text });
+  }
+
   async openEditor(): Promise<TaskEditModalPageModel> {
     await this.openEditTaskModal();
     return this.taskEditModal;
@@ -65,4 +75,15 @@ export const createTaskWithFakeEditor = async (
   editor.edit(undefined);
 
   return submitNewTask(page, form);
+};
+
+export const openTaskDetail = async (
+  page: Page,
+  baseURL: string,
+  taskId: number,
+): Promise<TaskFormWithEditor> => {
+  await page.goto(`${baseURL}/task/${taskId}/detail`);
+  const form = await TaskFormWithEditor.create(page);
+  await expect(form.inputs.title).not.toHaveValue("");
+  return form;
 };

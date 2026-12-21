@@ -629,6 +629,52 @@
       "value": "Copy existing lesson"
     }
   ],
+  "CopyTaskModal.copyButton": [
+    {
+      "type": 0,
+      "value": "Copy"
+    }
+  ],
+  "CopyTaskModal.copyError": [
+    {
+      "type": 0,
+      "value": "Failed to copy task. Please try again."
+    }
+  ],
+  "CopyTaskModal.copySuccess": [
+    {
+      "type": 0,
+      "value": "Task copied successfully"
+    }
+  ],
+  "CopyTaskModal.defaultTitle": [
+    {
+      "type": 0,
+      "value": "Copy of "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "CopyTaskModal.goToTask": [
+    {
+      "type": 0,
+      "value": "Go to task"
+    }
+  ],
+  "CopyTaskModal.title": [
+    {
+      "type": 0,
+      "value": "Copy task"
+    }
+  ],
+  "CopyTaskModal.titleLabel": [
+    {
+      "type": 0,
+      "value": "Title"
+    }
+  ],
   "CreateClass.errorMessage": [
     {
       "type": 0,
@@ -1839,6 +1885,12 @@
     {
       "type": 0,
       "value": " - Tasks"
+    }
+  ],
+  "TaskActions.copyTask": [
+    {
+      "type": 0,
+      "value": "Copy Task"
     }
   ],
   "TaskActions.deleteConfirmation.body": [
