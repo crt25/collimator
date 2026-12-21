@@ -153,7 +153,7 @@ There are three possible states:
 
 - free (default): students can do everything with it, as if they had made it themselves.
 - shared: students can use it and change its value, but not rename or delete it.
-- hidden: students only see its value on the stage. It is not offered in the toolbox or any menu, and blocks using it cannot be copied.
+- hidden: it is not offered to students in the toolbox or any menu, and blocks using it cannot be copied.
 
 In Edit mode, each variable and list in the toolbox has a button that iterates through the states, analogous to the freeze buttons.
 New variables start with the state that was picked last.

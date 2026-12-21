@@ -2,7 +2,7 @@
  * What students may do with a variable or list that comes with a task.
  */
 export enum VariableLockStates {
-  /** hidden from students, who only see its value on the stage */
+  /** not offered to students in the toolbox or any menu */
   hidden = "hidden",
   /** students can use it in their blocks and change its value, but not rename or delete it */
   shared = "shared",
