@@ -7,7 +7,7 @@ import {
   backupTargetsState,
   restoreSpriteStateForSerialization,
   restoreStageStateForSerialization,
-  restoreVariableValues,
+  restoreHiddenVariableValues,
 } from "./target-state";
 import { patchTaskVariables } from "./task-variables";
 import { iterateAllBlocks } from "./utils";
@@ -29,7 +29,7 @@ const resetTargetsForSerialization = (vm: VM, state: StartState): void => {
       : state.sprites.get(target.id);
 
     if (startState) {
-      restoreVariableValues(target, startState);
+      restoreHiddenVariableValues(vm, target, startState);
     }
 
     if (isStageWithStartState(target, state.stage)) {

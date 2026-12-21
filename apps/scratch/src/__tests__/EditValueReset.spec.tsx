@@ -1,4 +1,5 @@
 import { test, expect } from "playwright-test-coverage";
+import { VariableLockStates } from "../blocks/types";
 import { defineCustomMessageEvent } from "./mock-message-event";
 import {
   buildTask,
@@ -143,7 +144,13 @@ const loadCountingTask = async (
     base,
     wait,
     twoStep,
-  }: { base: "test" | "assertion"; wait?: boolean; twoStep?: boolean },
+    lockState = VariableLockStates.hidden,
+  }: {
+    base: "test" | "assertion";
+    wait?: boolean;
+    twoStep?: boolean;
+    lockState?: VariableLockStates;
+  },
 ): Promise<void> => {
   await loadTaskFile(
     page,
@@ -153,7 +160,12 @@ const loadCountingTask = async (
       lists: { Stage: { "items-id": ["items", []] } },
       blocks: { Sprite1: twoStep ? twoStepScript() : countingScript(wait) },
       monitors: [monitor],
-      crt: {},
+      crt: {
+        lockStateByVariableId: {
+          "count-id": lockState,
+          "items-id": lockState,
+        },
+      },
     }),
   );
 };
@@ -161,13 +173,13 @@ const loadCountingTask = async (
 const countValue = (page: Page) =>
   page.locator("[class*='monitor_value']").first();
 
-test.describe("/edit variable values after a run", () => {
+test.describe("/edit values of hidden variables after a run", () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await defineCustomMessageEvent(page);
     await openRoute(page, baseURL!, "edit");
   });
 
-  test("saves the start values of a variable and a list after a run", async ({
+  test("saves the start values of a hidden variable and list after a run", async ({
     page,
   }) => {
     const editor = new EditPage(page);
@@ -230,3 +242,57 @@ test.describe("/edit variable values after a run", () => {
     await expect(countValue(page)).toHaveText(String(START + 2));
   });
 });
+
+for (const lockState of [VariableLockStates.free, VariableLockStates.shared]) {
+  test.describe(`/edit values of ${lockState} variables after a run`, () => {
+    test.beforeEach(async ({ page, baseURL }) => {
+      await defineCustomMessageEvent(page);
+      await openRoute(page, baseURL!, "edit");
+    });
+
+    test("saves the values of the run", async ({ page }) => {
+      const editor = new EditPage(page);
+
+      await loadCountingTask(page, { base: "assertion", lockState });
+      await editor.pressGreenFlag();
+      await expect(countValue(page)).toHaveText(String(START + 1));
+
+      const stage = (await getSavedProject(page)).targets.find(
+        ({ name }) => name === "Stage",
+      )!;
+
+      expect(stage.variables["count-id"]).toEqual(["count", START + 1]);
+      expect(stage.lists["items-id"]).toEqual(["items", ["thing"]]);
+    });
+
+    test("goes on from the values of the last run when assertions are enabled", async ({
+      page,
+    }) => {
+      const editor = new EditPage(page);
+
+      await loadCountingTask(page, { base: "test", lockState });
+      await editor.enableAssertions();
+      await editor.pressGreenFlag();
+      await expect(countValue(page)).toHaveText(String(START + 1));
+      await editor.pressGreenFlag();
+
+      await expect(countValue(page)).toHaveText(String(START + 2));
+    });
+
+    test("keeps the values when the stop button is pressed and assertions are enabled", async ({
+      page,
+    }) => {
+      const editor = new EditPage(page);
+
+      await loadCountingTask(page, { base: "test", wait: true, lockState });
+      await editor.enableAssertions();
+      await editor.pressGreenFlag();
+      await expect(countValue(page)).toHaveText(String(START + 1));
+      await editor.pressStopButton();
+      // a reset would show within this time
+      await page.waitForTimeout(500);
+
+      await expect(countValue(page)).toHaveText(String(START + 1));
+    });
+  });
+}

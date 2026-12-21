@@ -1,4 +1,6 @@
 import VM from "@scratch/scratch-vm";
+import { VariableLockStates } from "../blocks/types";
+import { getLockState } from "../permissions/variable-permissions";
 
 /**
  * https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/serialization/sb3.js#L470-L500
@@ -43,13 +45,13 @@ const rememberVariableValues = (
     ]),
   );
 
-export const restoreVariableValues = (
+const restoreVariableValues = (
   target: VM.Target,
-  { variableValues }: RememberedTargetState,
+  variableValues: RememberedTargetState["variableValues"],
+  isRestored: (variableId: string) => boolean,
 ): void => {
   for (const variable of Object.values(target.variables)) {
-    // the value of a broadcast message is its name, not something a run changes
-    if (variable.id in variableValues && variable.type !== "broadcast_msg") {
+    if (variable.id in variableValues && isRestored(variable.id)) {
       // the flag makes the VM refresh the box of a list on the stage
       Object.assign(variable, {
         value: structuredClone(variableValues[variable.id]),
@@ -57,6 +59,40 @@ export const restoreVariableValues = (
       });
     }
   }
+};
+
+/**
+ * Only hidden variables and lists go back to their start value. Students are meant
+ * to work with the other ones, which keep their value as is usual in Scratch.
+ */
+export const restoreHiddenVariableValues = (
+  vm: VM,
+  target: VM.Target,
+  { variableValues }: RememberedTargetState,
+): void =>
+  restoreVariableValues(
+    target,
+    variableValues,
+    (variableId) => getLockState(vm, variableId) === VariableLockStates.hidden,
+  );
+
+/**
+ * Remembers the values of all variables and lists, whatever their lock state.
+ * @returns A function that puts them back.
+ */
+export const rememberAllVariableValues = (vm: VM): (() => void) => {
+  const valuesByTarget = new Map(
+    vm.runtime.targets.map((target) => [
+      target,
+      rememberVariableValues(target),
+    ]),
+  );
+
+  return () => {
+    for (const [target, variableValues] of valuesByTarget) {
+      restoreVariableValues(target, variableValues, () => true);
+    }
+  };
 };
 
 export const rememberStageState = (

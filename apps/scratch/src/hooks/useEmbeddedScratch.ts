@@ -19,6 +19,7 @@ import {
 import { AnyAction, Dispatch } from "redux";
 import { selectLocale } from "@scratch-submodule/packages/scratch-gui/src/reducers/locales";
 import { loadCrtProject } from "../vm/load-crt-project";
+import { rememberAllVariableValues } from "../vm/target-state";
 
 import {
   CannotExportProjectError,
@@ -156,6 +157,8 @@ const getSubmission = async (vm: VM, intl: IntlShape): Promise<Submission> => {
     // then save project state
     const json = vm.toJSON();
 
+    const restoreVariableValues = rememberAllVariableValues(vm);
+
     const maximumExecutionTimeInMs = vm.crtConfig?.maximumExecutionTimeInMs;
 
     const waitForAssertions = new Promise<{
@@ -205,7 +208,10 @@ const getSubmission = async (vm: VM, intl: IntlShape): Promise<Submission> => {
       }, maximumExecutionTimeInMs);
     });
 
-    const { passedAssertions, failedAssertions } = await waitForAssertions;
+    // this run only checks the assertions: without this, every save would change
+    // the variables that are not reset, such as a counter
+    const { passedAssertions, failedAssertions } =
+      await waitForAssertions.finally(restoreVariableValues);
 
     const mapToTest = (assertion: Assertion): Test => ({
       identifier: `${assertion.targetName}${scratchIdentifierSeparator}${assertion.blockId}`,

@@ -163,8 +163,10 @@ The config is the only place that says what is locked.
 Variables made by students have no state in it, so they are free.
 Always ask `isVariableActionAllowed` whether something is allowed.
 
-All variables and lists, whatever their state, are reset together with the sprites and the stage: when a project is saved after a run, and, if the assertions extension is enabled, when the green flag or the stop button is clicked.
-Without the extension they keep their values between runs, as is usual in Scratch.
+Hidden variables and lists are reset together with the sprites and the stage: when a project is saved after a run, and, if the assertions extension is enabled, when the green flag or the stop button is clicked.
+Without the extension they keep their values between runs.
+Free and shared ones are never reset, because students are meant to work with them: they keep their values between runs and are saved with them, as is usual in Scratch.
+Saving a task or a submission runs the project once to check the assertions. That run does not count: all variables and lists get back the values they had before it.
 
 #### Implementation
 
