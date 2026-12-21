@@ -66,6 +66,10 @@ import {
   isSoundExpressionBlock,
 } from "./scratch-sound-block-converter";
 import {
+  isPenStatementBlock,
+  isPenExpressionBlock,
+} from "./scratch-pen-block-converter";
+import {
   isExtensionExpressionBlock,
   isExtensionStatementBlock,
 } from "./scratch-extension-block-converter";
@@ -288,6 +292,7 @@ export const isStatementBlock = (
     isProcedureStatementBlock(block) ||
     isSensingStatementBlock(block) ||
     isSoundStatementBlock(block) ||
+    isPenStatementBlock(block) ||
     isExtensionStatementBlock(block)
   );
 };
@@ -305,6 +310,7 @@ export const isExpressionBlock = (
     isProcedureExpressionBlock(block) ||
     isSensingExpressionBlock(block) ||
     isSoundExpressionBlock(block) ||
+    isPenExpressionBlock(block) ||
     isExtensionExpressionBlock(block)
   );
 };

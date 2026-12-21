@@ -46,6 +46,14 @@
     "description": "Name for the 'Assertions' extension",
     "message": "Assertions"
   },
+  "crt.extension.pen.description": {
+    "description": "Description for the 'Pen' extension",
+    "message": "Draw with your sprites."
+  },
+  "crt.extension.pen.name": {
+    "description": "Name for the 'Pen' extension",
+    "message": "Pen"
+  },
   "crt.extensions.assertions.assert": {
     "message": "[NAME]: Assert [CONDITION] is true"
   },
