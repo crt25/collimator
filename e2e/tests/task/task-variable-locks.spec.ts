@@ -1,4 +1,5 @@
 import { Browser, Page } from "@playwright/test";
+import JSZip from "jszip";
 import { expect, test } from "../../helpers";
 import { useAdminUser } from "../../authentication-helpers";
 import { adminUser } from "../../setup/seeding/user";
@@ -14,7 +15,6 @@ import variableLocks, {
 import { ScratchEditorFramePageModel } from "./scratch-editor-frame-page-model";
 import { createTask } from "./task-management";
 import { TaskFormPageModel } from "./task-form-page-model";
-import { readZipEntry } from "./zip-helpers";
 import { getTasksControllerDownloadOneV0Url } from "@/api/collimator/generated/endpoints/tasks/tasks";
 
 /*
@@ -32,11 +32,16 @@ const freeSymbol = "✍️";
 let taskId = -1;
 let sessionLink = "";
 
-const readCrtConfig = (
+/** A task file is a zip archive, the config is one of its files. */
+const readCrtConfig = async (
   taskFile: Buffer,
-): {
+): Promise<{
   lockStateByVariableId: { [variableId: string]: string };
-} => JSON.parse(readZipEntry(taskFile, "crt.json"));
+}> => {
+  const zip = await JSZip.loadAsync(taskFile);
+
+  return JSON.parse(await zip.file("crt.json")!.async("string"));
+};
 
 /**
  * Opens the detail page of the task and its edit modal. Returns the task file that the
@@ -181,7 +186,7 @@ test.describe.serial("task variable locks", () => {
       baseURL,
     }) => {
       const first = await openEditModal(page, baseURL!);
-      const before = readCrtConfig(first.taskFile);
+      const before = await readCrtConfig(first.taskFile);
 
       // what the teacher saved first
       expect(before.lockStateByVariableId).toMatchObject(lockStates);
@@ -201,7 +206,7 @@ test.describe.serial("task variable locks", () => {
       await expect(first.form.submitButton).toBeDisabled();
 
       const second = await openEditModal(page, baseURL!);
-      const after = readCrtConfig(second.taskFile);
+      const after = await readCrtConfig(second.taskFile);
 
       expect(after).toEqual(before);
     });
