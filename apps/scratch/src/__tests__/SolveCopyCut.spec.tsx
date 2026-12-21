@@ -61,39 +61,58 @@ const select = async (page: Page, id: string): Promise<void> => {
   await expect(block(page, id)).toHaveClass(/blocklySelected/);
 };
 
-/**
- * Presses the physical X key with a modifier. Scratch decides on the key code (88), the
- * character that the layout makes of it is whatever it is.
- */
-const pressCut = (
-  page: Page,
-  key: string,
-  modifier: "ctrlKey" | "altKey" | "metaKey",
-): Promise<void> =>
-  page.evaluate(
-    ({ key, modifier }) => {
-      document.body.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key,
-          code: "KeyX",
-          keyCode: 88,
-          [modifier]: true,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-    },
-    { key, modifier },
-  );
+interface CutKeyPress {
+  /** the character that the layout makes of the key */
+  key: string;
+  /** the physical key, named after what it is on a US keyboard */
+  code: string;
+  modifier: "ctrlKey" | "altKey" | "metaKey";
+}
 
-const layouts = [
-  { name: "Ctrl+X on a US layout", key: "x", modifier: "ctrlKey" as const },
+/**
+ * Presses the key that Scratch takes for a cut, with a modifier. Scratch decides on the
+ * key code (88), which the browser gives to all of the layouts below.
+ */
+const pressCut = (page: Page, keyPress: CutKeyPress): Promise<void> =>
+  page.evaluate(({ key, code, modifier }) => {
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key,
+        code,
+        keyCode: 88,
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, keyPress);
+
+const layouts: (CutKeyPress & { name: string })[] = [
+  {
+    name: "Ctrl+X on a US layout",
+    key: "x",
+    code: "KeyX",
+    modifier: "ctrlKey",
+  },
   {
     name: "Ctrl+X on a Cyrillic layout",
     key: "ч",
-    modifier: "ctrlKey" as const,
+    code: "KeyX",
+    modifier: "ctrlKey",
   },
-  { name: "Option+X on a Mac", key: "≈", modifier: "altKey" as const },
+  {
+    name: "Option+X on a Mac",
+    key: "≈",
+    code: "KeyX",
+    modifier: "altKey",
+  },
+  {
+    // the X of a Dvorak layout is where the B is on a US keyboard
+    name: "Ctrl+X on a Dvorak layout",
+    key: "x",
+    code: "KeyB",
+    modifier: "ctrlKey",
+  },
 ];
 
 test.describe("/solve copy, cut and paste of blocks with a hidden variable", () => {
@@ -103,16 +122,16 @@ test.describe("/solve copy, cut and paste of blocks with a hidden variable", () 
     await loadBlocks(page);
   });
 
-  for (const { name, key, modifier } of layouts) {
+  for (const { name, ...keyPress } of layouts) {
     test(`keeps a block that uses a hidden variable when it is cut with ${name}`, async ({
       page,
     }) => {
       await select(page, "forbidden");
-      await pressCut(page, key, modifier);
+      await pressCut(page, keyPress);
 
       // a control that shows the key press reaches Scratch: the allowed block goes
       await select(page, "allowed");
-      await pressCut(page, key, modifier);
+      await pressCut(page, keyPress);
       await expect(block(page, "allowed")).toHaveCount(0);
 
       await expect(block(page, "forbidden")).toHaveCount(1);
@@ -143,8 +162,11 @@ test.describe("/solve copy, cut and paste of blocks with a hidden variable", () 
     await page.keyboard.press("ControlOrMeta+C");
     await editor.pasteStack();
 
-    // a paste shows within a moment, there is nothing to wait for when nothing is pasted
-    await page.waitForTimeout(700);
-    await expect(editor.blocksOfCurrentTarget).toHaveCount(before);
+    // a paste that does happen comes after it: with the earlier copy there would be two more blocks
+    await select(page, "allowed");
+    await page.keyboard.press("ControlOrMeta+C");
+    await editor.pasteStack();
+
+    await expect(editor.blocksOfCurrentTarget).toHaveCount(before + 1);
   });
 });

@@ -176,15 +176,14 @@ const overrideVariablePrototypes = (
   };
 
   // cutting copies and then deletes, without the copy the block would be lost
-  const cutKeyCode = 88;
-
   document.addEventListener(
     "keydown",
     (event) => {
-      // Scratch cuts on the physical X key, whatever character it makes: Option+X is "≈" on a Mac
-      // and Ctrl+X is "ч" on a Cyrillic layout, so the key code is what has to be looked at
+      // Scratch cuts on the deprecated key code of X. That is the key that makes an "x", or the
+      // one where the X is on a US keyboard when it makes another character: Option+X is "≈"
+      // on a Mac and Ctrl+X is "ч" on a Cyrillic layout
       const isCut =
-        event.keyCode === cutKeyCode &&
+        (event.key.toLowerCase() === "x" || event.code === "KeyX") &&
         (event.ctrlKey || event.metaKey || event.altKey);
 
       if (
