@@ -27,6 +27,7 @@ import ToggleButtons from "@scratch-submodule/packages/scratch-gui/src/component
 import TaskConfig from "../../TaskConfig";
 import AssertionsState from "../../assertions-state/AssertionsState";
 import Controls from "../../../containers/customized-scratch-containers/Controls";
+import { overrideVariableMonitors } from "../../../utils/scratch-gui-overrides";
 import crtStyles from "./stage-wrapper.css";
 
 const messages = defineMessages({
@@ -70,6 +71,8 @@ interface Props {
   canEditTask?: boolean;
   isStudentSolving?: boolean;
 }
+
+overrideVariableMonitors();
 
 const StageWrapper = function (props: Props) {
   const {

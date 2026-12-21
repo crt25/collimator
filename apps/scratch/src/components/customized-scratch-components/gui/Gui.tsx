@@ -189,6 +189,10 @@ const GUIComponent = (props: {
   }
 
   useEffect(() => {
+    vm.canEditTask = canEditTask;
+  }, [vm, canEditTask]);
+
+  useEffect(() => {
     const enableAssertions = () => vm.runtime.emit("ENABLE_ASSERTIONS");
 
     if (!canEditTask) {

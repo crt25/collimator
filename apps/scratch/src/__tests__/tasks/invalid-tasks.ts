@@ -5,6 +5,7 @@ import { TestTask } from "./index";
 const defaultCrtConfig: ScratchCrtConfig = {
   allowedBlocks: {},
   freezeStateByBlockId: {},
+  lockStateByVariableId: {},
   maximumExecutionTimeInMs: 5000,
   enableStageInteractions: true,
 };

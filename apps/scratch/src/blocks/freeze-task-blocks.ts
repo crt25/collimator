@@ -4,14 +4,10 @@ import {
   isScratchBlock,
   isVisualTopOfStackWithId,
 } from "../utilities/scratch-selectors";
-import { ignoreEvent, svgNamespace } from "./helpers";
-import { BlockFreezeStates } from "./types";
+import { createBlockButton, ignoreEvent } from "./helpers";
+import { BlockButtonKind, BlockFreezeStates } from "./types";
 
-const buttonHeight = 20;
-const buttonWidth = 30;
-const freezeBlockButtonClass = "stack-freeze-button";
-const freezeBlockButtonTestId = "stack-freeze-button";
-const isFreezeBlockButton = `g.${freezeBlockButtonClass}`;
+const isFreezeBlockButton = `g.${BlockButtonKind.freeze}`;
 
 const stateDisplayName: Record<BlockFreezeStates, string> = {
   [BlockFreezeStates.frozen]: "🔒",
@@ -47,7 +43,7 @@ const updateStackFreezeButton = (
 
   group.setAttribute(
     "class",
-    showButton ? freezeBlockButtonClass : `${freezeBlockButtonClass} d-none`,
+    showButton ? BlockButtonKind.freeze : `${BlockButtonKind.freeze} d-none`,
   );
 
   const text = group.querySelector<SVGTextElement>("text");
@@ -92,36 +88,12 @@ export const addFreezeButtonsToStack = (
     }
   };
 
-  const group = document.createElementNS(svgNamespace, "g");
-
-  group.setAttribute("class", freezeBlockButtonClass);
-  group.setAttribute("data-testid", freezeBlockButtonTestId);
-  group.setAttribute("transform", `translate(0, -10)`);
-  group.addEventListener(
-    "click",
+  const { button } = createBlockButton(
+    BlockButtonKind.freeze,
     canEditTask ? onFreezeStackClick : ignoreEvent,
   );
-  group.addEventListener("mousedown", ignoreEvent);
-  group.addEventListener("mouseup", ignoreEvent);
 
-  // create svg rect element with text inside
-  const rect = document.createElementNS(svgNamespace, "rect");
-  rect.setAttribute("class", "interactive");
-  rect.setAttribute("width", buttonWidth.toString());
-  rect.setAttribute("height", buttonHeight.toString());
-  rect.setAttribute("x", "0");
-  rect.setAttribute("y", "0");
-  rect.setAttribute("rx", "5");
-  rect.setAttribute("ry", "5");
-
-  const text = document.createElementNS(svgNamespace, "text");
-  text.setAttribute("x", "5");
-  text.setAttribute("y", "15");
-  text.textContent = ``;
-
-  group.appendChild(rect);
-  group.appendChild(text);
-  stack.appendChild(group);
+  stack.appendChild(button);
 
   updateStackFreezeButton(
     stack,
