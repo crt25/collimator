@@ -5615,6 +5615,9 @@ describe("Scratch AST converter", () => {
       ["pen_changePenSizeBy", "SIZE", "1"],
       ["pen_setPenSizeTo", "SIZE", "5"],
       ["pen_changePenHueBy", "HUE", "10"],
+      ["pen_changePenShadeBy", "SHADE", "10"],
+      ["pen_setPenHueToNumber", "HUE", "10"],
+      ["pen_setPenShadeToNumber", "SHADE", "10"],
     ])(
       "can convert '%s' blocks to general AST nodes",
       (opcode, input, value) => {
