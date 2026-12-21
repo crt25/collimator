@@ -289,10 +289,10 @@ for (const lockState of [VariableLockStates.free, VariableLockStates.shared]) {
       await editor.pressGreenFlag();
       await expect(countValue(page)).toHaveText(String(START + 1));
       await editor.pressStopButton();
-      // a reset would show within this time
-      await page.waitForTimeout(500);
+      await editor.pressGreenFlag();
 
-      await expect(countValue(page)).toHaveText(String(START + 1));
+      // the next run goes on from the value of the stopped one, after a reset it would show START + 1 again
+      await expect(countValue(page)).toHaveText(String(START + 2));
     });
   });
 }

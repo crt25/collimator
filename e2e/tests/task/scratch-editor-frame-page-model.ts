@@ -2,7 +2,7 @@ import { FrameLocator, Locator, Page } from "@playwright/test";
 import { expect } from "../../helpers";
 
 const escapeRegExp = (text: string): string =>
-  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 /**
  * The Scratch editor that is embedded in an iframe, in the task edit modal (teacher)
@@ -43,7 +43,7 @@ export class ScratchEditorFramePageModel {
   reporterByName(name: string): Locator {
     return this.frame
       .locator("g.blocklyDraggable[data-category='data']")
-      .filter({ hasText: new RegExp(`^${escapeRegExp(name)}\\W*$`) });
+      .filter({ hasText: new RegExp(String.raw`^${escapeRegExp(name)}\W*$`) });
   }
 
   /** The lock button of a variable or list in the palette: only teachers have them. */

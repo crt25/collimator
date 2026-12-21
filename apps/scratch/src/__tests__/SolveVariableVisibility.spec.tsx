@@ -41,15 +41,15 @@ const loadTaskWithLocks = async (page: Page): Promise<void> => {
 
 /**
  * The entries of the context menu that opens on a reporter in the palette.
- * There is no menu when there is nothing to offer, which is told apart from a menu that is
- * still opening by a short wait: the caller checks a variable with a menu first.
+ * Scratch builds the menu while it handles the click, so it is there when the click returns,
+ * or there is none because there is nothing to offer. The test of the free variable reads
+ * its menu in the same way, and would fail if the menu came later.
  */
 const contextMenuOf = async (
   page: Page,
   variableId: string,
 ): Promise<string[]> => {
   await paletteReporter(page, variableId).click({ button: "right" });
-  await page.waitForTimeout(700);
 
   const texts = await page
     .locator(".blocklyContextMenu .goog-menuitem")
@@ -108,7 +108,7 @@ test.describe("/solve task variables as a student", () => {
   }) => {
     await loadTaskWithLocks(page);
 
-    // a free variable has a menu, so a missing menu is not a menu that is slow to open
+    // a free variable has a menu, so right clicks do open menus here
     expect((await contextMenuOf(page, "id-free")).length).toBeGreaterThan(0);
 
     const menu = await contextMenuOf(page, "id-shared");

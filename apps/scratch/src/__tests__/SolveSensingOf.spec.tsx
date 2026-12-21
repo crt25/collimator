@@ -201,12 +201,20 @@ test.describe("/solve (property) of (sprite) with a hidden variable", () => {
       "of",
       "answer",
     ]);
-    await page.waitForTimeout(500);
-    await expect(fieldsOf(page, "switched")).toHaveText([
-      "volume",
-      "of",
-      "answer",
-    ]);
+
+    // coming back from another sprite rebuilds the blocks from what the VM has
+    const editor = new SolvePage(page);
+
+    await editor.getSpriteSelectorItem("Sprite2").click();
+    await expect(workspaceBlock(page, "switched")).toHaveCount(0);
+    await editor.getSpriteSelectorItem("Sprite1").click();
+
+    // the rebuilt block has the same texts, in another order
+    await expect
+      .poll(async () =>
+        (await fieldsOf(page, "switched").allTextContents()).sort(),
+      )
+      .toEqual(["answer", "of", "volume"]);
   });
 
   test("leaves a block of the teacher as it is", async ({ page }) => {
