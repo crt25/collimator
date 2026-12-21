@@ -338,6 +338,37 @@ describe("TaskForm UI Interactions", () => {
     });
   });
 
+  describe("Editing task file a second time after saving", () => {
+    // Repro: save the task once, re-open the external app, change something
+    // that does not alter the test results, save the modal -> the form's
+    // submit button must be enabled again.
+    it("should enable save button after re-editing the task file", async () => {
+      const onSubmit = jest.fn().mockResolvedValue(undefined);
+      renderWithProviders(
+        <TaskForm
+          submitMessage={submitMessage}
+          onSubmit={onSubmit}
+          initialValues={withTaskFileValues}
+        />,
+      );
+
+      const form = new TaskFormPageObject();
+
+      await form.clickEditTaskButton();
+      await form.saveTaskInModal();
+      await waitFor(() => expect(form.submitButton.disabled).toBe(false));
+
+      await form.clickSubmit();
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(form.submitButton.disabled).toBe(true));
+
+      await form.clickEditTaskButton();
+      await form.saveTaskInModal();
+
+      await waitFor(() => expect(form.submitButton.disabled).toBe(false));
+    });
+  });
+
   describe("Creating task via EditTaskModal", () => {
     it("should create task and enable save button", async () => {
       renderWithProviders(

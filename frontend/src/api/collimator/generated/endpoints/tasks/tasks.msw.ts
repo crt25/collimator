@@ -215,6 +215,30 @@ export const getTasksControllerFindOneWithReferenceSolutionsV0ResponseMock = (
   ...overrideResponse,
 });
 
+export const getTasksControllerCopyV0ResponseMock = (
+  overrideResponse: Partial<ExistingTaskDto> = {},
+): ExistingTaskDto => ({
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  type: faker.helpers.arrayElement(Object.values(TaskType)),
+  id: faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
+  creatorId: faker.number.float({
+    min: undefined,
+    max: undefined,
+    fractionDigits: 2,
+  }),
+  isPublic: faker.datatype.boolean(),
+  isInUse: faker.datatype.boolean(),
+  deletedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([
+      `${faker.date.past().toISOString().split(".")[0]}Z`,
+      null,
+    ]),
+    undefined,
+  ]),
+  ...overrideResponse,
+});
+
 export const getTasksControllerCreateV0MockHandler = (
   overrideResponse?:
     | ExistingTaskDto
@@ -405,6 +429,34 @@ export const getTasksControllerDownloadOneV0MockHandler = (
     options,
   );
 };
+
+export const getTasksControllerCopyV0MockHandler = (
+  overrideResponse?:
+    | ExistingTaskDto
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<ExistingTaskDto> | ExistingTaskDto),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/v0/tasks/:id/copy",
+    async (info) => {
+      await delay(1000);
+
+      return new HttpResponse(
+        JSON.stringify(
+          overrideResponse !== undefined
+            ? typeof overrideResponse === "function"
+              ? await overrideResponse(info)
+              : overrideResponse
+            : getTasksControllerCopyV0ResponseMock(),
+        ),
+        { status: 201, headers: { "Content-Type": "application/json" } },
+      );
+    },
+    options,
+  );
+};
 export const getTasksMock = () => [
   getTasksControllerCreateV0MockHandler(),
   getTasksControllerFindAllV0MockHandler(),
@@ -413,4 +465,5 @@ export const getTasksMock = () => [
   getTasksControllerRemoveV0MockHandler(),
   getTasksControllerFindOneWithReferenceSolutionsV0MockHandler(),
   getTasksControllerDownloadOneV0MockHandler(),
+  getTasksControllerCopyV0MockHandler(),
 ];
