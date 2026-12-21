@@ -1947,6 +1947,32 @@
       "value": "This task cannot be deleted because it is currently in use by one or more classes."
     }
   ],
+  "TaskDetail.referenceOption": [
+    {
+      "type": 0,
+      "value": "Reference: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "TaskDetail.solutionSelectLabel": [
+    {
+      "type": 0,
+      "value": "Displaying"
+    }
+  ],
+  "TaskDetail.taskOption": [
+    {
+      "type": 0,
+      "value": "Task: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
   "TaskDetail.title": [
     {
       "type": 0,

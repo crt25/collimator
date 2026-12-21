@@ -35,6 +35,27 @@ export class TaskFormWithEditor extends TaskFormPageModel {
 }
 
 /**
+ * Submits the form of a new task and returns the id of the task.
+ * Leaves the page on the detail page of the new task.
+ */
+export const submitNewTask = async (
+  page: Page,
+  form: TaskFormPageModel,
+): Promise<number> => {
+  const responsePromise = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      /\/api\/v0\/tasks\/?$/.test(new URL(r.url()).pathname),
+  );
+  await form.submitButton.click();
+  const response = await responsePromise;
+  expect(response.status()).toBe(201);
+  const created = (await response.json()) as { id: number };
+  await page.waitForURL(`**/task/${created.id}/detail`);
+  return created.id;
+};
+
+/**
  * Creates a task through /task/create with the fake editor and returns its id.
  * Leaves the page on the detail page of the new task.
  */
@@ -53,17 +74,7 @@ export const createTaskWithFakeEditor = async (
   await form.openEditorAndSave();
   editor.edit(undefined);
 
-  const responsePromise = page.waitForResponse(
-    (r) =>
-      r.request().method() === "POST" &&
-      /\/api\/v0\/tasks\/?$/.test(new URL(r.url()).pathname),
-  );
-  await form.submitButton.click();
-  const response = await responsePromise;
-  expect(response.status()).toBe(201);
-  const created = (await response.json()) as { id: number };
-  await page.waitForURL(`**/task/${created.id}/detail`);
-  return created.id;
+  return submitNewTask(page, form);
 };
 
 export const openTaskDetail = async (
