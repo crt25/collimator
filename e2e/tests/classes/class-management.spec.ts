@@ -48,7 +48,7 @@ test.describe.serial("class management", () => {
       // expect the form to be pre-filled
 
       expect(await page.inputs.className.inputValue()).toBe(newClassName);
-      expect(await page.inputs.teacherId.inputValue()).toBe(
+      expect(await page.inputs.teacherId.locator("select").inputValue()).toBe(
         newClassTeacherId.toString(),
       );
 
