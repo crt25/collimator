@@ -27,7 +27,10 @@ const customLocales: { [locale: string]: { [key: string]: string } } =
     ]),
   );
 
-const defaultExtensions: ExtensionId[] = [ExtensionId.Assertions];
+const defaultExtensions: ExtensionId[] = [
+  ExtensionId.Assertions,
+  ExtensionId.Pen,
+];
 
 // This is a function component that can use hooks and receives the intl parameter.
 // This allows us to configure the CRT parameters with the intl parameter available

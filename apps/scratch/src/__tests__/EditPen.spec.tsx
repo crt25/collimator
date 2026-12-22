@@ -50,16 +50,16 @@ test.describe("/edit pen", () => {
     await expect(page.penTile).toContainText("Pen");
   });
 
-  test("adds the pen category with its blocks when pen is chosen", async ({
+  test("shows the pen category with its blocks by default", async ({
     page: pwPage,
   }) => {
     const page = PenPage.attach(pwPage);
     await sendTask(pwPage, tasks.testTask.file);
-    await expect(page.penCategory).toHaveCount(0);
-
-    await page.addPen();
 
     await expect(page.penCategory).toHaveCount(1);
+
+    await page.penCategory.click();
+
     await expect(page.getBlockInToolbox("pen_clear")).toHaveCount(1);
     await expect(page.getBlockInToolbox("pen_penDown")).toHaveCount(1);
   });
