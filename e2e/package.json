@@ -5,7 +5,8 @@
   "scripts": {
     "lint": "eslint \"./**/*.ts\" --fix",
     "build:frontend": "tsx scripts/build-frontend.ts",
-    "build:backend": "cd ../backend && yarn prisma:generate && yarn build:coverage",
+    "build:backend": "cd ../backend && yarn build:coverage",
+    "build:backend:fast": "cd ../backend && yarn prisma:generate && yarn build:coverage",
     "build:scratch": "tsx scripts/build-scratch.ts",
     "build:jupyter": "tsx scripts/build-jupyter.ts",
     "start:frontend": "tsx scripts/server.ts",

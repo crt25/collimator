@@ -140,7 +140,7 @@ const getBackendBuildTime = (): number => {
 
   if (!existsSync(dist)) {
     throw new FastStackError(
-      `The backend is not built (${dist} is missing). Run 'yarn build:backend' first.`,
+      `The backend is not built (${dist} is missing). Run 'yarn build:backend:fast' first.`,
     );
   }
 
