@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import {
   Select as ChakraSelect,
   createListCollection,
@@ -12,7 +12,7 @@ import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import { TaskType } from "@/api/collimator/generated/models";
 import { EditedBadge } from "../EditedBadge";
 
-const InputWrapper = styled.label<{ isShown?: boolean; noMargin?: boolean }>`
+const InputWrapper = styled.div<{ isShown?: boolean; noMargin?: boolean }>`
   display: block;
   margin-bottom: ${({ noMargin }) => (noMargin ? "0" : "1rem")};
 
@@ -70,6 +70,7 @@ const InternalSelect = (
     name?: string;
     value?: string;
     insideDialog?: boolean;
+    ids?: ChakraSelectProps["ids"];
     collection: ListCollection<{
       label: string;
       value: string;
@@ -77,6 +78,7 @@ const InternalSelect = (
   },
 ) => {
   const intl = useIntl();
+  const generatedTriggerId = useId();
 
   const {
     name,
@@ -94,13 +96,18 @@ const InternalSelect = (
     children,
     insideDialog,
     testID,
+    ids,
     ...rest
   } = props;
+
+  // the label must point to the trigger, not the hidden select, or clicking it opens the native picker
+  const triggerId = ids?.trigger ?? generatedTriggerId;
 
   return (
     <Field.Root invalid={!!errorMessage}>
       <ChakraSelect.Root
         {...rest}
+        ids={{ ...ids, trigger: triggerId }}
         name={name}
         value={value !== undefined ? [value.toString()] : []}
         onValueChange={(v) => {
@@ -116,7 +123,7 @@ const InternalSelect = (
       >
         <ChakraSelect.HiddenSelect />
         {label && (
-          <ChakraSelect.Label>
+          <ChakraSelect.Label htmlFor={triggerId}>
             {intl.formatMessage(label)}
             {showEditedBadge && isDirty && <EditedBadge />}
           </ChakraSelect.Label>
