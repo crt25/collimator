@@ -2221,6 +2221,12 @@ License: MIT
 
 - Copyright (c) 2021, Claudéric Demers
 
+### @dual-bundle/import-meta-resolve@4.2.1
+
+License: MIT
+
+- Copyright (c) Titus Wormer &lt;mailto:tituswormer@gmail.com&gt;
+
 ### @emnapi/core@1.7.1
 
 License: MIT
@@ -2341,6 +2347,12 @@ License: MIT
 
 - Copyright (c) Emotion team and other contributors
 
+### @eslint-community/eslint-utils@4.10.1
+
+License: MIT
+
+- Copyright (c) 2018 Toru Nagashima
+
 ### @eslint-community/eslint-utils@4.4.1
 
 License: MIT
@@ -2383,7 +2395,19 @@ License: MIT
 
 - Copyright (c) 2018 Toru Nagashima
 
+### @eslint-community/regexpp@4.12.3
+
+License: MIT
+
+- Copyright (c) 2018 Toru Nagashima
+
 ### @eslint/config-array@0.21.1
+
+License: Apache-2.0
+
+Author: Nicholas C. Zakas
+
+### @eslint/config-array@0.21.2
 
 License: Apache-2.0
 
@@ -2396,6 +2420,12 @@ License: Apache-2.0
 Author: Nicholas C. Zakas
 
 ### @eslint/eslintrc@3.3.3
+
+License: MIT
+
+Author: Nicholas C. Zakas
+
+### @eslint/eslintrc@3.3.7
 
 License: MIT
 
@@ -2690,7 +2720,19 @@ License: Apache-2.0
 
 Author: Nicholas C. Zakas
 
+### @humanfs/core@0.19.2
+
+License: Apache-2.0
+
+Author: Nicholas C. Zakas
+
 ### @humanfs/node@0.16.7
+
+License: Apache-2.0
+
+Author: Nicholas C. Zakas
+
+### @humanfs/node@0.16.8
 
 License: Apache-2.0
 
@@ -5427,6 +5469,12 @@ License: MIT
 
 - Copyright (c) Microsoft Corporation.
 
+### @types/estree@1.0.10
+
+License: MIT
+
+- Copyright (c) Microsoft Corporation.
+
 ### @types/estree@1.0.6
 
 License: MIT
@@ -5668,6 +5716,12 @@ License: MIT
 - Copyright (c) Microsoft Corporation.
 
 ### @types/node@22.19.3
+
+License: MIT
+
+- Copyright (c) Microsoft Corporation.
+
+### @types/node@22.20.5
 
 License: MIT
 
@@ -6053,6 +6107,12 @@ License: MIT
 
 - Copyright (c) 2019 typescript-eslint and other contributors
 
+### @typescript-eslint/eslint-plugin@8.73.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
 ### @typescript-eslint/parser@8.19.1
 
 License: MIT
@@ -6083,6 +6143,12 @@ License: MIT
 
 - Copyright (c) 2019 typescript-eslint and other contributors
 
+### @typescript-eslint/parser@8.73.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
 ### @typescript-eslint/project-service@8.39.1
 
 License: MIT
@@ -6090,6 +6156,12 @@ License: MIT
 - Copyright (c) 2025 typescript-eslint and other contributors
 
 ### @typescript-eslint/project-service@8.50.0
+
+License: MIT
+
+- Copyright (c) 2025 typescript-eslint and other contributors
+
+### @typescript-eslint/project-service@8.73.0
 
 License: MIT
 
@@ -6131,6 +6203,12 @@ License: MIT
 
 - Copyright (c) 2019 typescript-eslint and other contributors
 
+### @typescript-eslint/scope-manager@8.73.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
 ### @typescript-eslint/tsconfig-utils@8.39.1
 
 License: MIT
@@ -6138,6 +6216,12 @@ License: MIT
 - Copyright (c) 2025 typescript-eslint and other contributors
 
 ### @typescript-eslint/tsconfig-utils@8.50.0
+
+License: MIT
+
+- Copyright (c) 2025 typescript-eslint and other contributors
+
+### @typescript-eslint/tsconfig-utils@8.73.0
 
 License: MIT
 
@@ -6168,6 +6252,12 @@ License: MIT
 - Copyright (c) 2021 typescript-eslint and other contributors
 
 ### @typescript-eslint/type-utils@8.50.0
+
+License: MIT
+
+- Copyright (c) 2021 typescript-eslint and other contributors
+
+### @typescript-eslint/type-utils@8.73.0
 
 License: MIT
 
@@ -6204,6 +6294,12 @@ License: MIT
 - Copyright (c) 2019 typescript-eslint and other contributors
 
 ### @typescript-eslint/types@8.50.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
+### @typescript-eslint/types@8.73.0
 
 License: MIT
 
@@ -6248,6 +6344,12 @@ License: MIT
 
 - Copyright (c) 2019 typescript-eslint and other contributors
 
+### @typescript-eslint/typescript-estree@8.73.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
 ### @typescript-eslint/utils@8.19.1
 
 License: MIT
@@ -6284,6 +6386,12 @@ License: MIT
 
 - Copyright (c) 2019 typescript-eslint and other contributors
 
+### @typescript-eslint/utils@8.73.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
 ### @typescript-eslint/visitor-keys@8.19.1
 
 License: MIT
@@ -6315,6 +6423,12 @@ License: MIT
 - Copyright (c) 2019 typescript-eslint and other contributors
 
 ### @typescript-eslint/visitor-keys@8.50.0
+
+License: MIT
+
+- Copyright (c) 2019 typescript-eslint and other contributors
+
+### @typescript-eslint/visitor-keys@8.73.0
 
 License: MIT
 
@@ -7042,6 +7156,12 @@ License: MIT
 
 - Copyright (C) 2012-2022 by various contributors (see AUTHORS)
 
+### acorn@8.19.0
+
+License: MIT
+
+- Copyright (C) 2012-2022 by various contributors (see AUTHORS)
+
 ### acorn-globals@7.0.1
 
 License: MIT
@@ -7103,6 +7223,12 @@ License: MIT
 - Copyright (c) Sindre Sorhus &lt;sindresorhus@gmail.com&gt; (sindresorhus.com)
 
 ### ajv@6.12.6
+
+License: MIT
+
+- Copyright (c) 2015-2017 Evgeny Poberezkin
+
+### ajv@6.15.0
 
 License: MIT
 
@@ -7379,6 +7505,12 @@ License: MIT
 - Copyright (C) 2015 Jordan Harband
 
 ### array-includes@3.1.9
+
+License: MIT
+
+- Copyright (C) 2015 Jordan Harband
+
+### array-includes@3.2.0
 
 License: MIT
 
@@ -7941,6 +8073,12 @@ License: MIT
 
 - Copyright (c) 2013 Julian Gruber &lt;julian@juliangruber.com&gt;
 
+### brace-expansion@1.1.22
+
+License: MIT
+
+- Copyright (c) 2013 Julian Gruber &lt;julian@juliangruber.com&gt;
+
 ### brace-expansion@2.0.1
 
 License: MIT
@@ -8105,6 +8243,12 @@ License: MIT
 - Copyright (c) 2020 Jordan Harband
 
 ### call-bind@1.0.8
+
+License: MIT
+
+- Copyright (c) 2020 Jordan Harband
+
+### call-bind@1.0.9
 
 License: MIT
 
@@ -9973,6 +10117,18 @@ License: MIT
 
 - Copyright (C) 2015 Jordan Harband
 
+### es-abstract@1.24.2
+
+License: MIT
+
+- Copyright (C) 2015 Jordan Harband
+
+### es-abstract-get@1.0.0
+
+License: MIT
+
+- Copyright (c) 2026 Jordan Harband
+
 ### es-aggregate-error@1.0.13
 
 License: MIT
@@ -10027,6 +10183,12 @@ License: MIT
 
 - Copyright (c) 2024 Jordan Harband
 
+### es-object-atoms@1.1.2
+
+License: MIT
+
+- Copyright (c) 2024 Jordan Harband
+
 ### es-set-tostringtag@2.0.3
 
 License: MIT
@@ -10058,6 +10220,12 @@ License: MIT
 - Copyright (c) 2015 Jordan Harband
 
 ### es-to-primitive@1.3.0
+
+License: MIT
+
+- Copyright (c) 2015 Jordan Harband
+
+### es-to-primitive@1.3.4
 
 License: MIT
 
@@ -10161,6 +10329,12 @@ License: MIT
 
 Author: Nicholas C. Zakas
 
+### eslint@9.39.5
+
+License: MIT
+
+Author: Nicholas C. Zakas
+
 ### eslint-config-next@16.0.10
 
 License: MIT
@@ -10185,6 +10359,12 @@ License: BSD-3-Clause
 
 - Copyright (c) 2016, Massachusetts Institute of Technology
 
+### eslint-import-resolver-node@0.3.10
+
+License: MIT
+
+- Copyright (c) 2015 Ben Mosher
+
 ### eslint-import-resolver-node@0.3.9
 
 License: MIT
@@ -10204,6 +10384,12 @@ License: ISC
 - Copyright 2021 Alex Gorbatchev &lt;alex.gorbatchev@gmail.com&gt;
 
 ### eslint-module-utils@2.12.1
+
+License: MIT
+
+- Copyright (c) 2015 Ben Mosher
+
+### eslint-module-utils@2.14.0
 
 License: MIT
 
@@ -10234,6 +10420,12 @@ License: MIT
 - Copyright (c) 2016 Ethan Cohen
 
 ### eslint-plugin-prettier@5.5.4
+
+License: MIT
+
+- Copyright © 2017 Andres Suarez and Teddy Katz
+
+### eslint-plugin-prettier@5.5.7
 
 License: MIT
 
@@ -10293,6 +10485,12 @@ License: Apache-2.0
 
 Author: Toru Nagashima
 
+### eslint-visitor-keys@5.0.1
+
+License: Apache-2.0
+
+Author: Toru Nagashima
+
 ### espree@10.4.0
 
 License: BSD-2-Clause
@@ -10318,6 +10516,12 @@ License: BSD-2-Clause
 Author: Ariya Hidayat
 
 ### esquery@1.6.0
+
+License: BSD-3-Clause
+
+- Copyright (c) 2013, Joel Feenstra
+
+### esquery@1.7.0
 
 License: BSD-3-Clause
 
@@ -10850,6 +11054,12 @@ License: ISC
 
 - Copyright (c) 2018-2020, Andrea Giammarchi, @WebReflection
 
+### flatted@3.4.4
+
+License: ISC
+
+- Copyright (c) 2018-2020, Andrea Giammarchi, @WebReflection
+
 ### follow-redirects@1.15.9
 
 License: MIT
@@ -11069,6 +11279,12 @@ License: MIT
 - Copyright (c) 2016 Jordan Harband
 
 ### function.prototype.name@1.1.8
+
+License: MIT
+
+- Copyright (c) 2016 Jordan Harband
+
+### function.prototype.name@1.2.0
 
 License: MIT
 
@@ -11587,6 +11803,12 @@ License: MIT
 
 - Copyright (c) Jordan Harband and contributors
 
+### hasown@2.0.4
+
+License: MIT
+
+- Copyright (c) Jordan Harband and contributors
+
 ### he@1.1.1
 
 License: MIT
@@ -11869,6 +12091,12 @@ License: MIT
 - Copyright (c) 2015 Hugh Kennedy
 
 ### ignore@5.3.2
+
+License: MIT
+
+- Copyright (c) 2013 Kael Zhang &lt;i@kael.me&gt;, contributors
+
+### ignore@7.0.14
 
 License: MIT
 
@@ -12317,6 +12545,12 @@ License: MIT
 
 - Copyright (c) 2014 Dave Justice
 
+### is-core-module@2.18.0
+
+License: MIT
+
+- Copyright (c) 2014 Dave Justice
+
 ### is-data-view@1.0.1
 
 License: MIT
@@ -12346,6 +12580,12 @@ License: MIT
 License: MIT
 
 - Copyright (c) Sindre Sorhus &lt;sindresorhus@gmail.com&gt; (https://sindresorhus.com)
+
+### is-document.all@1.0.0
+
+License: MIT
+
+- Copyright (c) 2026 Inspect JS
 
 ### is-extglob@2.1.1
 
@@ -12384,6 +12624,12 @@ License: MIT
 - Copyright (c) 2014 Jordan Harband
 
 ### is-generator-function@1.1.0
+
+License: MIT
+
+- Copyright (c) 2014 Jordan Harband
+
+### is-generator-function@1.1.2
 
 License: MIT
 
@@ -13264,6 +13510,12 @@ License: MIT
 - Copyright (C) 2011-2015 by Vitaly Puzrin
 
 ### js-yaml@4.1.1
+
+License: MIT
+
+- Copyright (C) 2011-2015 by Vitaly Puzrin
+
+### js-yaml@4.3.2
 
 License: MIT
 
@@ -14384,7 +14636,19 @@ License: BlueOak-1.0.0
 
 Author: Isaac Z. Schlueter
 
+### minimatch@11.0.8
+
+License: BlueOak-1.0.0
+
+Author: Isaac Z. Schlueter
+
 ### minimatch@3.1.2
+
+License: ISC
+
+- Copyright (c) Isaac Z. Schlueter and Contributors
+
+### minimatch@3.1.5
 
 License: ISC
 
@@ -14754,6 +15018,12 @@ License: MIT
 License: MIT
 
 - Copyright (c) 2014 Daniel Bugl
+
+### node-exports-info@1.6.2
+
+License: MIT
+
+- Copyright (c) 2022 Inspect JS
 
 ### node-fetch@2.7.0
 
@@ -15213,6 +15483,12 @@ License: MIT
 
 - Copyright (c) 2024 Jordan Harband
 
+### own-keys@1.0.2
+
+License: MIT
+
+- Copyright (c) 2024 Jordan Harband
+
 ### p-cancelable@0.4.1
 
 License: MIT
@@ -15662,6 +15938,12 @@ License: MIT
 - Copyright (c) 2017-present, Jon Schlinkert.
 
 ### picomatch@4.0.3
+
+License: MIT
+
+- Copyright (c) 2017-present, Jon Schlinkert.
+
+### picomatch@4.0.7
 
 License: MIT
 
@@ -16209,6 +16491,12 @@ License: MIT
 
 - Copyright (c) Sindre Sorhus &lt;sindresorhus@gmail.com&gt; (sindresorhus.com)
 
+### prettier@3.10.1
+
+License: MIT
+
+- Copyright © James Long and contributors
+
 ### prettier@3.4.2
 
 License: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT
@@ -16272,6 +16560,12 @@ License: MIT
 - Copyright © James Long and contributors
 
 ### prettier-linter-helpers@1.0.0
+
+License: MIT
+
+- Copyright © 2017 Andres Suarez and Teddy Katz
+
+### prettier-linter-helpers@1.0.1
 
 License: MIT
 
@@ -17122,6 +17416,12 @@ License: MIT
 
 - Copyright (c) 2012 James Halliday
 
+### resolve@2.0.0-next.7
+
+License: MIT
+
+- Copyright (c) 2012 James Halliday
+
 ### resolve-cwd@3.0.0
 
 License: MIT
@@ -17299,6 +17599,12 @@ License: MIT
 - Copyright (c) 2023 Jordan Harband
 
 ### safe-array-concat@1.1.3
+
+License: MIT
+
+- Copyright (c) 2023 Jordan Harband
+
+### safe-array-concat@1.1.4
 
 License: MIT
 
@@ -17743,6 +18049,12 @@ License: ISC
 
 - Copyright (c) Isaac Z. Schlueter and Contributors
 
+### semver@6.3.2
+
+License: ISC
+
+- Copyright (c) Isaac Z. Schlueter and Contributors
+
 ### semver@7.6.3
 
 License: ISC
@@ -17769,6 +18081,12 @@ License: ISC
 - Copyright (c) Isaac Z. Schlueter and Contributors
 
 ### semver@7.8.5
+
+License: ISC
+
+- Copyright (c) Isaac Z. Schlueter and Contributors
+
+### semver@7.8.6
 
 License: ISC
 
@@ -17995,7 +18313,19 @@ License: MIT
 
 - Copyright (c) 2019 Jordan Harband
 
+### side-channel@1.1.1
+
+License: MIT
+
+- Copyright (c) 2019 Jordan Harband
+
 ### side-channel-list@1.0.0
+
+License: MIT
+
+- Copyright (c) 2024 Jordan Harband
+
+### side-channel-list@1.0.1
 
 License: MIT
 
@@ -18502,11 +18832,23 @@ License: MIT
 
 - Copyright (c) 2015 Jordan Harband
 
+### string.prototype.trim@1.2.11
+
+License: MIT
+
+- Copyright (c) 2015 Jordan Harband
+
 ### string.prototype.trim@1.2.9
 
 License: MIT
 
 - Copyright (c) 2015 Jordan Harband
+
+### string.prototype.trimend@1.0.10
+
+License: MIT
+
+- Copyright (c) 2017 Khaled Al-Ansari
 
 ### string.prototype.trimend@1.0.8
 
@@ -18803,6 +19145,12 @@ License: MIT
 
 - Copyright (c) 2021 UnTS
 
+### synckit@0.12.3
+
+License: MIT
+
+- Copyright (c) 2021 UnTS
+
 ### tabbable@5.3.3
 
 License: MIT
@@ -19010,6 +19358,12 @@ License: MIT
 
 - Copyright (c) 2024 Madeline Gurriarán
 
+### tinyglobby@0.2.17
+
+License: MIT
+
+- Copyright (c) 2024 Madeline Gurriarán
+
 ### tinyrainbow@2.0.0
 
 License: MIT
@@ -19210,6 +19564,12 @@ License: MIT
 Author: JoshuaKGoldberg
 
 ### ts-api-utils@2.1.0
+
+License: MIT
+
+Author: JoshuaKGoldberg
+
+### ts-api-utils@2.5.0
 
 License: MIT
 
@@ -19456,6 +19816,12 @@ License: MIT
 
 - Copyright (c) 2020 Inspect JS
 
+### typed-array-byte-offset@1.0.5
+
+License: MIT
+
+- Copyright (c) 2020 Inspect JS
+
 ### typed-array-length@1.0.6
 
 License: MIT
@@ -19463,6 +19829,12 @@ License: MIT
 - Copyright (c) 2020 Inspect JS
 
 ### typed-array-length@1.0.7
+
+License: MIT
+
+- Copyright (c) 2020 Inspect JS
+
+### typed-array-length@1.0.8
 
 License: MIT
 
@@ -20403,6 +20775,12 @@ License: MIT
 - Copyright (c) 2015 Jordan Harband
 
 ### which-typed-array@1.1.19
+
+License: MIT
+
+- Copyright (c) 2015 Jordan Harband
+
+### which-typed-array@1.1.24
 
 License: MIT
 
