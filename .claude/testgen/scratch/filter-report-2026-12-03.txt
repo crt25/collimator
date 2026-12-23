@@ -1,0 +1,128 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/EditAssertions.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveAssertions.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveAssertionVariants.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveAssertionScenarios.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditAssertionScenarios.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| keeps reporting the result after the project was stopped | Desktop | 1/1 |
+| reports the result of the last run after assertions were toggled several times | Desktop | 1/1 |
+| shows the previous result when assertions are enabled again before a new run | Desktop | 1/1 |
+| starts from the second task when it is loaded while assertions are on | Desktop | 1/1 |
+| keeps assertions off when the task is fetched | Desktop | 1/1 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | Desktop | 1/1 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | Desktop | 1/1 |
+| reports the result of the next run whenever the stop button is pressed in the first 120 ms after the green flag | Desktop | 1/1 |
+| reports the same submission when it is requested twice | Desktop | 1/1 |
+| reports the submission of the solved task after the project was run and stopped | Desktop | 1/1 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | Desktop | 1/1 |
+| counts an assertion once when the sprite has made a clone of itself | Desktop | 1/1 |
+| counts the blocks a student adds once while a clone of the sprite is alive | Desktop | 1/1 |
+| restores the costume before every run | Desktop | 1/1 |
+| reports the assertions of a task that has no green flag script after its time limit | Desktop | 1/1 |
+| reports no assertions when the after-run script never ends | Desktop | 1/1 |
+| shows the assertion state as failed until every assertion passes | Desktop | 1/1 |
+| shows the assertion state as a success when every assertion passes | Desktop | 1/1 |
+| highlights the assertion block that failed and clears it when the assertion passes | Desktop | 1/1 |
+| restores the sprite when the stop button is pressed after a run | Desktop | 1/1 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | Desktop | 1/1 |
+| counts a passed and a failed assertion of one sprite separately | Desktop | 1/1 |
+| lists each assertion with its name and status in the assertions modal | Desktop | 1/1 |
+| reports the assertions of the solved task by name in the submission | Desktop | 1/1 |
+| shows no assertion counts when the task has no after-run assertions | Desktop | 1/1 |
+| reports no tests in the submission when the task has no after-run assertions | Desktop | 1/1 |
+| adds up the assertions of several sprites | Desktop | 1/1 |
+| reports the sprite of each assertion in the submission | Desktop | 1/1 |
+| restores direction and size before every run | Desktop | 1/1 |
+| reports the assertions as they stand when the task runs longer than its time limit | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| keeps reporting the result after the project was stopped | Desktop | 10/10 |
+| keeps reporting the result after the project was stopped | iPad Mini landscape | 10/10 |
+| reports the result of the last run after assertions were toggled several times | Desktop | 10/10 |
+| reports the result of the last run after assertions were toggled several times | iPad Mini landscape | 10/10 |
+| shows the previous result when assertions are enabled again before a new run | Desktop | 10/10 |
+| shows the previous result when assertions are enabled again before a new run | iPad Mini landscape | 10/10 |
+| starts from the second task when it is loaded while assertions are on | Desktop | 10/10 |
+| starts from the second task when it is loaded while assertions are on | iPad Mini landscape | 10/10 |
+| keeps assertions off when the task is fetched | Desktop | 10/10 |
+| keeps assertions off when the task is fetched | iPad Mini landscape | 10/10 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | iPad Mini landscape | 10/10 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | iPad Mini landscape | 10/10 |
+| reports the result of the next run whenever the stop button is pressed in the first 120 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run whenever the stop button is pressed in the first 120 ms after the green flag | iPad Mini landscape | 10/10 |
+| reports the same submission when it is requested twice | Desktop | 10/10 |
+| reports the same submission when it is requested twice | iPad Mini landscape | 10/10 |
+| reports the submission of the solved task after the project was run and stopped | Desktop | 10/10 |
+| reports the submission of the solved task after the project was run and stopped | iPad Mini landscape | 10/10 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | Desktop | 7/10 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | iPad Mini landscape | 6/10 |
+| counts an assertion once when the sprite has made a clone of itself | Desktop | 10/10 |
+| counts an assertion once when the sprite has made a clone of itself | iPad Mini landscape | 10/10 |
+| counts the blocks a student adds once while a clone of the sprite is alive | Desktop | 10/10 |
+| counts the blocks a student adds once while a clone of the sprite is alive | iPad Mini landscape | 10/10 |
+| restores the costume before every run | Desktop | 10/10 |
+| restores the costume before every run | iPad Mini landscape | 10/10 |
+| reports the assertions of a task that has no green flag script after its time limit | Desktop | 10/10 |
+| reports the assertions of a task that has no green flag script after its time limit | iPad Mini landscape | 10/10 |
+| reports no assertions when the after-run script never ends | Desktop | 10/10 |
+| reports no assertions when the after-run script never ends | iPad Mini landscape | 10/10 |
+| shows the assertion state as failed until every assertion passes | Desktop | 10/10 |
+| shows the assertion state as failed until every assertion passes | iPad Mini landscape | 10/10 |
+| shows the assertion state as a success when every assertion passes | Desktop | 10/10 |
+| shows the assertion state as a success when every assertion passes | iPad Mini landscape | 10/10 |
+| highlights the assertion block that failed and clears it when the assertion passes | Desktop | 10/10 |
+| highlights the assertion block that failed and clears it when the assertion passes | iPad Mini landscape | 10/10 |
+| restores the sprite when the stop button is pressed after a run | Desktop | 10/10 |
+| restores the sprite when the stop button is pressed after a run | iPad Mini landscape | 10/10 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | Desktop | 10/10 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | iPad Mini landscape | 10/10 |
+| counts a passed and a failed assertion of one sprite separately | Desktop | 10/10 |
+| counts a passed and a failed assertion of one sprite separately | iPad Mini landscape | 10/10 |
+| lists each assertion with its name and status in the assertions modal | Desktop | 10/10 |
+| lists each assertion with its name and status in the assertions modal | iPad Mini landscape | 10/10 |
+| reports the assertions of the solved task by name in the submission | Desktop | 10/10 |
+| reports the assertions of the solved task by name in the submission | iPad Mini landscape | 10/10 |
+| shows no assertion counts when the task has no after-run assertions | Desktop | 10/10 |
+| shows no assertion counts when the task has no after-run assertions | iPad Mini landscape | 10/10 |
+| reports no tests in the submission when the task has no after-run assertions | Desktop | 10/10 |
+| reports no tests in the submission when the task has no after-run assertions | iPad Mini landscape | 10/10 |
+| adds up the assertions of several sprites | Desktop | 10/10 |
+| adds up the assertions of several sprites | iPad Mini landscape | 10/10 |
+| reports the sprite of each assertion in the submission | Desktop | 10/10 |
+| reports the sprite of each assertion in the submission | iPad Mini landscape | 10/10 |
+| restores direction and size before every run | Desktop | 10/10 |
+| restores direction and size before every run | iPad Mini landscape | 10/10 |
+| reports the assertions as they stand when the task runs longer than its time limit | Desktop | 10/10 |
+| reports the assertions as they stand when the task runs longer than its time limit | iPad Mini landscape | 10/10 |
+
+-- failing tests alone (1 worker, 20 runs)
+- reports a failing submission for the unsolved task after the green flag was pressed twice quickly
+| test | project | passed |
+|---|---|---|
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | Desktop | 18/20 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+src/__tests__/SolveAssertionVariants.spec.tsx:197:    await pwPage.waitForTimeout(1000);
+src/__tests__/EditAssertionScenarios.spec.tsx:132:      await pwPage.waitForTimeout(1500);
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

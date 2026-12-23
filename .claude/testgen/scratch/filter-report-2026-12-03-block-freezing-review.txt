@@ -1,0 +1,77 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/SolveBlockFreezing.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditBlockFreezing.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveFreezingScenarios.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| forgets the state of a deleted stack and gives a new stack the editable state | Desktop | 1/1 |
+| gives the stack the editable state when a block is prepended to a frozen stack | Desktop | 1/1 |
+| removes the freeze button of a stack that is dragged below another stack | Desktop | 1/1 |
+| cannot add blocks to a frozen stack | Desktop | 1/1 |
+| cannot prepend to an appendable stack | Desktop | 1/1 |
+| can prepend a block to an editable stack | Desktop | 1/1 |
+| shows the freeze button to students only on the appendable stack | Desktop | 1/1 |
+| cannot delete a block of an editable task stack | Desktop | 1/1 |
+| keeps frozen and appendable stacks closed after another sprite was selected | Desktop | 1/1 |
+| lets the student delete a block added to an appendable stack | Desktop | 1/1 |
+| lets the student delete a block added to an appendable stack after the toolbox was refreshed | Desktop | 1/1 |
+| cannot insert a block between two blocks of an appendable stack | Desktop | 1/1 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | Desktop | 1/1 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | Desktop | 1/1 |
+| shows the duplicate menu item of a block as disabled for students | Desktop | 1/1 |
+| keeps the task blocks when a student deletes every block from the workspace menu | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| forgets the state of a deleted stack and gives a new stack the editable state | Desktop | 10/10 |
+| forgets the state of a deleted stack and gives a new stack the editable state | iPad Mini landscape | 10/10 |
+| gives the stack the editable state when a block is prepended to a frozen stack | Desktop | 10/10 |
+| gives the stack the editable state when a block is prepended to a frozen stack | iPad Mini landscape | 10/10 |
+| removes the freeze button of a stack that is dragged below another stack | Desktop | 10/10 |
+| removes the freeze button of a stack that is dragged below another stack | iPad Mini landscape | 10/10 |
+| cannot add blocks to a frozen stack | Desktop | 10/10 |
+| cannot add blocks to a frozen stack | iPad Mini landscape | 10/10 |
+| cannot prepend to an appendable stack | Desktop | 10/10 |
+| cannot prepend to an appendable stack | iPad Mini landscape | 10/10 |
+| can prepend a block to an editable stack | Desktop | 10/10 |
+| can prepend a block to an editable stack | iPad Mini landscape | 10/10 |
+| shows the freeze button to students only on the appendable stack | Desktop | 10/10 |
+| shows the freeze button to students only on the appendable stack | iPad Mini landscape | 10/10 |
+| cannot delete a block of an editable task stack | Desktop | 10/10 |
+| cannot delete a block of an editable task stack | iPad Mini landscape | 10/10 |
+| keeps frozen and appendable stacks closed after another sprite was selected | Desktop | 10/10 |
+| keeps frozen and appendable stacks closed after another sprite was selected | iPad Mini landscape | 10/10 |
+| lets the student delete a block added to an appendable stack | Desktop | 10/10 |
+| lets the student delete a block added to an appendable stack | iPad Mini landscape | 10/10 |
+| lets the student delete a block added to an appendable stack after the toolbox was refreshed | Desktop | 10/10 |
+| lets the student delete a block added to an appendable stack after the toolbox was refreshed | iPad Mini landscape | 10/10 |
+| cannot insert a block between two blocks of an appendable stack | Desktop | 10/10 |
+| cannot insert a block between two blocks of an appendable stack | iPad Mini landscape | 10/10 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | Desktop | 10/10 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | iPad Mini landscape | 10/10 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | Desktop | 10/10 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | iPad Mini landscape | 10/10 |
+| shows the duplicate menu item of a block as disabled for students | Desktop | 10/10 |
+| shows the duplicate menu item of a block as disabled for students | iPad Mini landscape | 10/10 |
+| keeps the task blocks when a student deletes every block from the workspace menu | Desktop | 10/10 |
+| keeps the task blocks when a student deletes every block from the workspace menu | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

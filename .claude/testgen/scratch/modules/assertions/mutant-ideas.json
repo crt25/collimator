@@ -1,0 +1,146 @@
+[
+  {
+    "id": "M01",
+    "leaf": "B1",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "no reset of the targets when the project starts",
+    "find": "  onProjectStart = (): void => {\n    this.resetAllTargets();\n  };",
+    "replace": "  onProjectStart = (): void => {};"
+  },
+  {
+    "id": "M02",
+    "leaf": "B2",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "no reset of the targets when the stop button is pressed",
+    "find": "  onProjectStopAll = (): void => {\n    this.resetAllTargets();\n  };",
+    "replace": "  onProjectStopAll = (): void => {};"
+  },
+  {
+    "id": "M03",
+    "leaf": "C2",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "runningAssertions is not cleared after the after-run hats ran",
+    "find": "      this.runningAssertions = false;\n\n      this.onProjectAssertionsRan();",
+    "replace": "      this.onProjectAssertionsRan();"
+  },
+  {
+    "id": "M04",
+    "leaf": "D1",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "a true condition is no longer recorded as passed",
+    "find": "      passedAssertions: args.CONDITION\n",
+    "replace": "      passedAssertions: !args.CONDITION\n"
+  },
+  {
+    "id": "M05",
+    "leaf": "E1",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "disabling assertions leaves the PROJECT_START listener",
+    "find": "    this.runtime.off(\"PROJECT_START\", this.onProjectStart);\n",
+    "replace": ""
+  },
+  {
+    "id": "M06",
+    "leaf": "A2",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "the baseline is not refreshed when a project loads while enabled",
+    "find": "    this.runtime.on(\"PROJECT_LOADED\", this.onProjectLoaded);\n",
+    "replace": ""
+  },
+  {
+    "id": "M07",
+    "leaf": "D3",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "assertions of the third target onwards are not collected",
+    "find": "    const targetStates = this.runtime.targets.map((target) => ({",
+    "replace": "    const targetStates = this.runtime.targets.slice(0, 2).map((target) => ({"
+  },
+  {
+    "id": "M08",
+    "leaf": "B3",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "the extension lists are not cleared when the targets are reset",
+    "find": "  resetAllTargets = (): void => {\n    this.failedAssertions = [];\n    this.passedAssertions = [];\n",
+    "replace": "  resetAllTargets = (): void => {\n"
+  },
+  {
+    "id": "M09",
+    "leaf": "A3",
+    "file": "src/vm/target-state.ts",
+    "description": "the direction is not restored before a run",
+    "find": "  target.setDirection(state.direction);\n",
+    "replace": ""
+  },
+  {
+    "id": "M10",
+    "leaf": "A3",
+    "file": "src/vm/target-state.ts",
+    "description": "the size is not restored before a run",
+    "find": "  target.setSize(state.size);\n",
+    "replace": ""
+  },
+  {
+    "id": "M11",
+    "leaf": "G1",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "the submission names the assertion as its sprite",
+    "find": "      contextName: assertion.targetName,",
+    "replace": "      contextName: assertion.assertionName,"
+  },
+  {
+    "id": "M12",
+    "leaf": "F3",
+    "file": "src/components/assertions-state/AssertionsState.tsx",
+    "description": "the state counts as successful when any assertion passed, even with failures",
+    "find": "    passedAssertions.length > 0 && failedAssertions.length === 0;",
+    "replace": "    passedAssertions.length > 0 || failedAssertions.length === 0;"
+  },
+  {
+    "id": "M13",
+    "leaf": "B1+B2",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "the targets are never reset (both resets removed)",
+    "find": "  resetAllTargets = (): void => {\n    this.failedAssertions = [];",
+    "replace": "  resetAllTargets = (): void => {\n    if (Date.now() > 0) {\n      return;\n    }\n    this.failedAssertions = [];"
+  },
+  {
+    "id": "M14",
+    "leaf": "F4",
+    "file": "src/components/AssertionsModal.tsx",
+    "description": "the modal shows Pass for failed assertions and Fail for passed ones",
+    "find": "                      {assertion.passed ? (",
+    "replace": "                      {!assertion.passed ? ("
+  },
+  {
+    "id": "M15",
+    "leaf": "G2",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "a run past the time limit is no longer stopped with a run-stop event (the submission rejects)",
+    "find": "        vm.runtime.emit(\"PROJECT_RUN_STOP\");\n",
+    "replace": ""
+  },
+  {
+    "id": "M16",
+    "leaf": "G2",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "a run past the time limit is not stopped before the assertions are checked",
+    "find": "        vm.stopAll();\n        vm.runtime.emit(\"PROJECT_RUN_STOP\");",
+    "replace": "        vm.runtime.emit(\"PROJECT_RUN_STOP\");"
+  },
+  {
+    "id": "M17",
+    "leaf": "C4",
+    "file": "src/extensions/assertions/index.ts",
+    "description": "a project without after-run hats is treated as having some",
+    "find": "    let projectHasAfterRunAssertions: boolean = false;",
+    "replace": "    let projectHasAfterRunAssertions: boolean = true;"
+  },
+  {
+    "id": "M18",
+    "leaf": "G1",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "the submission names a test by its block id",
+    "find": "      name: assertion.assertionName,",
+    "replace": "      name: assertion.blockId,"
+  }
+]

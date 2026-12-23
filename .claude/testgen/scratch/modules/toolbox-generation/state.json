@@ -1,0 +1,59 @@
+{
+  "slug": "toolbox-generation",
+  "name": "Toolbox generation",
+  "order": 9,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "scenarios": {
+    "total": 41,
+    "tested": 41,
+    "blocked": 0,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/EditToolbox.spec.tsx",
+    "src/__tests__/SolveToolbox.spec.tsx",
+    "src/__tests__/ToolboxXml.spec.tsx"
+  ],
+  "mutation": {
+    "status": "todo",
+    "run": 0,
+    "killed": 0
+  },
+  "notes": [
+    "Map stage (2026-12-03): mapping.md has 39 scenarios, a fault tree of 58 leaves and 10 suspected defects (D1 to D10). Nothing was run; every expected value is a prediction from the code.",
+    "SolveToolboxCategories.spec.tsx already exists (untracked) and belongs to module 2 (block-limits state.json). Do not add this module's tests to it; proposed new files: src/__tests__/EditToolbox.spec.tsx and src/__tests__/SolveToolbox.spec.tsx.",
+    "getBlockInToolbox(opcode) does not find the nine flyout blocks whose XML id is '<targetId>__<opcode>' (motion x/y/direction, looks switchcostumeto/costumenumbername/size, sound play/playuntildone/volume): use a data-id$= suffix locator.",
+    "S29, S32, S33 state the intended behavior and are predicted to fail (D3 high-contrast extension hat shown to students, D1 and D2 untranslated texts): write them as bug tests if the app confirms. S34 to S36 (solve fails open on a missing, null or non-numeric allowedBlocks) need a look before they are called bug or quirk.",
+    "S37 and S38 are caller-level only (isInitialSetup is always false, the VM never returns a core category id); there is no unit test runner, so a direct import of makeToolboxXML must be tried before status B.",
+    "2026-12-08: S40 and S41 added from a teacher's bug report (custom block of the task missing from My Blocks; variables not shown in a second sprite). Both are scenarios like the others: write a test for each.",
+    "Generate stage (2026-12-08): 44 tests in three new untracked spec files (Edit 19, Solve 23, Xml 2) plus the untracked page object src/__tests__/page-objects/toolbox-page.ts. 41 of 41 scenarios T. Bug tests (test.fail): B20 (S29 high contrast), B21 (S33), B22 (S32), B23 (S41); each was run once without the marker and failed at its named assertion. New quirks Q25 (S35 allowedBlocks null: empty toolbox and workspace), Q26 (S14 switch costume on the stage). All written to bugs.md (no other module was running). Corrections to the predictions are in mapping.md section 6.",
+    "For the filter stage: one iPad timeout under full parallel load in Solve 'shows an extension block the task lists and hides one listed with zero' (passed 8 of 8 when rerun). ToolboxXml.spec.tsx installs jsdom globals in the runner process (removed in afterAll) and does not use the page.",
+    "For a human: S40 (teacher report item 7) was not reproduced with a hand-written custom block definition; the teacher's task file would be needed to check the report.",
+    "Filter round 1 (2026-12-08): run-filters.sh was started on the three spec files (report: %TEMP%/filter-report-toolbox-generation.txt) but the agent had to return before it finished; the report stops at the Environment section and gives no results. Filter stays todo: run the script again with nothing else running.",
+    "Filter and review (2026-12-08, fresh agent): filter 1 ok for all three files; filter 2 42 of 44 tests 10/10 on Desktop and iPad, two 9/10 on Desktop (timeouts under the load of two overlapping runs) and 20/20 alone; no unstable test. The run of the earlier filter attempt (bash pid 61204) was still alive and overlapped the review run; neither could be stopped (permission refused). Details, verdict table and caveats: coverage.md section Review; raw report copy: filter-report-review.txt. Verdicts: keep 38, hold 6, delete 0. New quirks Q27 (non-numeric limit shows the block, D6) and Q28 (solve block order follows the crt.json key order, D7) added to bugs.md.",
+    "For a human: four tests pin quirks (Q25, Q26, Q27, Q28): keep them if the behavior is intended, otherwise turn them into bug tests. ToolboxXml.spec.tsx (S37, S38) is a node-side unit test with jsdom installed on globalThis; jsdom is not declared in apps/scratch/package.json: decide whether such tests are wanted and whether to add jsdom as a dev dependency.",
+    "Record (2026-12-08): check open 0 (41/0/0 of 41); 44 tests counted in the files (Edit 19, Solve 23, Xml 2; helper page-objects/toolbox-page.ts, untracked, not a spec); verdicts unchanged keep 38, hold 6, delete 0. bugs.md already had B20 to B23 and Q25 to Q28; the record added the not-exercised suspicions (D3 multi-line half, D8, D9) and the module's gaps; scope.md row 9 and details paragraph written. The review's run-filters.sh (pid 2225, started 09:34:45) was still running its isolated Desktop reruns at 10:25; its only failures so far are ERR_CONNECTION_REFUSED of the preview server (Edit S1 18/20, S11 19/20); a human may stop it. Details: coverage.md section Record.",
+    "For a human (open decisions of this module): Q25 to Q28 intended or bugs (decides the four held quirk tests); node-side ToolboxXml tests and jsdom dev dependency; the teacher's task file for S40 (report item 7). Mutation stage: do not count the four test.fail bug tests (B20 to B23) as killers."
+  ],
+  "review": {
+    "date": "2026-12-08",
+    "keep": 38,
+    "hold": 6,
+    "delete": 0,
+    "held": [
+      "EditToolbox: shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage (known quirk? Q26)",
+      "SolveToolbox: shows the blocks of a category in the order of the task config (known quirk? Q28)",
+      "SolveToolbox: shows no category and no block for a task whose allowed blocks are null (known quirk? Q25)",
+      "SolveToolbox: shows a block whose limit is not a number (known quirk? Q27)",
+      "ToolboxXml: builds the stage toolbox without the blocks with localized defaults for the initial setup (needs a human: node-side unit test, jsdom not a declared dependency)",
+      "ToolboxXml: puts a core category given by the caller in place of the built one, once (same)"
+    ],
+    "deleted": []
+  }
+}

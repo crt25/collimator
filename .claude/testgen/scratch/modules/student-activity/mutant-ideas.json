@@ -1,0 +1,146 @@
+[
+  {
+    "id": "M01",
+    "leaf": "B1",
+    "file": "src/utilities/scratch-student-activities/filters/helpers.ts",
+    "description": "Programmatic events (load, sprite switch, undo) are tracked. The existing test 'resets to the initial state when running' may kill it through the method list after the load; S36 and S38 should.",
+    "find": "  event.recordUndo &&",
+    "replace": "  true &&"
+  },
+  {
+    "id": "M02",
+    "leaf": "B2",
+    "file": "src/utilities/scratch-student-activities/filters/helpers.ts",
+    "description": "Teacher edits in /edit are tracked. No existing test, expected to survive until S42 exists.",
+    "find": "  canEditTask == false &&",
+    "replace": "  true &&"
+  },
+  {
+    "id": "M03",
+    "leaf": "A4",
+    "file": "src/utilities/scratch-student-activities/filters/should-track-move.ts",
+    "description": "A move needs both a large stack and an old parent. S12 (append, no old parent) and S16 (whole stack moved) should kill it.",
+    "find": "return isBlockPartOfLargeStack(block) || wasPartOfLargeStack(event);",
+    "replace": "return isBlockPartOfLargeStack(block) && wasPartOfLargeStack(event);"
+  },
+  {
+    "id": "M04",
+    "leaf": "B5",
+    "file": "src/utilities/scratch-student-activities/filters/should-track-move.ts",
+    "description": "Every move is tracked, also of a lone block. S10 and S17 should kill it.",
+    "find": "return isBlockPartOfLargeStack(block) || wasPartOfLargeStack(event);",
+    "replace": "return true;"
+  },
+  {
+    "id": "M05",
+    "leaf": "A4",
+    "file": "src/utilities/scratch-student-activities/scratch-block/helpers.ts",
+    "description": "A stack is large from three blocks on. S16 (stack of two moved) should kill it; S12 appends to a stack that then has three blocks and would not.",
+    "find": "const minStackSize = 2;",
+    "replace": "const minStackSize = 3;"
+  },
+  {
+    "id": "M06",
+    "leaf": "C3",
+    "file": "src/utilities/scratch-student-activities/payloads/get-move-payload.ts",
+    "description": "The old parent is reported as the new parent. S15 and S18 should kill it.",
+    "find": "oldParentId: oldParent ?? null,",
+    "replace": "oldParentId: newParent?.id ?? null,"
+  },
+  {
+    "id": "M07",
+    "leaf": "C4",
+    "file": "src/utilities/scratch-student-activities/scratch-block/helpers.ts",
+    "description": "deletedBlocks also lists shadow blocks (number inputs). S22 (deletedBlocks is empty for a single block) should kill it.",
+    "find": "xmlElement.querySelectorAll(\"block[id][type]\")",
+    "replace": "xmlElement.querySelectorAll(\"[id][type]\")"
+  },
+  {
+    "id": "M08",
+    "leaf": "C5",
+    "file": "src/utilities/scratch-student-activities/payloads/get-change-payload.ts",
+    "description": "oldValue carries the new value. S27 should kill it.",
+    "find": "oldValue: event.oldValue,",
+    "replace": "oldValue: event.newValue,"
+  },
+  {
+    "id": "M09",
+    "leaf": "A6",
+    "file": "src/utilities/scratch-student-activities/filters/should-track-change.ts",
+    "description": "Real field changes are dropped. S27 should kill it.",
+    "find": "return event.oldValue !== event.newValue;",
+    "replace": "return event.oldValue === event.newValue;"
+  },
+  {
+    "id": "M10",
+    "leaf": "C1",
+    "file": "src/utilities/scratch-student-activities/senders/send-move-activity.ts",
+    "description": "A move is sent with the action 'create'. S12 and S15 should kill it.",
+    "find": "action: StudentActionType.Move,",
+    "replace": "action: StudentActionType.Create,"
+  },
+  {
+    "id": "M11",
+    "leaf": "A12",
+    "file": "src/containers/customized-scratch-containers/Controls.tsx",
+    "description": "The green flag is not reported. No existing test, S1 should kill it.",
+    "find": "          sendGreenFlagActivity(sendRequest, solution);",
+    "replace": ""
+  },
+  {
+    "id": "M12",
+    "leaf": "B3",
+    "file": "src/containers/customized-scratch-containers/Controls.tsx",
+    "description": "The green flag is reported in every mode (also posts postSolutionRun in /edit and /show). The Show.spec test loads no task and cannot kill it; S7 and S8 should.",
+    "find": "        if (isStudentSolving) {",
+    "replace": "        if (true) {"
+  },
+  {
+    "id": "M13",
+    "leaf": "A10",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "The debounce key has no block id, so two fields with the same name on different blocks (two NUM fields) replace each other. S30 should kill it.",
+    "find": "const key = `${event.blockId}:${event.name ?? \"\"}`;",
+    "replace": "const key = `${event.name ?? \"\"}`;"
+  },
+  {
+    "id": "M14",
+    "leaf": "B9",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "The earlier timer is not cleared, so every keystroke is reported. S29 (exactly one activity) should kill it.",
+    "find": "      clearTimeout(existing.timer);",
+    "replace": ""
+  },
+  {
+    "id": "M15",
+    "leaf": "B4",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "Blocked events (limit reached, task block deletion reverted) are tracked. S14 and S25 should kill it.",
+    "find": "    if (isBlocked) {\n      return;\n    }\n\n    const eventAction",
+    "replace": "    const eventAction"
+  },
+  {
+    "id": "M16",
+    "leaf": "C2",
+    "file": "src/utilities/scratch-student-activities/payloads/get-create-payload.ts",
+    "description": "parentId is the block's own id. S9 should kill it.",
+    "find": "parentId: parent?.id ?? null,",
+    "replace": "parentId: event.blockId,"
+  },
+  {
+    "id": "M17",
+    "leaf": "C7",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "The snapshot of a block activity is an empty project. S11, S21, S24, S33 should kill it.",
+    "find": "    const json = this.props.vm.toJSON();\n    const solution = new Blob([json], { type: \"application/json\" });\n\n    handleStudentActivityTracking({",
+    "replace": "    const json = \"{}\";\n    const solution = new Blob([json], { type: \"application/json\" });\n\n    handleStudentActivityTracking({"
+  },
+  {
+    "id": "M18",
+    "leaf": "A9",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "A pending field change is dropped when another event arrives. S31 should kill it.",
+    "find": "      try {\n        flush();\n      } catch (error) {",
+    "replace": "      try {\n      } catch (error) {"
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "M01",
+    "leaf": "B1",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "Cycle starts from the wrong default: a stack without an entry (editable) is treated as frozen, so the first click goes to appendable instead of frozen. Expected to be killed by 'can toggle freeze mode of task blocks'.",
+    "find": "(allStates.indexOf(currentState ?? defaultState) + 1) % allStates.length",
+    "replace": "(allStates.indexOf(currentState ?? BlockFreezeStates.frozen) + 1) % allStates.length"
+  },
+  {
+    "id": "M02",
+    "leaf": "C1",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "Students see the button of every non-editable stack (also frozen), not only appendable ones. No existing test looks at the button in /solve, expected to survive.",
+    "find": "    s === BlockFreezeStates.appendable;",
+    "replace": "    s !== BlockFreezeStates.editable;"
+  },
+  {
+    "id": "M03",
+    "leaf": "D1",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "Only frozen stacks get the frozen-block-* class in solve mode, appendable stacks are not marked (a missing case). Expected to be killed by 'cannot append to top of frozen but appendable stack' (insertion is no longer blocked).",
+    "find": ".filter(([_, state]) => state !== BlockFreezeStates.editable);",
+    "replace": ".filter(([_, state]) => state === BlockFreezeStates.frozen);"
+  },
+  {
+    "id": "M04",
+    "leaf": "D3",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "Blocks below the top of an appendable stack get the class frozen-block-frozen instead of frozen-block-appendable, so nothing can be appended at the bottom. Equivalent for frozen stacks. Expected to be killed by 'can append to bottom of frozen but appendable stack' and 'can append to empty slot in appendable stack'.",
+    "find": ".forEach((block) => block.classList.add(`frozen-block-${freezeState}`));",
+    "replace": ".forEach((block) => block.classList.add(\"frozen-block-frozen\"));"
+  },
+  {
+    "id": "M05",
+    "leaf": "D5",
+    "file": "src/containers/customized-scratch-containers/Blocks.tsx",
+    "description": "REDUNDANT CANDIDATE: no re-freeze in onProjectLoaded (two-line find, comment plus call). updateToolbox also calls freezeTaskBlocks, so alone this is probably not observable. A project that loads without a following toolbox update would show the fault. Expected to survive.",
+    "find": "      // so we need to re-freeze the blocks on reload.\n      freezeTaskBlocks(this.props.vm, this.blocks);",
+    "replace": "      // mutant: no re-freeze on project load"
+  },
+  {
+    "id": "M06",
+    "leaf": "B6",
+    "file": "src/utilities/scratch-student-activities/scratch-block/lifecycle.ts",
+    "description": "Freeze state is kept for explicit deletes in edit mode (recordUndo test inverted: only the sprite-switch deletes clean up). No test reads crtConfig after a delete in /edit, expected to survive.",
+    "find": "    event.recordUndo &&",
+    "replace": "    !event.recordUndo &&"
+  },
+  {
+    "id": "M07",
+    "leaf": "B5",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "removeFreezeButtons no longer deletes the state of a block that was nested into another stack, so a stale entry stays in crtConfig (and in the export). No test nests a stack with a state, expected to survive.",
+    "find": "  delete config.freezeStateByBlockId[blockId];",
+    "replace": "  void config;"
+  },
+  {
+    "id": "M08",
+    "leaf": "C3",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "The click handler is attached in every mode (the canEditTask guard is dropped), so a student can cycle the state of an appendable stack in /solve. The button is only visible for appendable stacks. No test clicks it in /solve, expected to survive.",
+    "find": "    canEditTask ? onFreezeStackClick : ignoreEvent,",
+    "replace": "    onFreezeStackClick,"
+  },
+  {
+    "id": "M09",
+    "leaf": "D2",
+    "file": "src/index.global.css",
+    "description": "REDUNDANT CANDIDATE: frozen blocks are no longer made non-interactive by CSS (selector no longer matches). Deletion is still reverted by shouldPreventBlockDeletion (isTaskBlock), so 'cannot remove frozen blocks' probably still passes. A field edit or a drag inside a frozen stack would show it, no test does that. CSS only, no compile impact.",
+    "find": ".frozen-block-frozen > *:not(.blocklyDraggable),",
+    "replace": ".frozen-block-frozen > .mutant-never-matches,"
+  },
+  {
+    "id": "M10",
+    "leaf": "D4",
+    "file": "src/blocks/helpers.ts",
+    "description": "REDUNDANT CANDIDATE: deletion of task blocks is no longer reverted in solve mode (guard made unreachable). The CSS pointer-events rule still protects frozen and appendable blocks, so 'cannot remove frozen blocks' probably survives. Editable task blocks would become deletable, no test deletes them.",
+    "find": "  if (block.isTaskBlock) {",
+    "replace": "  if (block.isTaskBlock && blockId === \"\") {"
+  },
+  {
+    "id": "M11",
+    "leaf": "A1",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "Loading a crt.json drops the stored freeze states. Expected to be killed by every freeze test that starts from the task (load buttons, cannot append to top).",
+    "find": "    vm.crtConfig = { ...defaultCrtConfig, ...config };",
+    "replace": "    vm.crtConfig = { ...defaultCrtConfig, ...config, freezeStateByBlockId: {} };"
+  },
+  {
+    "id": "M12",
+    "leaf": "A2",
+    "file": "src/vm/save-crt-project.ts",
+    "description": "The exported crt.json has no freeze states. No test opens the exported or submitted file and reads freezeStateByBlockId ('can export task' checks only the file name), expected to survive.",
+    "find": "  zip.file(\"crt.json\", JSON.stringify(vm.crtConfig));",
+    "replace": "  zip.file(\"crt.json\", JSON.stringify({ ...vm.crtConfig, freezeStateByBlockId: {} }));"
+  },
+  {
+    "id": "M13",
+    "leaf": "D6",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "The top block of a task stack does not get the frozen-block-* class (only the blocks below it do), so the connection above and below the top block is not guarded. Expected to be killed by 'cannot append to top of frozen but appendable stack'.",
+    "find": "stack?.classList.add(`frozen-block-${freezeState}`);",
+    "replace": "void stack;"
+  },
+  {
+    "id": "M14",
+    "leaf": "D1",
+    "file": "src/blocks/freeze-task-blocks.ts",
+    "description": "EQUIVALENT (visually and behaviorally): editable entries are no longer filtered out, so they get the class frozen-block-editable, which no CSS rule and no patch condition matches. Same line as M03, different edit.",
+    "find": ".filter(([_, state]) => state !== BlockFreezeStates.editable);",
+    "replace": ".filter(() => true);"
+  }
+]

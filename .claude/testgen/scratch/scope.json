@@ -1,0 +1,20 @@
+{
+  "scope": "scratch",
+  "description": "collimator scratch app (apps/scratch/src without the scratch-editor submodule, types/, content/)",
+  "projectDir": "C:/Users/BurakKose/repositories/collimator/apps/scratch",
+  "sourceDir": "src",
+  "testDir": "src/__tests__",
+  "profile": "collimator-scratch",
+  "decompositionApproved": true,
+  "modules": [
+    "assertions",
+    "block-limits",
+    "block-freezing",
+    "embedded-rpc",
+    "task-load-save",
+    "modes-task-config",
+    "student-activity",
+    "target-pane",
+    "toolbox-generation"
+  ]
+}

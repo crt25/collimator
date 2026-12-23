@@ -1,0 +1,264 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/EditToolbox.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveToolbox.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/ToolboxXml.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| shows the editor every block and category whatever the task allows | Desktop | 0/1 |
+| shows the editor the variables and my blocks categories even when the task disallows them | Desktop | 0/1 |
+| shows a label instead of the motion blocks when the stage is selected | Desktop | 0/1 |
+| shows the eighteen motion blocks for a sprite in palette order | Desktop | 0/1 |
+| shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage | Desktop | 0/1 |
+| shows the clicked hat of the selected target in the events | Desktop | 0/1 |
+| shows the clone hat and the delete clone block only for a sprite | Desktop | 1/1 |
+| shows the touching, distance and drag mode blocks only for a sprite | Desktop | 1/1 |
+| shows the same sound and operator blocks for a sprite and for the stage | Desktop | 1/1 |
+| rebuilds the toolbox for the sprite that is selected | Desktop | 1/1 |
+| offers the last costume of the sprite and the last backdrop in the dropdown blocks | Desktop | 1/1 |
+| offers the last sound of the sprite in the sound blocks | Desktop | 1/1 |
+| shows the sound blocks with an empty dropdown for a sprite without sounds | Desktop | 1/1 |
+| shows costume and backdrop names with xml special characters as they are | Desktop | 1/1 |
+| fills the inputs of the blocks with their default values | Desktop | 1/1 |
+| adds a loaded extension once, as the last category after my blocks | Desktop | 1/1 |
+| colours the categories with the colours of the theme | Desktop | 1/1 |
+| translates the category names and the stage label | Desktop | 1/1 |
+| translates the default texts of the say, think, ask and join blocks | Desktop | 1/1 |
+| shows students only the blocks the task lists | Desktop | 1/1 |
+| hides a block the task lists with a limit of zero | Desktop | 1/1 |
+| shows only the categories that have an allowed block | Desktop | 1/1 |
+| shows the categories in the fixed order whatever the order of the task config | Desktop | 1/1 |
+| shows the blocks of a category in the order of the task config | Desktop | 1/1 |
+| shows one category saying all blocks are disabled when the task allows no block | Desktop | 1/1 |
+| shows one category saying all blocks are disabled when the task has no config file | Desktop | 1/1 |
+| does not say all blocks are disabled when only the variables are allowed | Desktop | 1/1 |
+| ignores keys of the task config that are no block | Desktop | 1/1 |
+| leaves out the motion category for the stage when no motion block is allowed | Desktop | 1/1 |
+| says all blocks are disabled for the stage when only sprite blocks are allowed | Desktop | 1/1 |
+| hides the blocks and the category of an extension the task does not list | Desktop | 1/1 |
+| shows an extension block the task lists and hides one listed with zero | Desktop | 1/1 |
+| hides the extension blocks the task does not list in the high contrast theme | Desktop | 1/1 |
+| translates the category saying all blocks are disabled | Desktop | 1/1 |
+| shows no block before a task is loaded | Desktop | 1/1 |
+| shows no category and no block for a task whose allowed blocks are null | Desktop | 1/1 |
+| shows a block whose limit is not a number | Desktop | 1/1 |
+| keeps the toolbox of the loaded task when a later task cannot be loaded | Desktop | 1/1 |
+| offers the custom block of the task in my blocks when the task allows custom blocks | Desktop | 1/1 |
+| offers no custom block when the task does not allow custom blocks | Desktop | 1/1 |
+| shows the variables made in the first sprite in its variables category | Desktop | 1/1 |
+| shows the variables made in the second sprite in its variables category | Desktop | 1/1 |
+| builds the stage toolbox without the blocks with localized defaults for the initial setup | Desktop | 1/1 |
+| puts a core category given by the caller in place of the built one, once | Desktop | 1/1 |
+
+First error per failing test:
+- shows the editor every block and category whatever the task allows (Desktop): Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3103/scra| test | project | passed |
+|---|---|---|
+| shows the editor every block and category whatever the task allows | Desktop | 10/10 |
+| shows the editor every block and category whatever the task allows | iPad Mini landscape | 10/10 |
+| shows the editor the variables and my blocks categories even when the task disallows them | Desktop | 10/10 |
+| shows the editor the variables and my blocks categories even when the task disallows them | iPad Mini landscape | 10/10 |
+| shows a label instead of the motion blocks when the stage is selected | Desktop | 10/10 |
+| shows a label instead of the motion blocks when the stage is selected | iPad Mini landscape | 10/10 |
+| shows the eighteen motion blocks for a sprite in palette order | Desktop | 10/10 |
+| shows the eighteen motion blocks for a sprite in palette order | iPad Mini landscape | 10/10 |
+| shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage | Desktop | 10/10 |
+| shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage | iPad Mini landscape | 10/10 |
+| shows the clicked hat of the selected target in the events | Desktop | 10/10 |
+| shows the clicked hat of the selected target in the events | iPad Mini landscape | 10/10 |
+| shows the clone hat and the delete clone block only for a sprite | Desktop | 10/10 |
+| shows the clone hat and the delete clone block only for a sprite | iPad Mini landscape | 10/10 |
+| shows the touching, distance and drag mode blocks only for a sprite | Desktop | 10/10 |
+| shows the touching, distance and drag mode blocks only for a sprite | iPad Mini landscape | 10/10 |
+| shows the same sound and operator blocks for a sprite and for the stage | Desktop | 10/10 |
+| shows the same sound and operator blocks for a sprite and for the stage | iPad Mini landscape | 10/10 |
+| rebuilds the toolbox for the sprite that is selected | Desktop | 10/10 |
+| rebuilds the toolbox for the sprite that is selected | iPad Mini landscape | 10/10 |
+| offers the last costume of the sprite and the last backdrop in the dropdown blocks | Desktop | 10/10 |
+| offers the last costume of the sprite and the last backdrop in the dropdown blocks | iPad Mini landscape | 10/10 |
+| offers the last sound of the sprite in the sound blocks | Desktop | 10/10 |
+| offers the last sound of the sprite in the sound blocks | iPad Mini landscape | 10/10 |
+| shows the sound blocks with an empty dropdown for a sprite without sounds | Desktop | 10/10 |
+| shows the sound blocks with an empty dropdown for a sprite without sounds | iPad Mini landscape | 10/10 |
+| shows costume and backdrop names with xml special characters as they are | Desktop | 10/10 |
+| shows costume and backdrop names with xml special characters as they are | iPad Mini landscape | 10/10 |
+| fills the inputs of the blocks with their default values | Desktop | 10/10 |
+| fills the inputs of the blocks with their default values | iPad Mini landscape | 10/10 |
+| adds a loaded extension once, as the last category after my blocks | Desktop | 10/10 |
+| adds a loaded extension once, as the last category after my blocks | iPad Mini landscape | 10/10 |
+| colours the categories with the colours of the theme | Desktop | 10/10 |
+| colours the categories with the colours of the theme | iPad Mini landscape | 10/10 |
+| translates the category names and the stage label | Desktop | 10/10 |
+| translates the category names and the stage label | iPad Mini landscape | 10/10 |
+| translates the default texts of the say, think, ask and join blocks | Desktop | 10/10 |
+| translates the default texts of the say, think, ask and join blocks | iPad Mini landscape | 10/10 |
+| shows students only the blocks the task lists | Desktop | 10/10 |
+| shows students only the blocks the task lists | iPad Mini landscape | 10/10 |
+| hides a block the task lists with a limit of zero | Desktop | 10/10 |
+| hides a block the task lists with a limit of zero | iPad Mini landscape | 10/10 |
+| shows only the categories that have an allowed block | Desktop | 10/10 |
+| shows only the categories that have an allowed block | iPad Mini landscape | 10/10 |
+| shows the categories in the fixed order whatever the order of the task config | Desktop | 10/10 |
+| shows the categories in the fixed order whatever the order of the task config | iPad Mini landscape | 10/10 |
+| shows the blocks of a category in the order of the task config | Desktop | 10/10 |
+| shows the blocks of a category in the order of the task config | iPad Mini landscape | 10/10 |
+| shows one category saying all blocks are disabled when the task allows no block | Desktop | 9/10 |
+| shows one category saying all blocks are disabled when the task allows no block | iPad Mini landscape | 10/10 |
+| shows one category saying all blocks are disabled when the task has no config file | Desktop | 10/10 |
+| shows one category saying all blocks are disabled when the task has no config file | iPad Mini landscape | 10/10 |
+| does not say all blocks are disabled when only the variables are allowed | Desktop | 10/10 |
+| does not say all blocks are disabled when only the variables are allowed | iPad Mini landscape | 10/10 |
+| ignores keys of the task config that are no block | Desktop | 10/10 |
+| ignores keys of the task config that are no block | iPad Mini landscape | 10/10 |
+| leaves out the motion category for the stage when no motion block is allowed | Desktop | 10/10 |
+| leaves out the motion category for the stage when no motion block is allowed | iPad Mini landscape | 10/10 |
+| says all blocks are disabled for the stage when only sprite blocks are allowed | Desktop | 10/10 |
+| says all blocks are disabled for the stage when only sprite blocks are allowed | iPad Mini landscape | 10/10 |
+| hides the blocks and the category of an extension the task does not list | Desktop | 10/10 |
+| hides the blocks and the category of an extension the task does not list | iPad Mini landscape | 10/10 |
+| shows an extension block the task lists and hides one listed with zero | Desktop | 10/10 |
+| shows an extension block the task lists and hides one listed with zero | iPad Mini landscape | 10/10 |
+| hides the extension blocks the task does not list in the high contrast theme | Desktop | 10/10 |
+| hides the extension blocks the task does not list in the high contrast theme | iPad Mini landscape | 10/10 |
+| translates the category saying all blocks are disabled | Desktop | 10/10 |
+| translates the category saying all blocks are disabled | iPad Mini landscape | 10/10 |
+| shows no block before a task is loaded | Desktop | 10/10 |
+| shows no block before a task is loaded | iPad Mini landscape | 10/10 |
+| shows no category and no block for a task whose allowed blocks are null | Desktop | 10/10 |
+| shows no category and no block for a task whose allowed blocks are null | iPad Mini landscape | 10/10 |
+| shows a block whose limit is not a number | Desktop | 10/10 |
+| shows a block whose limit is not a number | iPad Mini landscape | 10/10 |
+| keeps the toolbox of the loaded task when a later task cannot be loaded | Desktop | 10/10 |
+| keeps the toolbox of the loaded task when a later task cannot be loaded | iPad Mini landscape | 10/10 |
+| offers the custom block of the task in my blocks when the task allows custom blocks | Desktop | 10/10 |
+| offers the custom block of the task in my blocks when the task allows custom blocks | iPad Mini landscape | 10/10 |
+| offers no custom block when the task does not allow custom blocks | Desktop | 10/10 |
+| offers no custom block when the task does not allow custom blocks | iPad Mini landscape | 10/10 |
+| shows the variables made in the first sprite in its variables category | Desktop | 10/10 |
+| shows the variables made in the first sprite in its variables category | iPad Mini landscape | 10/10 |
+| shows the variables made in the second sprite in its variables category | Desktop | 9/10 |
+| shows the variables made in the second sprite in its variables category | iPad Mini landscape | 10/10 |
+| builds the stage toolbox without the blocks with localized defaults for the initial setup | Desktop | 10/10 |
+| builds the stage toolbox without the blocks with localized defaults for the initial setup | iPad Mini landscape | 10/10 |
+| puts a core category given by the caller in place of the built one, once | Desktop | 10/10 |
+| puts a core category given by the caller in place of the built one, once | iPad Mini landscape | 10/10 |
+
+First error per failing test:
+- shows one category saying all blocks are disabled when the task allows no block (Desktop): Test timeout of 30000ms exceeded while running "beforeEach" hook.
+- shows the variables made in the second sprite in its variables category (Desktop): Test timeout of 30000ms exceeded.
+
+-- failing tests alone (1 worker, 20 runs)
+- shows one category saying all blocks are disabled when the task allows no block
+| test | project | passed |
+|---|---|---|
+| shows one category saying all blocks are disabled when the task allows no block | Desktop | 20/20 |
+- shows the variables made in the second sprite in its variables category
+| test | project | passed |
+|---|---|---|
+| shows the variables made in the second sprite in its variables category | Desktop | 20/20 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.
+ithout the blocks with localized defaults for the initial setup | iPad Mini landscape | 3/10 |
+| puts a core category given by the caller in place of the built one, once | Desktop | 10/10 |
+| puts a core category given by the caller in place of the built one, once | iPad Mini landscape | 3/10 |
+
+First error per failing test:
+- shows the editor every block and category whatever the task allows (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the editor the variables and my blocks categories even when the task disallows them (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows a label instead of the motion blocks when the stage is selected (iPad Mini landscape): Error: browserType.launch: Target page, context or browser has been closed | Browser logs: | <launching> C:\Users\BurakKose\AppData\Local\ms-playwright\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe --dis
+- shows the eighteen motion blocks for a sprite in palette order (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the clicked hat of the selected target in the events (iPad Mini landscape): Error: browserType.launch: Target page, context or browser has been closed | Browser logs: | <launching> C:\Users\BurakKose\AppData\Local\ms-playwright\chromium_headless_shell-1248\chrome-headless-shell-win64\chrome-headless-shell.exe --dis
+- shows the clone hat and the delete clone block only for a sprite (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the touching, distance and drag mode blocks only for a sprite (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the same sound and operator blocks for a sprite and for the stage (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- rebuilds the toolbox for the sprite that is selected (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- offers the last costume of the sprite and the last backdrop in the dropdown blocks (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- offers the last sound of the sprite in the sound blocks (iPad Mini landscape): Error: browserContext.newPage: Target crashed 
+- shows the sound blocks with an empty dropdown for a sprite without sounds (iPad Mini landscape): Error: browserContext.newPage: Target crashed 
+- shows costume and backdrop names with xml special characters as they are (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- fills the inputs of the blocks with their default values (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- adds a loaded extension once, as the last category after my blocks (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- colours the categories with the colours of the theme (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- translates the category names and the stage label (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- translates the default texts of the say, think, ask and join blocks (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows students only the blocks the task lists (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- hides a block the task lists with a limit of zero (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows only the categories that have an allowed block (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the categories in the fixed order whatever the order of the task config (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the blocks of a category in the order of the task config (Desktop): Test timeout of 30000ms exceeded while running "beforeEach" hook.
+- shows the blocks of a category in the order of the task config (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows one category saying all blocks are disabled when the task allows no block (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows one category saying all blocks are disabled when the task has no config file (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- does not say all blocks are disabled when only the variables are allowed (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- ignores keys of the task config that are no block (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- leaves out the motion category for the stage when no motion block is allowed (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- says all blocks are disabled for the stage when only sprite blocks are allowed (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- hides the blocks and the category of an extension the task does not list (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows an extension block the task lists and hides one listed with zero (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- hides the extension blocks the task does not list in the high contrast theme (iPad Mini landscape): Error: browserContext.newPage: Target crashed 
+- translates the category saying all blocks are disabled (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows no block before a task is loaded (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows no category and no block for a task whose allowed blocks are null (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows a block whose limit is not a number (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- keeps the toolbox of the loaded task when a later task cannot be loaded (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- offers the custom block of the task in my blocks when the task allows custom blocks (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- offers no custom block when the task does not allow custom blocks (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the variables made in the first sprite in its variables category (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- shows the variables made in the second sprite in its variables category (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- builds the stage toolbox without the blocks with localized defaults for the initial setup (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+- puts a core category given by the caller in place of the built one, once (iPad Mini landscape): Error: worker process exited unexpectedly (code=3221225794, signal=null)
+
+-- failing tests alone (1 worker, 20 runs)
+- shows the editor every block and category whatever the task allows
+| test | project | passed |
+|---|---|---|
+| shows the editor every block and category whatever the task allows | Desktop | 18/20 |
+
+First error per failing test:
+- shows the editor every block and category whatever the task allows (Desktop): Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3103/scratch/edit | Call log: |   - navigating to "http://localhost:3103/scratch/edit", waiting until "load"
+- shows the editor the variables and my blocks categories even when the task disallows them
+no tests ran
+- shows a label instead of the motion blocks when the stage is selected
+| test | project | passed |
+|---|---|---|
+| shows a label instead of the motion blocks when the stage is selected | Desktop | 19/20 |
+
+First error per failing test:
+- shows a label instead of the motion blocks when the stage is selected (Desktop): Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3103/scratch/edit | Call log: |   - navigating to "http://localhost:3103/scratch/edit", waiting until "load"
+- shows the eighteen motion blocks for a sprite in palette order
+| test | project | passed |
+|---|---|---|
+| shows the eighteen motion blocks for a sprite in palette order | Desktop | 20/20 |
+- shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage
+| test | project | passed |
+|---|---|---|
+| shows the looks blocks of a sprite for a sprite and the backdrop blocks for the stage | Desktop | 20/20 |
+- shows the clicked hat of the selected target in the events
+| test | project | passed |
+|---|---|---|
+| shows the clicked hat of the selected target in the events | Desktop | 20/20 |
+- shows the clone hat and the delete clone block only for a sprite
+| test | project | passed |
+|---|---|---|
+| shows the clone hat and the delete clone block only for a sprite | Desktop | 20/20 |
+- shows the touching, distance and drag mode blocks only for a sprite
+| test | project | passed |
+|---|---|---|
+| shows the touching, distance and drag mode blocks only for a sprite | Desktop | 20/20 |
+- shows the same sound and operator blocks for a sprite and for the stage

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "leaf": "G3",
+    "file": "src/components/customized-scratch-components/stage-wrapper/StageWrapper.tsx",
+    "description": "Line 146: drop the `canEditTask &&` guard so the task config button is rendered in every mode. Expected killed by `cannot open task config` (Solve)."
+  },
+  {
+    "id": "M02",
+    "leaf": "G2",
+    "file": "src/components/customized-scratch-components/gui/Gui.tsx",
+    "description": "Line 377: drop the `canEditTask &&` guard around the add-extension button so students see it. Expected to survive: no test counts the button outside edit."
+  },
+  {
+    "id": "M03",
+    "leaf": "G8",
+    "file": "src/components/customized-scratch-components/gui/Gui.tsx",
+    "description": "Lines 464-466: pass `isStageInteractive={true}` so the stage is interactive in solve and show whatever the config says. Expected to survive: no test reads the stage lock."
+  },
+  {
+    "id": "M04",
+    "leaf": "G9",
+    "file": "src/components/customized-scratch-components/gui/Gui.tsx",
+    "description": "Line 465: change to `isStageInteractive={canEditTask}`, so `crtConfig.enableStageInteractions` is ignored. Expected to survive: no fixture sets the flag and loads it in solve."
+  },
+  {
+    "id": "M05",
+    "leaf": "G4",
+    "file": "src/components/customized-scratch-components/gui/Gui.tsx",
+    "description": "Lines 471-475: set `isAddNewSpriteButtonVisible`, `isDeleteSpriteButtonVisible`, `isDuplicateSpriteButtonVisible` and `isExportSpriteButtonVisible` to true instead of `canEditTask`, so students can add, delete, duplicate and export sprites. Expected to survive."
+  },
+  {
+    "id": "M06",
+    "leaf": "R7",
+    "file": "src/pages/solve.tsx",
+    "description": "Lines 15-16: set `isCostumesTabEnabled` and `isSoundsTabEnabled` to true, so students get the costume and sound tabs. Expected to survive: no test looks at tabs."
+  },
+  {
+    "id": "M07",
+    "leaf": "R4",
+    "file": "src/pages/show.tsx",
+    "description": "Line 17: remove `cannotInteractWithBlocks={true}` so blocks can be dragged in show. Probably survives because `cannot move blocks` (ShowOnlyCode) compares two DOM-node results; if it is killed, the test is stronger than read."
+  },
+  {
+    "id": "M08",
+    "leaf": "R6",
+    "file": "src/pages/show.tsx",
+    "description": "Line 21: set `isStageEnabled={true}` regardless of the `showStage` query parameter (or invert it). Expected to survive for the no-parameter route because `does not show stage` is unawaited; killed only on the inverted variant by the Show tests."
+  },
+  {
+    "id": "M09",
+    "leaf": "F3",
+    "file": "src/components/TaskConfig.tsx",
+    "description": "Line 252: the 'My Blocks' checkbox writes `allowedBlocks.variables` instead of `allowedBlocks.customBlocks` (swapped key). Expected to survive: no test ticks the boxes."
+  },
+  {
+    "id": "M10",
+    "leaf": "F4",
+    "file": "src/components/TaskConfig.tsx",
+    "description": "Line 267: remove the write `vm.crtConfig!.enableStageInteractions = e.target.checked`, so the checkbox only changes its own state. Expected to survive: no test reads the flag or the export."
+  },
+  {
+    "id": "M11",
+    "leaf": "F6",
+    "file": "src/components/TaskConfig.tsx",
+    "description": "Lines 189-191: `onCancel` no longer restores `allowedBlocks` and `enableStageInteractions` from the snapshot, it only closes the form. Expected to survive: no test closes with X."
+  },
+  {
+    "id": "M12",
+    "leaf": "F11",
+    "file": "src/components/TaskConfig.tsx",
+    "description": "Lines 141-143: store the seconds without multiplying by 1000 (`parseInt(maximumExecutionTimeInS.toString())`). Expected to survive: no test saves or exports the time."
+  },
+  {
+    "id": "M13",
+    "leaf": "F3",
+    "file": "src/components/TaskConfig.tsx",
+    "description": "Lines 128-129: 'Disallow all blocks' no longer unticks the two checkboxes (remove `setAllowCustomProcedureBlocks(false)` and `setAllowVariableBlocks(false)`). Expected to survive: the existing test reads labels only. Note the equivalent-looking path through the effect at lines 103-124 may resync the boxes, so this may be equivalent when the config values change."
+  },
+  {
+    "id": "M14",
+    "leaf": "G11",
+    "file": "src/components/customized-scratch-components/gui/Gui.tsx",
+    "description": "Line 194: change `if (!canEditTask)` to `if (true)` so assertions are switched on automatically in edit as well. Expected killed by `does not reset to the initial state when running` (Edit)."
+  }
+]

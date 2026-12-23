@@ -1,0 +1,226 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/EditTargetPane.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveTargetPane.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| shows the full stage tile, the add menus and the delete button of the selected sprite only | Desktop | 1/1 |
+| selects the stage when the full stage tile is clicked | Desktop | 1/1 |
+| shows an empty and disabled sprite info while the stage is selected | Desktop | 1/1 |
+| shows the position of the selected sprite in the position blocks of the toolbox | Desktop | 1/1 |
+| moves the sprite to the x and y typed into the sprite info | Desktop | 1/1 |
+| applies the size and direction typed into the sprite info | Desktop | 1/1 |
+| hides and shows the sprite with the buttons of the sprite info | Desktop | 1/1 |
+| applies the rotation style chosen in the direction popover | Desktop | 1/1 |
+| renames the selected sprite and its tile | Desktop | 1/1 |
+| gives a sprite renamed to a name that is taken another name | Desktop | 1/1 |
+| deletes the selected sprite at once, without a confirmation | Desktop | 1/1 |
+| selects the stage after the last sprite was deleted | Desktop | 1/1 |
+| offers duplicate, export and delete in the context menu of a tile | Desktop | 1/1 |
+| duplicates a sprite with its blocks and selects the copy | Desktop | 1/1 |
+| deletes a sprite that is not selected from its context menu | Desktop | 1/1 |
+| exports a sprite as a sprite3 file named after it | Desktop | 1/1 |
+| opens the sprite library and closes it again | Desktop | 1/1 |
+| adds the sprite chosen in the library and selects it | Desktop | 1/1 |
+| returns to the code tab after a sprite from the library was added | Desktop | 1/1 |
+| adds an empty sprite and selects it when Paint is chosen | Desktop | 1/1 |
+| opens the costumes tab after Paint | Desktop | 1/1 |
+| adds one random sprite when Surprise is chosen | Desktop | 1/1 |
+| adds a sprite named after an uploaded image file | Desktop | 1/1 |
+| adds one sprite for every uploaded file | Desktop | 1/1 |
+| adds no sprite and shows no message for an upload that is not a sprite file | Desktop | 1/1 |
+| leaves anchor elements in the page for every sprite export | Desktop | 1/1 |
+| reorders the sprites when a tile is dragged onto another | Desktop | 1/1 |
+| reorders the sprites after one of them was renamed | Desktop | 1/1 |
+| copies a block dropped on another sprite without a limit | Desktop | 1/1 |
+| copies a block dropped on the full stage tile to the stage | Desktop | 1/1 |
+| copies a costume dragged onto another sprite to it | Desktop | 1/1 |
+| duplicates a costume dropped on its own sprite | Desktop | 1/1 |
+| raises every tile, the edited one too, while a costume is dragged | Desktop | 1/1 |
+| copies a sound dragged onto another sprite to it | Desktop | 1/1 |
+| copies a costume dropped on the full stage tile as a backdrop | Desktop | 1/1 |
+| lists one tile per sprite in task order and leaves the stage out | Desktop | 1/1 |
+| selects the first sprite after the load | Desktop | 1/1 |
+| shows the costume of a sprite on its tile | Desktop | 1/1 |
+| shows the minimal stage tile with the backdrop count and no add button | Desktop | 1/1 |
+| selects another sprite when its tile is clicked | Desktop | 1/1 |
+| shows the blocks of the first sprite again when its tile is clicked again | Desktop | 1/1 |
+| highlights a sprite on the stage when its tile is clicked | Desktop | 1/1 |
+| does not highlight anything when the stage tile is clicked | Desktop | 1/1 |
+| selects the stage when the minimal stage tile is clicked | Desktop | 1/1 |
+| shows an empty and disabled sprite info while the stage is selected | Desktop | 1/1 |
+| keeps the scroll and zoom of the workspace of a sprite while another is selected | Desktop | 1/1 |
+| does not undo into the history of another sprite after a sprite switch | Desktop | 1/1 |
+| shows the values of a sprite to students without letting them change them | Desktop | 1/1 |
+| lets students reorder the sprites by dragging a tile | Desktop | 1/1 |
+| copies a block dropped on another sprite into it | Desktop | 1/1 |
+| keeps the block in the source sprite and leaves it the editing target | Desktop | 1/1 |
+| copies the whole stack when its top block is dropped on another sprite | Desktop | 1/1 |
+| places a copy at the top left of a sprite that was never opened | Desktop | 1/1 |
+| places a copy by the zoom stored for a sprite that was opened | Desktop | 1/1 |
+| lets the receiving tile glow until the pointer leaves it | Desktop | 1/1 |
+| raises the other sprites and not the edited one during a block drag | Desktop | 1/1 |
+| does not copy a block dropped on the tile of the edited sprite | Desktop | 1/1 |
+| does not copy a block dropped on the minimal stage tile | Desktop | 1/1 |
+| moves a block dragged from the toolbox onto another sprite there without keeping it | Desktop | 1/1 |
+| does not copy a block that the limit refuses and does not make the tile glow | Desktop | 1/1 |
+| takes the raised look off the tiles after a copy that the limit refuses | Desktop | 1/1 |
+| does not select a tile that was dragged a little and keeps the order of the sprites | Desktop | 1/1 |
+| works with a single sprite | Desktop | 1/1 |
+| shows the sprites of a task that is loaded into a page that already has one | Desktop | 1/1 |
+| offers students no context menu on a tile | Desktop | 1/1 |
+| covers the sprite pane with the stage in full screen | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| shows the full stage tile, the add menus and the delete button of the selected sprite only | Desktop | 10/10 |
+| shows the full stage tile, the add menus and the delete button of the selected sprite only | iPad Mini landscape | 10/10 |
+| selects the stage when the full stage tile is clicked | Desktop | 10/10 |
+| selects the stage when the full stage tile is clicked | iPad Mini landscape | 10/10 |
+| shows an empty and disabled sprite info while the stage is selected | Desktop | 10/10 |
+| shows an empty and disabled sprite info while the stage is selected | iPad Mini landscape | 10/10 |
+| shows the position of the selected sprite in the position blocks of the toolbox | Desktop | 10/10 |
+| shows the position of the selected sprite in the position blocks of the toolbox | iPad Mini landscape | 10/10 |
+| moves the sprite to the x and y typed into the sprite info | Desktop | 10/10 |
+| moves the sprite to the x and y typed into the sprite info | iPad Mini landscape | 10/10 |
+| applies the size and direction typed into the sprite info | Desktop | 10/10 |
+| applies the size and direction typed into the sprite info | iPad Mini landscape | 10/10 |
+| hides and shows the sprite with the buttons of the sprite info | Desktop | 10/10 |
+| hides and shows the sprite with the buttons of the sprite info | iPad Mini landscape | 10/10 |
+| applies the rotation style chosen in the direction popover | Desktop | 10/10 |
+| applies the rotation style chosen in the direction popover | iPad Mini landscape | 10/10 |
+| renames the selected sprite and its tile | Desktop | 10/10 |
+| renames the selected sprite and its tile | iPad Mini landscape | 10/10 |
+| gives a sprite renamed to a name that is taken another name | Desktop | 10/10 |
+| gives a sprite renamed to a name that is taken another name | iPad Mini landscape | 10/10 |
+| deletes the selected sprite at once, without a confirmation | Desktop | 10/10 |
+| deletes the selected sprite at once, without a confirmation | iPad Mini landscape | 10/10 |
+| selects the stage after the last sprite was deleted | Desktop | 10/10 |
+| selects the stage after the last sprite was deleted | iPad Mini landscape | 10/10 |
+| offers duplicate, export and delete in the context menu of a tile | Desktop | 10/10 |
+| offers duplicate, export and delete in the context menu of a tile | iPad Mini landscape | 10/10 |
+| duplicates a sprite with its blocks and selects the copy | Desktop | 10/10 |
+| duplicates a sprite with its blocks and selects the copy | iPad Mini landscape | 10/10 |
+| deletes a sprite that is not selected from its context menu | Desktop | 10/10 |
+| deletes a sprite that is not selected from its context menu | iPad Mini landscape | 10/10 |
+| exports a sprite as a sprite3 file named after it | Desktop | 10/10 |
+| exports a sprite as a sprite3 file named after it | iPad Mini landscape | 10/10 |
+| opens the sprite library and closes it again | Desktop | 10/10 |
+| opens the sprite library and closes it again | iPad Mini landscape | 10/10 |
+| adds the sprite chosen in the library and selects it | Desktop | 10/10 |
+| adds the sprite chosen in the library and selects it | iPad Mini landscape | 10/10 |
+| returns to the code tab after a sprite from the library was added | Desktop | 10/10 |
+| returns to the code tab after a sprite from the library was added | iPad Mini landscape | 10/10 |
+| adds an empty sprite and selects it when Paint is chosen | Desktop | 10/10 |
+| adds an empty sprite and selects it when Paint is chosen | iPad Mini landscape | 10/10 |
+| opens the costumes tab after Paint | Desktop | 10/10 |
+| opens the costumes tab after Paint | iPad Mini landscape | 10/10 |
+| adds one random sprite when Surprise is chosen | Desktop | 10/10 |
+| adds one random sprite when Surprise is chosen | iPad Mini landscape | 10/10 |
+| adds a sprite named after an uploaded image file | Desktop | 10/10 |
+| adds a sprite named after an uploaded image file | iPad Mini landscape | 10/10 |
+| adds one sprite for every uploaded file | Desktop | 10/10 |
+| adds one sprite for every uploaded file | iPad Mini landscape | 10/10 |
+| adds no sprite and shows no message for an upload that is not a sprite file | Desktop | 10/10 |
+| adds no sprite and shows no message for an upload that is not a sprite file | iPad Mini landscape | 10/10 |
+| leaves anchor elements in the page for every sprite export | Desktop | 10/10 |
+| leaves anchor elements in the page for every sprite export | iPad Mini landscape | 10/10 |
+| reorders the sprites when a tile is dragged onto another | Desktop | 10/10 |
+| reorders the sprites when a tile is dragged onto another | iPad Mini landscape | 10/10 |
+| reorders the sprites after one of them was renamed | Desktop | 10/10 |
+| reorders the sprites after one of them was renamed | iPad Mini landscape | 10/10 |
+| copies a block dropped on another sprite without a limit | Desktop | 10/10 |
+| copies a block dropped on another sprite without a limit | iPad Mini landscape | 10/10 |
+| copies a block dropped on the full stage tile to the stage | Desktop | 10/10 |
+| copies a block dropped on the full stage tile to the stage | iPad Mini landscape | 10/10 |
+| copies a costume dragged onto another sprite to it | Desktop | 10/10 |
+| copies a costume dragged onto another sprite to it | iPad Mini landscape | 10/10 |
+| duplicates a costume dropped on its own sprite | Desktop | 10/10 |
+| duplicates a costume dropped on its own sprite | iPad Mini landscape | 10/10 |
+| raises every tile, the edited one too, while a costume is dragged | Desktop | 10/10 |
+| raises every tile, the edited one too, while a costume is dragged | iPad Mini landscape | 10/10 |
+| copies a sound dragged onto another sprite to it | Desktop | 10/10 |
+| copies a sound dragged onto another sprite to it | iPad Mini landscape | 10/10 |
+| copies a costume dropped on the full stage tile as a backdrop | Desktop | 10/10 |
+| copies a costume dropped on the full stage tile as a backdrop | iPad Mini landscape | 10/10 |
+| lists one tile per sprite in task order and leaves the stage out | Desktop | 10/10 |
+| lists one tile per sprite in task order and leaves the stage out | iPad Mini landscape | 10/10 |
+| selects the first sprite after the load | Desktop | 10/10 |
+| selects the first sprite after the load | iPad Mini landscape | 10/10 |
+| shows the costume of a sprite on its tile | Desktop | 10/10 |
+| shows the costume of a sprite on its tile | iPad Mini landscape | 10/10 |
+| shows the minimal stage tile with the backdrop count and no add button | Desktop | 10/10 |
+| shows the minimal stage tile with the backdrop count and no add button | iPad Mini landscape | 10/10 |
+| selects another sprite when its tile is clicked | Desktop | 10/10 |
+| selects another sprite when its tile is clicked | iPad Mini landscape | 10/10 |
+| shows the blocks of the first sprite again when its tile is clicked again | Desktop | 10/10 |
+| shows the blocks of the first sprite again when its tile is clicked again | iPad Mini landscape | 10/10 |
+| highlights a sprite on the stage when its tile is clicked | Desktop | 10/10 |
+| highlights a sprite on the stage when its tile is clicked | iPad Mini landscape | 10/10 |
+| does not highlight anything when the stage tile is clicked | Desktop | 10/10 |
+| does not highlight anything when the stage tile is clicked | iPad Mini landscape | 10/10 |
+| selects the stage when the minimal stage tile is clicked | Desktop | 10/10 |
+| selects the stage when the minimal stage tile is clicked | iPad Mini landscape | 10/10 |
+| shows an empty and disabled sprite info while the stage is selected | Desktop | 10/10 |
+| shows an empty and disabled sprite info while the stage is selected | iPad Mini landscape | 10/10 |
+| keeps the scroll and zoom of the workspace of a sprite while another is selected | Desktop | 10/10 |
+| keeps the scroll and zoom of the workspace of a sprite while another is selected | iPad Mini landscape | 10/10 |
+| does not undo into the history of another sprite after a sprite switch | Desktop | 10/10 |
+| does not undo into the history of another sprite after a sprite switch | iPad Mini landscape | 10/10 |
+| shows the values of a sprite to students without letting them change them | Desktop | 10/10 |
+| shows the values of a sprite to students without letting them change them | iPad Mini landscape | 10/10 |
+| lets students reorder the sprites by dragging a tile | Desktop | 10/10 |
+| lets students reorder the sprites by dragging a tile | iPad Mini landscape | 10/10 |
+| copies a block dropped on another sprite into it | Desktop | 10/10 |
+| copies a block dropped on another sprite into it | iPad Mini landscape | 10/10 |
+| keeps the block in the source sprite and leaves it the editing target | Desktop | 10/10 |
+| keeps the block in the source sprite and leaves it the editing target | iPad Mini landscape | 10/10 |
+| copies the whole stack when its top block is dropped on another sprite | Desktop | 10/10 |
+| copies the whole stack when its top block is dropped on another sprite | iPad Mini landscape | 10/10 |
+| places a copy at the top left of a sprite that was never opened | Desktop | 10/10 |
+| places a copy at the top left of a sprite that was never opened | iPad Mini landscape | 10/10 |
+| places a copy by the zoom stored for a sprite that was opened | Desktop | 10/10 |
+| places a copy by the zoom stored for a sprite that was opened | iPad Mini landscape | 10/10 |
+| lets the receiving tile glow until the pointer leaves it | Desktop | 10/10 |
+| lets the receiving tile glow until the pointer leaves it | iPad Mini landscape | 10/10 |
+| raises the other sprites and not the edited one during a block drag | Desktop | 10/10 |
+| raises the other sprites and not the edited one during a block drag | iPad Mini landscape | 10/10 |
+| does not copy a block dropped on the tile of the edited sprite | Desktop | 10/10 |
+| does not copy a block dropped on the tile of the edited sprite | iPad Mini landscape | 10/10 |
+| does not copy a block dropped on the minimal stage tile | Desktop | 10/10 |
+| does not copy a block dropped on the minimal stage tile | iPad Mini landscape | 10/10 |
+| moves a block dragged from the toolbox onto another sprite there without keeping it | Desktop | 10/10 |
+| moves a block dragged from the toolbox onto another sprite there without keeping it | iPad Mini landscape | 10/10 |
+| does not copy a block that the limit refuses and does not make the tile glow | Desktop | 10/10 |
+| does not copy a block that the limit refuses and does not make the tile glow | iPad Mini landscape | 10/10 |
+| takes the raised look off the tiles after a copy that the limit refuses | Desktop | 10/10 |
+| takes the raised look off the tiles after a copy that the limit refuses | iPad Mini landscape | 10/10 |
+| does not select a tile that was dragged a little and keeps the order of the sprites | Desktop | 10/10 |
+| does not select a tile that was dragged a little and keeps the order of the sprites | iPad Mini landscape | 10/10 |
+| works with a single sprite | Desktop | 10/10 |
+| works with a single sprite | iPad Mini landscape | 10/10 |
+| shows the sprites of a task that is loaded into a page that already has one | Desktop | 10/10 |
+| shows the sprites of a task that is loaded into a page that already has one | iPad Mini landscape | 10/10 |
+| offers students no context menu on a tile | Desktop | 10/10 |
+| offers students no context menu on a tile | iPad Mini landscape | 10/10 |
+| covers the sprite pane with the stage in full screen | Desktop | 10/10 |
+| covers the sprite pane with the stage in full screen | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

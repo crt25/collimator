@@ -1,0 +1,114 @@
+[
+  {
+    "id": "M01",
+    "leaf": "C1",
+    "file": "src/blocks/block-config.ts",
+    "description": "countUsedBlocks no longer skips task blocks, so the initial task blocks are counted as used by the student. Expected killed by 'loads the allowed blocks correctly' (label 6 instead of 7).",
+    "find": ".filter((block) => !block.isTaskBlock)",
+    "replace": ".filter((block) => block.isTaskBlock !== undefined || true)"
+  },
+  {
+    "id": "M02",
+    "leaf": "E2",
+    "file": "src/blocks/block-config.ts",
+    "description": "A block with 0 remaining uses is still shown as enabled (class and interactivity), off by one in the comparison. Expected to survive: no existing test looks at the class, and the rejected drop keeps the counts right.",
+    "find": "const isBlockEnabled = allowInfinite || remainingCount > 0;",
+    "replace": "const isBlockEnabled = allowInfinite || remainingCount >= 0;"
+  },
+  {
+    "id": "M03",
+    "leaf": "E3",
+    "file": "src/blocks/block-config.ts",
+    "description": "REDUNDANT: a block at its limit is no longer marked non-interactive. The create is still undone by wouldExceedLimits, so workspace counts and labels stay correct; only a class assertion on the flyout block can see it.",
+    "find": "block.classList.add(\"non-interactive\");",
+    "replace": "block.classList.remove(\"non-interactive\");"
+  },
+  {
+    "id": "M04",
+    "leaf": "D6",
+    "file": "src/blocks/helpers.ts",
+    "description": "The 'block created in this gesture' test is inverted, so a flyout block dropped directly onto a sprite thumbnail is counted twice (and an existing block is excluded wrongly). Expected to survive: existing drag-to-sprite test drags a block that already lives in the workspace and has plenty of slots left.",
+    "find": "isBlockDraggedToSprite && blockCreatedInCurrentGesture === eventBlockId;",
+    "replace": "isBlockDraggedToSprite && blockCreatedInCurrentGesture !== eventBlockId;"
+  },
+  {
+    "id": "M05",
+    "leaf": "D4",
+    "file": "src/blocks/helpers.ts",
+    "description": "An opcode that is not in the config (or is 0) is treated as unlimited when checking a paste or a drop. Expected to survive: no existing test pastes a stack with an unlisted opcode.",
+    "find": "return config.allowedBlocks[blockType] || 0;",
+    "replace": "return config.allowedBlocks[blockType] || -1;"
+  },
+  {
+    "id": "M06",
+    "leaf": "A1",
+    "file": "src/components/block-config/BlockConfig.tsx",
+    "description": "Saving 'no limit' stores 0 (not allowed) instead of -1. Expected killed by 'can update the block config to allow an arbitrary number of a given block' (label 0 instead of the infinity symbol).",
+    "find": "config.allowedBlocks[blockId] = hasBlockLimit ? limit : infiniteUses;",
+    "replace": "config.allowedBlocks[blockId] = hasBlockLimit ? limit : cannotBeUsed;"
+  },
+  {
+    "id": "M07",
+    "leaf": "A4",
+    "file": "src/components/block-config/BlockConfig.tsx",
+    "description": "When the modal opens for an unlimited block, 'has a limit' is pre-ticked. Expected to survive: the existing Edit tests reopen the modal only to untick 'can be used', which gives 0 either way.",
+    "find": "setHasBlockLimit(blockCanBeUsed && currentConfig !== infiniteUses);",
+    "replace": "setHasBlockLimit(blockCanBeUsed);"
+  },
+  {
+    "id": "M08",
+    "leaf": "C5",
+    "file": "src/utilities/scratch-student-activities/scratch-block/lifecycle.ts",
+    "description": "A delete event yields no xml, so the counter is not refreshed after a block is removed. Expected killed by 'removing student-added blocks increases the limit'.",
+    "find": "return event.oldXml;",
+    "replace": "return undefined;"
+  },
+  {
+    "id": "M09",
+    "leaf": "C7",
+    "file": "src/utilities/scratch-student-activities/scratch-block/lifecycle.ts",
+    "description": "The deferred refresh after dragging a block onto another sprite is dropped. Expected killed by 'dragging a block onto another sprite reduces the limit'.",
+    "find": "refreshBlockConfigButtonsFromXml(vm, clonedXml, blocks, canEditTask);",
+    "replace": "console.debug(logModule, clonedXml);"
+  },
+  {
+    "id": "M10",
+    "leaf": "C2",
+    "file": "src/blocks/block-config.ts",
+    "description": "Only the sprite being edited is counted, so the limit is per target instead of global. Expected killed by 'dragging a block onto another sprite reduces the limit' (the copy in Sprite2 is no longer counted).",
+    "find": "vm.runtime.targets.reduce(",
+    "replace": "vm.runtime.targets.filter((t) => t.id === vm.editingTarget?.id).reduce("
+  },
+  {
+    "id": "M11",
+    "leaf": "D3",
+    "file": "src/blocks/helpers.ts",
+    "description": "A pasted stack counts at most one block per opcode, so a stack with two blocks of the same type passes when only one slot is left. Expected to survive: the paste test copies a stack with two different opcodes.",
+    "find": "counts[block.type] = (counts[block.type] ?? 0) + 1;",
+    "replace": "counts[block.type] = 1;"
+  },
+  {
+    "id": "M12",
+    "leaf": "D2",
+    "file": "src/blocks/helpers.ts",
+    "description": "EQUIVALENT: hasLimit uses > 0 instead of >= 0. A limit of 0 has already returned from the 'allowed === 0' branch above, so the condition cannot differ.",
+    "find": "const hasLimit = typeof allowed === \"number\" && allowed >= 0;",
+    "replace": "const hasLimit = typeof allowed === \"number\" && allowed > 0;"
+  },
+  {
+    "id": "M13",
+    "leaf": "C4",
+    "file": "src/blocks/block-config.ts",
+    "description": "EQUIVALENT: the counter is initialised when it is falsy instead of undefined. The only falsy values are undefined and 0, and 0 is only set to 0 again.",
+    "find": "if (acc[opcode] === undefined) {",
+    "replace": "if (!acc[opcode]) {"
+  },
+  {
+    "id": "M14",
+    "leaf": "E4",
+    "file": "src/blocks/block-config.ts",
+    "description": "In Edit mode the label also decreases once the editor has added blocks of that type (only when used blocks exist). Expected to survive: no Edit test adds a limited block from the flyout.",
+    "find": "const remainingCount = canEditTask",
+    "replace": "const remainingCount = canEditTask && usedBlocks === undefined"
+  }
+]
