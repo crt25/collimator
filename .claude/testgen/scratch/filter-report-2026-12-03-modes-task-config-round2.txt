@@ -1,0 +1,72 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/ModeControls.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| shows the code, costumes and sounds tabs | Desktop | 1/1 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | Desktop | 1/1 |
+| lets the editor change the position of a sprite | Desktop | 1/1 |
+| leaves the stage open to clicks | Desktop | 1/1 |
+| lets the editor move a block | Desktop | 1/1 |
+| rejects a maximum execution time that is out of range or not a whole number | Desktop | 1/1 |
+| hides the task config button in full screen and shows it again after | Desktop | 1/1 |
+| shows students no button to add or delete a sprite or a backdrop | Desktop | 1/1 |
+| shows the position of a sprite to students without letting them change it | Desktop | 1/1 |
+| shows no task config button to students | Desktop | 1/1 |
+| hides the motion blocks when students select the stage | Desktop | 1/1 |
+| switches between full screen and the normal view | Desktop | 1/1 |
+| does not let a block be moved on /show | Desktop | 1/1 |
+| does not let a block be moved on /show?showStage | Desktop | 1/1 |
+| shows the assertion state without any click | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| shows the code, costumes and sounds tabs | Desktop | 10/10 |
+| shows the code, costumes and sounds tabs | iPad Mini landscape | 10/10 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | Desktop | 10/10 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | iPad Mini landscape | 10/10 |
+| lets the editor change the position of a sprite | Desktop | 10/10 |
+| lets the editor change the position of a sprite | iPad Mini landscape | 10/10 |
+| leaves the stage open to clicks | Desktop | 10/10 |
+| leaves the stage open to clicks | iPad Mini landscape | 10/10 |
+| lets the editor move a block | Desktop | 10/10 |
+| lets the editor move a block | iPad Mini landscape | 10/10 |
+| rejects a maximum execution time that is out of range or not a whole number | Desktop | 10/10 |
+| rejects a maximum execution time that is out of range or not a whole number | iPad Mini landscape | 10/10 |
+| hides the task config button in full screen and shows it again after | Desktop | 10/10 |
+| hides the task config button in full screen and shows it again after | iPad Mini landscape | 10/10 |
+| shows students no button to add or delete a sprite or a backdrop | Desktop | 10/10 |
+| shows students no button to add or delete a sprite or a backdrop | iPad Mini landscape | 10/10 |
+| shows the position of a sprite to students without letting them change it | Desktop | 10/10 |
+| shows the position of a sprite to students without letting them change it | iPad Mini landscape | 10/10 |
+| shows no task config button to students | Desktop | 10/10 |
+| shows no task config button to students | iPad Mini landscape | 10/10 |
+| hides the motion blocks when students select the stage | Desktop | 10/10 |
+| hides the motion blocks when students select the stage | iPad Mini landscape | 10/10 |
+| switches between full screen and the normal view | Desktop | 10/10 |
+| switches between full screen and the normal view | iPad Mini landscape | 10/10 |
+| does not let a block be moved on /show | Desktop | 10/10 |
+| does not let a block be moved on /show | iPad Mini landscape | 10/10 |
+| does not let a block be moved on /show?showStage | Desktop | 10/10 |
+| does not let a block be moved on /show?showStage | iPad Mini landscape | 10/10 |
+| shows the assertion state without any click | Desktop | 10/10 |
+| shows the assertion state without any click | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

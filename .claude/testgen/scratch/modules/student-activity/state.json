@@ -1,0 +1,46 @@
+{
+  "slug": "student-activity",
+  "name": "Student activity tracking",
+  "order": 7,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "scenarios": {
+    "total": 47,
+    "tested": 46,
+    "blocked": 1,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/SolveBlockActivity.spec.tsx",
+    "src/__tests__/SolveStageActivity.spec.tsx",
+    "src/__tests__/EditStudentActivity.spec.tsx",
+    "src/__tests__/ShowStudentActivity.spec.tsx"
+  ],
+  "mutation": {
+    "status": "todo",
+    "run": 0,
+    "killed": 0
+  },
+  "notes": [
+    "Map stage of 2026-12-03: mapping.md has 47 scenarios (S1-S47), a fault tree of 34 reachable leaves (A1-A13, B1-B9, C1-C9, D1-D3) and 9 unreachable ones (X1-X9), 11 suspected defects. Nothing was run: the observables are predictions from the code. Rows marked 'Probe' (S13, S15, S19, S25, S26, S41) depend on which events scratch-blocks fires; the test records what the app posts.",
+    "The solution of an activity is a Blob in window.postedMessages and must be read inside the page (blob.text()); it is the project json, not a zip. sendRequest only works after a loadTask or loadSubmission set the origin, so every 'no activity' test in /edit and /show has to load a task first (the existing Show.spec test does not and cannot fail).",
+    "Field changes are debounced for 1000 ms in Blocks.tsx; wait on the posted activity, not on time.",
+    "scratch-block/lifecycle.ts belongs to the folder of this module but sends no activity; it is mapped in block-limits (S7 and the label scenarios) and block-freezing (S7), so it has no scenario row here.",
+    "The intermediate-change pipeline (4 files) is dead code: no scenario, mutants there are equivalent (leaf X1).",
+    "For a human to decide after the tests ran: suspected defects 1 (old value of a typed field), 3 (block put into a lone C-block is not reported as moved), 4 (a change names the shadow block), 5 (undo is not reported).",
+    "mutant-ideas.json holds 18 mutant ideas with find and replace strings checked against the source as read on 2026-12-03.",
+    "Generate stage (2026-12-03, resumed after an interrupted run that had written SolveBlockActivity.spec.tsx with S9-S34, activity-helpers.ts and page-objects/activity-page.ts): added SolveStageActivity.spec.tsx (S1-S6, S35-S41, S43, S44, S46, S47), EditStudentActivity.spec.tsx (S7, S42, uses ActivityPage.stopTime because the removal of a block is animated and needs time to pass), ShowStudentActivity.spec.tsx (S8). coverage.md written: 46 T, 1 B (S45), open 0. All 27 + 20 tests pass once on Desktop (--retries=0); filters 1 and 2 (10 repeats, iPad project, lint, types) have NOT been run yet. prettier was run on the four spec files and the two helpers.",
+    "S45 blocked: without a task the toolbox is empty and the block limits refuse every block made through the editor's own interface (probed with Blockly.getMainWorkspace().newBlock), so no create activity can reach the sender; its catch is pinned by S47.",
+    "Bugs and quirks logged in bugs.md: B16 (block into the body of a lone C block not reported, S20 test.fail), B17 (old value of a typed number, test.fail), Q15 undo not reported, Q16 unhandled rejection of the run request before a task, Q17 a move between stacks is two moves, Q18 field change names the shadow block, Q19 changed back within a second. For a human: Q15, Q18 may be intended. Suspected defect 6 (non-field change events sent undebounced) is not reachable from a comment: a comment on a block posts nothing (S41). Defects 7 to 11 of the mapping were not exercised.",
+    "Probe results that corrected the mapping: S13 one create, no move; S15 one move; S18 two moves (Q17); S19 create, move, move, move; S25 nothing posted at all; S26 move of the block below, then delete; S41 nothing posted; S29 oldValue is the text before the last key; a change event has group \"\".",
+    "Filter stage round 1 (2026-12-03, run after all four spec files were last changed): saved report filter-report-round1.txt in this folder (also %TEMP%/filter-report-student-activity.txt). Filter 1: all 4 files accepted, types clean, lint clean, no unawaited expectations, no waitForTimeout. Filter 2: 47 tests x (1 run + 10 repeats Desktop and iPad); 44 tests 10/10 on both projects. Below full pass count: (1) \"reports a changed field only after a second\" iPad 9/10; (2) \"reports a block once when the student switches sprites back and forth\" Desktop 9/10; (3) \"sends the project of the sprite on which the block is created\" Desktop 9/10. First error of all three: Test timeout of 30000ms exceeded. Isolated reruns (1 worker, 20 runs, Desktop) were 20/20 for each. Nothing fixed yet: needs refinement round 2 (find the wait that times out, fix the test, rerun the script on the changed files only).",
+    "Filter stage round 2 (2026-12-03, repair): the three tests below full pass count (field test iPad 9/10; sprite switch and sprite project Desktop 9/10; first error of all: Test timeout of 30000ms exceeded) were not an app fault and not a wrong wait. Probe: a trace of the timed-out runs under an overloaded machine (240 runs at once) shows every step working and only slow: the page needs 10 to 25 s to load and the steps (a sprite switch, a drag from the toolbox, a stop click) take 2 to 5 s each, so the three tests with the most steps run out of the default 30 s; isolated reruns were 20/20 and the posted activities were always right. Fix: test.slow() (90 s) with a comment on the three tests (SolveBlockActivity.spec.tsx: reports a changed field only after a second; SolveStageActivity.spec.tsx: both sprite tests). No bug, nothing logged in bugs.md. Round 2 on the two changed spec files: 44 tests, all 10/10 on Desktop and iPad (report filter-report-round2.txt); lint and types clean. Do not read the 1/1 'one run' rows of the report as a failure rate. Do not run more than the script's own workers at once: a hand-made run of 240 tests crashed pages (Target crashed). Review and record stages still to do; no test deleted.",
+    "Review stage (2026-12-03, fresh agent, filters 3 to 5 by reading; details in review.md): 47 tests, keep 40, hold 7, delete 0, no cosmetic fix needed (prettier clean). Tests unstable after the repair rounds: none. Holds (all 'known quirk?'): S38 undo not reported (Q15), S46 test pins Q16 in its second half, S18 two moves (Q17), S19 move of the new block reported twice (NEW quirk, not in bugs.md: add it in the record stage), S27 and S29 'once' pin the shadow block id (Q18), S32 changed back (Q19). S31 and S34 depend on Q18 only incidentally and are kept. Record stage still to do.",
+    "Record stage (2026-12-03): 46 of 47 scenarios tested, 1 blocked (S45), 0 open; tests kept 40, held 7, deleted 0. Bugs B16, B17; quirks Q15 to Q19 plus Q20 (new: move of an inserted block reported twice, S19) logged in bugs.md. For a human: decide whether the 7 held quirks are intended (Q15, Q18 most likely). scope.md row 7 and bugs.md updated."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "slug": "target-pane",
+  "name": "Target pane and sprites",
+  "order": 8,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "scenarios": {
+    "total": 58,
+    "tested": 58,
+    "blocked": 0,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/SolveTargetPane.spec.tsx",
+    "src/__tests__/EditTargetPane.spec.tsx",
+    "src/__tests__/ShowTargetPane.spec.tsx"
+  ],
+  "mutation": {
+    "status": "todo",
+    "run": 0,
+    "killed": 0
+  },
+  "notes": [
+    "Map done by reading only, nothing was run. mapping.md: 58 scenarios (S1-S58), 48 fault-tree leaves (9 covered by reading, 2 without a surface: D6 restore of a deleted sprite, G5 backpack drops), 10 suspected defects.",
+    "Suspected defect 7 in mapping.md is the known bug B1 (freeze marks lost on sprite switch): do not log it again.",
+    "Stage 2 should do the probes listed under Needs first (highlight class, context menu by right click, direction popover, BLOCK_DRAG_END when the limit refuses, default sprite names, RTL language for leaf F6 -> possible S59).",
+    "S30 and S32 need library assets from the network: route them locally if offline, this is not a blocker.",
+    "The repo has no .codegraph folder; git status in the repo is very slow (submodule), avoid it.",
+    "Generate (2026-12-04): 58 of 58 scenarios have a test (coverage.md), 0 blocked, 0 open; check prints open: 0. New untracked files in apps/scratch/src/__tests__: SolveTargetPane.spec.tsx (31 tests), EditTargetPane.spec.tsx (35), ShowTargetPane.spec.tsx (2), page-objects/target-pane.ts (TargetPanePage, tileStates, tinyWav). 68 tests in all, of which 3 are bug tests (test.fail): B18 (tiles stay raised after a copy the limit refuses) and two for B19 (tab not switched after Paint and after a library add). Quirks Q21 to Q24 and bugs B18, B19 were added to bugs.md in this stage (as SKILL.md stage 2 step 4 says; state.md says record only, the record stage may reword them). Runs with SCRATCH_TEST_TARGET=build and --retries=0, both projects: SolveTargetPane 6 repeats (372 runs) 0 failures; Edit and Show 4 repeats (280 runs) 0 failures before the last additions, and the added tests (S44 change, B19 library bug test, rename then reorder) 4 repeats (56 runs) 0 failures. Lint (eslint) and tsc are clean for the four files. The filter stage has not been run: no filter script report yet.",
+    "Corrections to mapping.md found by running: (1) S3: both sprites of the test task wear the same costume, the test builds a variant with changedTask. (2) S6: full screen does not unmount the pane, the full screen stage covers it. (3) S9: highlight is `[class*=\"stage_frame-wrapper\"] > div`. (4) S31/S30: tabs are not switched by the app (B19). (5) S42: scroll by mouse wheel does not work on the iPad project and for small workspaces, the test uses zoom (copy lands at -3,-19 after two zoom-in clicks). (6) S50: refused copy gives no glow and leaves the tiles raised (B18). (7) countBlocksInSubStack counts the blocks below the top block only. (8) Suspected defect 10 (rename then reorder) has no fault: tested. Not exercised: suspected defects 2, 6, 8; leaves D6, G5 (no surface), F6 (no RTL language).",
+    "For the filter and review stages: S49's final check reads the two workspaces by clicking the sprites; S41/S42 click Sprite2 and wait for its count before reading the submission (a submission request during the copy disturbed it, see coverage.md notes). The weak spots to look at in review: S14 checks Sprite1's zoom only (Sprite2's own default scale is not observable: it has no block to measure); S44 relies on the raised class; the B18 test passes through test.fail() so a failing setup would also pass (its setup is the S50 test, which has the control: the first copy is accepted and the tile glows).",
+    "Filter round 1 (2026-12-04, Stage 3): script run on all three spec files; report saved as modules/target-pane/filter-report-r1.txt (copy of $TEMP/filter-report-target-pane.txt). Filter 1: all three accepted, tsc clean. Filter 2 (10 runs, both projects): all tests full pass except 4: (a) deletes the selected sprite at once, without a confirmation - Desktop 9/10, Test timeout 30000ms; (b) adds the sprite chosen in the library and selects it - iPad Mini landscape 9/10, toHaveCount(3) failed; (c) returns to the code tab after a sprite from the library was added (B19 bug test) - iPad 9/10, timeout; (d) takes the raised look off the tiles after a copy that the limit refuses (S50/B18 area) - iPad 8/10, timeout. Isolated reruns (1 worker, 20 runs, Desktop only) all 20/20, so the failures only appear under parallel load or on iPad. Hints: no unawaited expects, no waitForTimeout, lint clean. Causes not investigated yet (not fixed in this call). Filter stage stays todo until the refinement loop is done.",
+    "Repair after filter round 1 (2026-12-04): the 4 tests below the full pass count were test faults, no app bug found, no new B or Q number. Probe: adding a sprite from the library fetches its assets from https://assets.scratch.mit.edu (no 'cdn.'), which serveLibraryAssets in page-objects/target-pane.ts did not route, so the library-add tests used the real network (cause of the iPad toHaveCount(3) failure by inference: it did not reproduce); route now covers both hosts, and a probe saw those 4 requests answered locally. The other three were test timeouts under load: with 16 workers many tests of the three files time out, mostly with no logic failure (89 of 680 runs, all timeouts). Fix: test.slow() with a comment on the 4 tests (repo precedent: SolveBlockActivity.spec.tsx), and the final assertion of the B18 bug test waits 3 s instead of 15 s (it took 25-29 s of the 30 s limit). Lint clean; tsc reports only an error in the tracked mock-message-event.ts, none in these files. Rerun of the filter script on Edit and Solve: every test 10/10 in both projects, report filter-report-repair1.txt. ShowTargetPane.spec.tsx unchanged (full pass in round 1). Filter stage done; review is next.",
+    "Review (2026-12-08, fresh agent, stage 4): verdicts per test in review.md, summary in coverage.md section Review. 68 tests: 64 keep, 4 hold, 0 delete. Filter 2 from filter-report-repair1.txt (Edit, Solve) and filter-report-r1.txt (Show): every test 10/10 on Desktop and iPad Mini landscape; no script hints; no test unstable after the repair rounds. Held by filter 4 (known quirk?): Solve reorder by students (Q23), Edit delete without confirmation (Q24), Edit silent failed upload (Q21), Edit anchors left per export (Q22, most likely a bug). HUMAN DECISION: the three spec files and page-objects/target-pane.ts are tracked since commit 390cdca5 (2026-12-04 18:38, by the user), so no edit was applied in the review; pending cosmetic fixes: EditTargetPane helper PaneBlocks (PascalCase function, use camelCase arrow or inline toHaveLength(0)), and rename the S14 test of SolveTargetPane (checks zoom only, name says scroll and zoom). Weak spots for the mutation stage: S42 asserts only not (44,44) (observed -3,-19), S9 stage-click test has no highlight before the click, solve S25 no-menu check passes at once. Nothing was run in the review.",
+    "Record (2026-12-08, stage 5): 58 of 58 scenarios tested, 0 blocked, 0 open. 68 tests: 64 keep, 4 hold (Q21, Q22, Q23, Q24), 0 delete; 3 bug tests (B18; B19 twice), 4 test.slow(). Bugs B18, B19 and quirks Q21-Q24 were already in bugs.md; no new entry, the module 8 gaps entry of bugs.md now lists the weak tests of the review. scope.md row 8 and a Details paragraph written; coverage.md has a Record section. HUMAN DECISION: (1) Q21, Q23, Q24 intended? Q22 most likely a bug (then turn its test into a test.fail bug test). (2) The spec files and page-objects/target-pane.ts are tracked (commit 390cdca5, verified by git ls-files, no diff to HEAD): approve the two cosmetic fixes of review.md (helper PaneBlocks, S14 test name) before any agent edits them. Next: mutation stage (weak spots S42, S9, solve S25, S14 first)."
+  ]
+}

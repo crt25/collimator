@@ -1,0 +1,51 @@
+{
+  "slug": "assertions",
+  "name": "Assertions",
+  "order": 1,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "tests": {
+    "total": 27,
+    "kept": 23,
+    "held": 4,
+    "deleted": 3
+  },
+  "scenarios": {
+    "total": 21,
+    "tested": 21,
+    "blocked": 0,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/EditAssertions.spec.tsx",
+    "src/__tests__/SolveAssertions.spec.tsx",
+    "src/__tests__/SolveAssertionVariants.spec.tsx",
+    "src/__tests__/SolveAssertionScenarios.spec.tsx",
+    "src/__tests__/EditAssertionScenarios.spec.tsx"
+  ],
+  "mutation": {
+    "status": "partial",
+    "run": 16,
+    "killed": 13
+  },
+  "notes": [
+    "Mutants were run before the later test batches were written; rerun to include them.",
+    "Filter stage, repair round 1 (2026-12-03), details in mapping.md 'Repair after the filter run'. (1) Stop 40 ms after the green flag: app bug, confirmed by a probe, logged as B13 (stale runningAssertions after a stop during the check). The fixed 40 and 80 ms tests became one test.fail sweep test 'reports the result of the next run whenever the stop button is pressed in the first 120 ms after the green flag'; the 5 and 20 ms tests stay. (2) 'restores the costume before every run' on iPad: test problem (the appended block was dropped on the toolbox); the test scrolls the stack out first and checks the limit label. (3) The three files without a result were run by the script: all 10/10 except the B3 bug test (7/10, 6/10, 18/20), which was a fixed-delay bug test; it now sweeps the second press.",
+    "Script report after the repair: filter-report-2026-12-03.txt in the scope folder (all five spec files; filter 1 passed, types and lint clean, every test 10/10 on both projects except the B3 test before its repair). SolveAssertions.spec.tsx was changed after that report: rerun the script on that file only (by hand it gave 10/10 on both projects and 20/20 alone). Then the filter stage can be set to done.",
+    "Filter 3 hints left on purpose: waitForTimeout in SolveAssertionVariants.spec.tsx:197 and EditAssertionScenarios.spec.tsx:132, and the waits inside the two sweep tests. No observable exists for the end of a run while an old result is shown, or for a run that was cut short.",
+    "For a human: B13 and B3 are probably one fault; Q11 (a result appears after stop-all) has no test.",
+    "Filter stage, round 2 (2026-12-03 09:05): only SolveAssertions.spec.tsx was newer than filter-report-2026-12-03.txt (08:54), so the script ran on that file alone. Report: filter-report-2026-12-03-round2.txt in the scope folder. Filter 1 passed, types and lint clean, no filter 3 hints, all 3 tests 1/1 and 10/10 on Desktop and iPad Mini landscape; no isolated rerun was needed. With the earlier report for the other four files, no test of the module is below the full pass count: nothing unstable, nothing not accepted. Filter stage set to done; review (filters 3 to 5) is next.",
+    "Review stage (2026-12-03, fresh agent, filters 3 to 5 by reading; table in mapping.md 'Review'). 30 tests: 23 keep, 4 hold, 3 delete. Deleted: 'keeps reporting the result after the project was stopped' (EditAssertions; met by the stale result), 'shows no assertion counts when the task has no after-run assertions' (SolveAssertionVariants; cannot fail), the 20 ms stop test (duplicate of the 5 ms one). Hold, for a human: 'shows the previous result when assertions are enabled again before a new run' (Q1, known quirk?), 'reports no assertions when the after-run script never ends' (Q10, known quirk?), 'counts an assertion once when the sprite has made a clone of itself' (B11: bug or intended for clones?), 'counts the blocks a student adds once while a clone of the sprite is alive' (B10: belongs to block-limits, move it). Cosmetic: two titles corrected (glow test, visibility test), the /solve stop tests (5 ms and the B13 sweep) moved from EditAssertionScenarios.spec.tsx to SolveAssertionScenarios.spec.tsx. Script rerun on the four changed files: filter-report-2026-12-03-review.txt, all 24 tests 10/10 on both projects, types and lint clean. No scenario lost its test (coverage.md updated; S20 glow-off and leaf A2 are noted as not pinned).",
+    "For the record stage: bugs.md B13 names EditAssertionScenarios.spec.tsx, the test is now in SolveAssertionScenarios.spec.tsx; Q2 is intended according to the source comment in getSubmission. Mutation records made before the review may name the deleted or renamed tests.",
+    "Record stage (2026-12-03): characterization is done. 21 of 21 scenarios tested, 0 blocked, 0 open (check prints open: 0). 27 tests are in the five spec files (EditAssertions 2, EditAssertionScenarios 2, SolveAssertions 3, SolveAssertionVariants 8, SolveAssertionScenarios 12): 23 keep, 4 hold; 3 were deleted in the review. Bug tests (test.fail): B3 (SolveAssertions), B13, B11 and B10 (SolveAssertionScenarios); the S17 test for B5 is in EditTaskConfig.spec.tsx, a spec of module modes-task-config. bugs.md was corrected: B13 now names SolveAssertionScenarios.spec.tsx, Q2 is marked intended, Q5 and Q10 name their tests, the held tests are marked. scope.md row 1 was brought up to date. No tracked file of the repo is changed.",
+    "For a human to decide (the four held tests stay in their files until then): (1) Q1, 'shows the previous result when assertions are enabled again before a new run': is the stale result after re-enabling intended? (2) Q10, 'reports no assertions when the after-run script never ends': is a submission without any test right for a check that never finished? (3) B11, 'counts an assertion once when the sprite has made a clone of itself': bug or intended for clones? If intended, remove test.fail and assert 1 of 2. (4) B10, 'counts the blocks a student adds once while a clone of the sprite is alive': move it to the block-limits specs (it is the only test of B10). Also: B3 and B13 are probably one fault (report as one?); Q11 has no test and cannot have a stable one.",
+    "Known gaps, not open scenario rows: S20 clearing of the glow when a failing assertion later passes (BLOCK_GLOW_OFF) is not pinned; the S15 test does not catch leaf A2; S16 rotation style cannot be observed. Fixed waits left on purpose are now at SolveAssertionVariants.spec.tsx:183 and SolveAssertionScenarios.spec.tsx:317, and inside the two sweep tests (the line numbers in the older note are from before the review).",
+    "Not verified by the script: SolveAssertions.spec.tsx was touched in the review (09:11, comment of the B3 test only, according to the review) after its last script run (round 2 report, 09:07) and is not in filter-report-2026-12-03-review.txt. The mutation stage runs it anyway; if it is not 10/10 there, rerun the filter script on that file.",
+    "Next: mutation-testing. The 16 mutants (13 killed) were run before most of these tests existed and before the review: rerun all of mutant-ideas.json against the kept tests, and add mutants for leaves C3 (B13), A2 and the glow-off path."
+  ]
+}

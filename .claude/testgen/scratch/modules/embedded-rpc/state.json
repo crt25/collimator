@@ -1,0 +1,44 @@
+{
+  "slug": "embedded-rpc",
+  "name": "Embedded RPC and submission",
+  "order": 4,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "tests": {
+    "total": 18,
+    "kept": 17,
+    "held": 1,
+    "deleted": 0
+  },
+  "scenarios": {
+    "total": 26,
+    "tested": 25,
+    "blocked": 1,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/SolveRpc.spec.tsx",
+    "src/__tests__/EditRpc.spec.tsx",
+    "src/__tests__/ShowRpc.spec.tsx",
+    "src/__tests__/SolveMessages.spec.tsx"
+  ],
+  "mutation": {
+    "status": "todo",
+    "run": 0,
+    "killed": 0
+  },
+  "notes": [
+    "Review of 2026-12-03 (review.md; report filter-report-2026-12-03-embedded-rpc-review.txt in the scope folder): 18 tests, 17 keep, 1 hold, 0 deleted.",
+    "HOLD: SolveRpc 'answers each of two simultaneous submission requests once' (S20): 9/10 on Desktop under parallel load, 20/20 alone, 10/10 on iPad. In the failing run the second of the two answers had no passed and no failed tests while the first had the failed assertion. Matches candidate defect D3 of the mapping (concurrent getSubmission). Logged in the record stage as quirk Q13 in bugs.md; a human decides bug or quirk.",
+    "Review edits: the three loadTask error tests of SolveRpc now assert the exact message; SolveMessages has no nested describe any more (local openApp helper). Both files ran 10/10 afterwards.",
+    "S10: only /show?showStage is exercised, not the code-only view (same page, same isStudentSolving).",
+    "Record stage (2026-12-03): characterization is done. 25 of 26 scenarios tested, 1 blocked (S18: the 'taking too long' error for a check that never fires could not be reached; an endless after-run script still gives a normal empty result, Q10), 0 open (check prints open: 0). 18 new tests in the four spec files (SolveRpc 9, EditRpc 2, ShowRpc 2, SolveMessages 5; counted in the files): 17 keep, 1 hold, 0 delete. No test.fail in these files. Helpers of the module (untracked): src/__tests__/rpc-helpers.ts, src/__tests__/page-objects/rpc-page.ts, shared with modules 5 and 6. New in bugs.md: quirk Q13 (S20). bugs.md, the row of module 4 in scope.md and the section Record of coverage.md were brought up to date. No tracked file was changed. Nothing was run in the record stage except the check script; the last full-count script run is filter-report-2026-12-03-embedded-rpc-review.txt.",
+    "For a human to decide: (1) Q13: is an empty second submission for two simultaneous getSubmission requests a bug (then the app must queue the requests; make the held test the bug test) or outside the contract because the platform waits for each answer (then delete the test or make it sequential)? (2) Many rows rest on tests of other modules (list in coverage.md, section Record); the specs of task-load-save and modes-task-config are not reviewed yet, and a delete there reopens a row here.",
+    "Next: mutation-testing with mutant-ideas.json. The held S20 test fails about 1 in 10 under load on Desktop: run it with one worker or leave it out when judging mutants, or a mutant will look killed by chance. toMatchObject({id: 50, method: 'setLocale'}) in the S11 test cannot fail (review.md). Gaps to aim mutants at: S10 query handling (code-only view), helpers.loadTask accepting a response without a result key."
+  ]
+}

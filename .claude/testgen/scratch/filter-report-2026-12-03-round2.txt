@@ -1,0 +1,36 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/SolveAssertions.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| reports the same submission when it is requested twice | Desktop | 1/1 |
+| reports the submission of the solved task after the project was run and stopped | Desktop | 1/1 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| reports the same submission when it is requested twice | Desktop | 10/10 |
+| reports the same submission when it is requested twice | iPad Mini landscape | 10/10 |
+| reports the submission of the solved task after the project was run and stopped | Desktop | 10/10 |
+| reports the submission of the solved task after the project was run and stopped | iPad Mini landscape | 10/10 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | Desktop | 10/10 |
+| reports a failing submission for the unsolved task after the green flag was pressed twice quickly | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

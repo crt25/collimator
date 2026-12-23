@@ -1,0 +1,60 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/EditTaskExport.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| exports the project, the config and every asset the project lists | Desktop | 1/1 |
+| gives the same project and config when the task is fetched as when it is exported | Desktop | 1/1 |
+| loads an exported task again with the same limits, states and blocks | Desktop | 1/1 |
+| fills the keys a config does not have with their defaults in the export | Desktop | 1/1 |
+| keeps a key of the config that the app does not know when the task is exported | Desktop | 1/1 |
+| loads a task without a config file and exports a full config | Desktop | 1/1 |
+| shows every stack as editable when the config has no freeze states | Desktop | 1/1 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | Desktop | 1/1 |
+| starts the next task without the block limit set on the one before | Desktop | 1/1 |
+| starts the next task without the freeze state set on the one before | Desktop | 1/1 |
+| starts the next task without the variable setting made on the one before | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| exports the project, the config and every asset the project lists | Desktop | 10/10 |
+| exports the project, the config and every asset the project lists | iPad Mini landscape | 10/10 |
+| gives the same project and config when the task is fetched as when it is exported | Desktop | 10/10 |
+| gives the same project and config when the task is fetched as when it is exported | iPad Mini landscape | 10/10 |
+| loads an exported task again with the same limits, states and blocks | Desktop | 10/10 |
+| loads an exported task again with the same limits, states and blocks | iPad Mini landscape | 10/10 |
+| fills the keys a config does not have with their defaults in the export | Desktop | 10/10 |
+| fills the keys a config does not have with their defaults in the export | iPad Mini landscape | 10/10 |
+| keeps a key of the config that the app does not know when the task is exported | Desktop | 10/10 |
+| keeps a key of the config that the app does not know when the task is exported | iPad Mini landscape | 10/10 |
+| loads a task without a config file and exports a full config | Desktop | 10/10 |
+| loads a task without a config file and exports a full config | iPad Mini landscape | 10/10 |
+| shows every stack as editable when the config has no freeze states | Desktop | 10/10 |
+| shows every stack as editable when the config has no freeze states | iPad Mini landscape | 10/10 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | Desktop | 10/10 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | iPad Mini landscape | 10/10 |
+| starts the next task without the block limit set on the one before | Desktop | 10/10 |
+| starts the next task without the block limit set on the one before | iPad Mini landscape | 10/10 |
+| starts the next task without the freeze state set on the one before | Desktop | 10/10 |
+| starts the next task without the freeze state set on the one before | iPad Mini landscape | 10/10 |
+| starts the next task without the variable setting made on the one before | Desktop | 10/10 |
+| starts the next task without the variable setting made on the one before | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

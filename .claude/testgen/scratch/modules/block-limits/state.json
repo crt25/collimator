@@ -1,0 +1,48 @@
+{
+  "slug": "block-limits",
+  "name": "Block limits and config",
+  "order": 2,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "tests": {
+    "total": 21,
+    "kept": 21,
+    "held": 0,
+    "deleted": 0
+  },
+  "scenarios": {
+    "total": 25,
+    "tested": 25,
+    "blocked": 0,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/SolveBlockLimits.spec.tsx",
+    "src/__tests__/EditBlockLimits.spec.tsx",
+    "src/__tests__/SolveBlockLimitsMore.spec.tsx",
+    "src/__tests__/CustomBlocks.spec.tsx",
+    "src/__tests__/SolveToolboxCategories.spec.tsx"
+  ],
+  "mutation": {
+    "status": "partial",
+    "run": 7,
+    "killed": 7
+  },
+  "notes": [
+    "Mutants were run before the later test batches were written; rerun to include them.",
+    "Repair round 2 (2026-12-03): B12 is confirmed, the instability was in the test (drop point on the stage on iPad; poll saw the copy in the 20 ms before the undo). CustomBlocks.spec.tsx rewritten for it (dragReporterOut with a target, settledCopiesOfInput, submission check) and a new bug test for B14 added (refused block dropped on the stage is not taken back and is not in the submission). Filters 1 and 2 run on CustomBlocks, SolveBlockLimits and EditBlockLimits: 14 tests, all 1/1 and 10/10 on Desktop and iPad Mini landscape, no hints, lint clean (filter-report-2026-12-03-block-limits-round2.txt in the scope folder). The GAP note above is closed. SolveBlockLimitsMore and SolveToolboxCategories were not rerun (unchanged, full count in filter-report-2026-12-02.txt). No test of the module is below the full count now; the filter stage value was left for the filter agent to set.",
+    "For a human: B14 is reachable today only through B12 (the input of a custom block); decide whether B12 is fixed by allowing argument reporters, and whether the missing undo for drops outside the workspace is fixed as well. B10's only test still sits in SolveAssertionScenarios.spec.tsx (module 1 review asked to move it here).",
+    "Filter round 2 (2026-12-03, filter agent): script run on the only spec file changed since round 1, CustomBlocks.spec.tsx (5 tests; report filter-report-2026-12-03-block-limits-filter-round2.txt in the scope folder, nothing else was running). Filter 1: in the expected place, discovered, no type errors. Filter 2: all 5 tests 1/1, then 10/10 on Desktop and 10/10 on iPad Mini landscape, including the two bug tests (B12, B14, both test.fail). No isolated reruns needed. Hints: no unawaited expectations, no waitForTimeout, lint clean. No test of the module is below the full count: the other four spec files are unchanged since their last full-count runs (SolveBlockLimits, EditBlockLimits: filter-report-2026-12-03-block-limits-round2.txt; SolveBlockLimitsMore, SolveToolboxCategories: filter-report-2026-12-02.txt). Module total 21 tests in 5 files (the note first said 25, which is the scenario count; corrected in the record stage). Filter stage set to done; nothing held for instability.",
+    "Review (stage 4, 2026-12-03, fresh agent; table in coverage.md, section Review): 21 tests in the 5 spec files (not 25, that is the scenario count), 21 keep, 0 hold, 0 delete. Fixes: CustomBlocks \"gives custom blocks and variable blocks no counter\" had an expectation that could not fail (procedures_definition is never in the toolbox) and none for variable blocks; it now expects procedures_call and data_setvariableto in the toolbox and no counter on either (ids probed in the browser). SolveBlockLimits \"counts the blocks of all sprites when another sprite is selected\" now waits for the empty workspace of Sprite2 before it reads the label. EditBlockLimits test renamed to \"shows the limit of the loaded task when the block config is opened\". Filters 1 and 2 rerun on the three edited files: 14 tests, all 1/1 and 10/10 on both projects, no hints, lint clean (filter-report-2026-12-03-block-limits-review.txt in the scope folder).",
+    "For a human, from the review: (1) CustomBlocks.spec.tsx has two top-level describes (solve and edit) and file-level locator helpers; accepted, see coverage.md. (2) S16/B10 is still pinned only by the test in SolveAssertionScenarios.spec.tsx; not moved. (3) S21 does not cover the prefill after a save nor candidate defect 3 (limit input prefilled with 0 or -1): target for the mutation stage, leaf A4.",
+    "Record stage (2026-12-03): characterization is done. 25 of 25 scenarios tested, 0 blocked, 0 open (check prints open: 0). 21 new tests are in the five spec files (SolveBlockLimits 6, EditBlockLimits 3, SolveBlockLimitsMore 4, CustomBlocks 5, SolveToolboxCategories 3; counted in the files): 21 keep, 0 hold, 0 delete. Rows S1, S2, S3, S5, S7, S9, S19, S20 and parts of S18 and S24 rest on existing tracked tests (Solve.spec.tsx, Edit.spec.tsx), S24 also on EditTaskConfig.spec.tsx (module modes-task-config), S16 on the B10 test in SolveAssertionScenarios.spec.tsx (module assertions, held there). Bug tests (test.fail) in this module's files: B12 and B14, both in CustomBlocks.spec.tsx. No quirk was logged for this module. Every spec file is older than its last full-count script report (SolveBlockLimits, EditBlockLimits, CustomBlocks: filter-report-2026-12-03-block-limits-review.txt; SolveBlockLimitsMore, SolveToolboxCategories: filter-report-2026-12-02.txt). bugs.md and the row of module 2 in scope.md were brought up to date. No tracked file of the repo is changed. The four filter notes that later rounds superseded were moved to coverage.md, section 'History of the filter stage'.",
+    "For a human to decide: (1) B12: is the fix to allow argument reporters when custom blocks are allowed? Then remove test.fail from the B12 test. (2) B14: the missing undo for a refused block dropped outside the workspace is reachable today only through B12; fix it as well? (3) B10: its only test is held in SolveAssertionScenarios.spec.tsx (module assertions); moving it to this module's specs needs the clone fixture and page object of module 1 and a new filter run, so it was not done in a record stage. Until then S16 depends on a spec that is not in this module's 'specs'. (4) CustomBlocks.spec.tsx has two top-level describes (solve and edit) and file-level locator helpers, against the one-route-per-file convention; move them when the tests are adopted.",
+    "Known gaps, not open scenario rows: S21 is pinned for a loaded task only (not 'set 5, save, open again', not the prefill of 0 or -1, candidate defect 3, leaf A4). Candidate defects of mapping.md still unconfirmed: 3 (modal prefill), 4 (toolbox update listener never removed; only visible in console errors), 5 (backpack drop; no backpack was found in the UI), 6 (negative label when a saved solution has more blocks than the limit), 7 (selector by suffix). Candidates 1 and 2 are confirmed as B10 and B12.",
+    "Next: mutation-testing. The 7 mutants (7 killed) were run before the later test batches, the repair and the review: rerun all 14 of mutant-ideas.json against the kept tests. Add mutants for the leaf 'pending rejection not undone when the drag ends outside the workspace' (B14), for A6 (modal opens for students; the existing test cannot fail, the new one in SolveBlockLimitsMore should kill it) and for A4 beyond M07. Check that the mutants of D3, D4 and D5 are killed: the tests of refused actions (S10, S11, S8) expect an unchanged count right after the action, and only a mutant tells a refusal apart from 'not yet applied'. In the two bug tests test.fail covers the whole test, so a mutant that breaks Make a Block would not be seen by them (the control test and the first two tests of the file would show it)."
+  ]
+}

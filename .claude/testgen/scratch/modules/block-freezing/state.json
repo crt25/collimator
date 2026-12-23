@@ -1,0 +1,42 @@
+{
+  "slug": "block-freezing",
+  "name": "Block freezing",
+  "order": 3,
+  "characterization": {
+    "map": "done",
+    "generate": "done",
+    "filter": "done",
+    "review": "done",
+    "record": "done"
+  },
+  "scenarios": {
+    "total": 24,
+    "tested": 24,
+    "blocked": 0,
+    "open": 0
+  },
+  "specs": [
+    "src/__tests__/SolveBlockFreezing.spec.tsx",
+    "src/__tests__/EditBlockFreezing.spec.tsx",
+    "src/__tests__/SolveFreezingScenarios.spec.tsx"
+  ],
+  "mutation": {
+    "status": "todo",
+    "run": 0,
+    "killed": 0
+  },
+  "notes": [
+    "Review (stage 4, 2026-12-03, fresh agent; table in coverage.md, section Review): 18 tests judged in the 3 spec files: 13 keep, 3 hold, 2 delete; 16 remain (SolveBlockFreezing 8, EditBlockFreezing 3, SolveFreezingScenarios 5). Deleted: 'shows a freeze button on every stack, with the state of the task' (duplicate of the freeze part of 'can load task via window.postMessage' in Edit.spec.tsx; S1 rests on that existing test) and 'cannot paste a copy of a frozen task stack' (cannot fail for a freezing fault: the dispatched mousedown goes around the CSS that protects the stack and the paste is refused by the block limits, already pinned in SolveBlockLimitsMore). Hold, 'known quirk?': 'cannot delete a block of an editable task stack' (Q4), 'gives the stack the editable state when a block is prepended to a frozen stack' (Q3), 'cannot insert a block in front of the block in the body of a repeat of an appendable stack' (S15: against the docs, no Q number yet, no control drag). Nothing held for instability. Fixes: the edit test of S6 moved from SolveFreezingScenarios.spec.tsx to EditBlockFreezing.spec.tsx and its helper dragStackBelow to freezing-helpers.ts; the describe '/solve block menus' merged into '/solve block freezing scenarios' (one describe per file now); 'Known bug candidate' comments of the B1 and B2 tests now say 'Known bug'. Filters 1 and 2 rerun on all three files after the edits: 16 tests, all 1/1 and 10/10 on Desktop and on iPad Mini landscape, types and lint clean, no hints (filter-report-2026-12-03-block-freezing-review.txt in the scope folder).",
+    "Record stage (2026-12-03): characterization is done. 24 of 24 scenarios tested, 0 blocked, 0 open (check prints open: 0). 18 tests were written, 16 are in the three spec files (SolveBlockFreezing 8, EditBlockFreezing 3, SolveFreezingScenarios 5; counted in the files) and 2 were deleted in the review: 13 keep, 3 hold, 2 delete ('tests.total' is the 16 that remain). Helper file: src/__tests__/freezing-helpers.ts (not a spec, untracked). The S15 test uses the fixture assertionVariants.cBody and page-objects/assertion-variant-task.ts, shared with module assertions. Bug tests (test.fail) in this module's files: B1 and B2 in SolveBlockFreezing.spec.tsx. The S15 quirk is now Q12 in bugs.md. Last full-count report: filter-report-2026-12-03-block-freezing-review.txt (10:50), newer than the spec files and the helper (10:42); nothing was run in the record stage. bugs.md and the row of module 3 in scope.md were brought up to date. No tracked file of the repo is changed. The six filter and repair notes that later rounds superseded were moved to coverage.md, section 'History of the filter stage'; the outcome is in its section 'Record'.",
+    "Rows that rest on tests outside this module's specs: S1, S2, S4, S8, S9, S11, S13, S14 on existing tracked tests (Edit.spec.tsx, Solve.spec.tsx); S3 and S24 on EditTaskLoad / EditTaskExport (module task-load-save), S23 on ModeControls (module modes-task-config), S22 in part on SolveBlockLimitsMore (module block-limits). Modules 5 and 6 are not filtered or reviewed yet: if their review deletes or changes those tests, rows S3, S23 and S24 of this module must be looked at again.",
+    "For a human to decide: (1) Q3: is it intended that a frozen stack becomes editable when the teacher prepends a block in edit? (2) Q4: may a student delete a task block of an editable stack (the docs say editable stacks are free, the app reverts the delete)? The two held tests are keep as they are if intended, and become bug tests (test.fail with the correct expectation) if not. (3) Q12 (S15): is the doc right (insertion into a C body that has blocks is allowed in an appendable stack) or the patch (only free connections)? The held test also needs a control drag before it can be kept (the same prependNewBlockTo on /edit with the same task must connect the block), and the ids repeatBlock and innerBlock belong in a getter of AssertionVariantTaskPage. Its comment says 'Known quirk' without the number; the file was not touched in the record stage so it stays older than its filter report.",
+    "Known gaps, not open scenario rows: S10 never drops on the free end of the frozen stack (empty repeat, no locator for it); leaf D7 is in the patched dependency and has no mutant, so add that drop when the tests are adopted. S15 is only as strong as its held test (no control drag). The B1 bug test has no control for its setup (test.fail covers the whole test); B2 has one. Copy and paste of a task stack (S22) is pinned only through the block limits.",
+    "Next: mutation-testing, not run yet for this module (mutant-ideas.json has the ideas; leaves D7, D8, D10 to D13 are in the patched dependency or in CSS and have no mutant that compiles). The held tests stay in the files and run with the others. Lesson for new tests here (mapping.md): do not use countBlocksInParentStack, use isTopOfItsStack for a prepend and countBlocksInSubStack for an insertion; on iPad the stacks left of x 312 are partly under the toolbox, scroll before a press by coordinates (dragStackBelow does)."
+  ],
+  "tests": {
+    "total": 16,
+    "kept": 13,
+    "held": 3,
+    "deleted": 2
+  }
+}

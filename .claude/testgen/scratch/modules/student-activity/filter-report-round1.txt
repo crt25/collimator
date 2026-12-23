@@ -1,0 +1,190 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/SolveBlockActivity.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveStageActivity.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditStudentActivity.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/ShowStudentActivity.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| does not report the green flag and stop of a teacher | Desktop | 1/1 |
+| does not report the blocks a teacher creates, changes and deletes | Desktop | 1/1 |
+| does not report the green flag and stop of a viewer | Desktop | 1/1 |
+| reports a new block on the empty canvas as created | Desktop | 1/1 |
+| does not report a lone new block as moved | Desktop | 1/1 |
+| sends the project with the new block when a block is created | Desktop | 1/1 |
+| reports a new block attached to a stack as created and then as moved | Desktop | 1/1 |
+| reports a pasted stack as one created block | Desktop | 1/1 |
+| does not report a pasted block that the block limit rejects | Desktop | 1/1 |
+| reports a block pulled out of a stack as moved, with its old parent | Desktop | 1/1 |
+| reports a dragged stack of two blocks as moved, without parents | Desktop | 1/1 |
+| does not report a lone block that is dragged to another place | Desktop | 1/1 |
+| reports a block moved from one stack into another as two moves | Desktop | 1/1 |
+| reports the block below an inserted block as moved to its new parent | Desktop | 1/1 |
+| reports a new block dropped into the body of a lone repeat block as moved | Desktop | 1/1 |
+| sends the new structure of the stacks when a block is moved | Desktop | 1/1 |
+| reports a block dragged to the toolbox as deleted | Desktop | 1/1 |
+| lists the blocks below the top one when a stack is deleted | Desktop | 1/1 |
+| sends the project without the block when a block is deleted | Desktop | 1/1 |
+| does not report a stack of the task that is dragged to the toolbox and put back | Desktop | 1/1 |
+| reports a block deleted from the middle of a stack with the keyboard, after the move of the block below it | Desktop | 1/1 |
+| reports a choice in a dropdown as a change of the block that holds the dropdown | Desktop | 1/1 |
+| reports a changed field only after a second | Desktop | 1/1 |
+| reports a typed number once, not once for every key | Desktop | 1/1 |
+| reports a typed number with the value the field had before the edit | Desktop | 1/1 |
+| reports the changes of two different fields one after the other | Desktop | 1/1 |
+| reports a changed field at once, and first, when another block action follows | Desktop | 1/1 |
+| reports a field that was changed and changed back within a second as one change | Desktop | 1/1 |
+| sends the project with the new value when a field is changed | Desktop | 1/1 |
+| reports a changed field at once when the student selects another sprite | Desktop | 1/1 |
+| reports the green flag with an empty payload and the project | Desktop | 1/1 |
+| reports every press of the green flag | Desktop | 1/1 |
+| reports the stop button with an empty payload and the project | Desktop | 1/1 |
+| reports the stop button when nothing runs | Desktop | 1/1 |
+| does not report a shift-click on the green flag | Desktop | 1/1 |
+| sends the project of the student with the green flag | Desktop | 1/1 |
+| reports no activity when a task is loaded | Desktop | 1/1 |
+| reports a block once when the student switches sprites back and forth | Desktop | 1/1 |
+| sends the project of the sprite on which the block is created | Desktop | 1/1 |
+| does not report an undone action | Desktop | 1/1 |
+| does not report a click on a script | Desktop | 1/1 |
+| does not report a comment on the workspace | Desktop | 1/1 |
+| does not report a comment that is added to a block | Desktop | 1/1 |
+| reports a created block once after the language is changed | Desktop | 1/1 |
+| sends every activity as a request of its own | Desktop | 1/1 |
+| logs an error when the green flag cannot be reported | Desktop | 1/1 |
+| logs the error of the platform and goes on reporting | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| does not report the green flag and stop of a teacher | Desktop | 10/10 |
+| does not report the green flag and stop of a teacher | iPad Mini landscape | 10/10 |
+| does not report the blocks a teacher creates, changes and deletes | Desktop | 10/10 |
+| does not report the blocks a teacher creates, changes and deletes | iPad Mini landscape | 10/10 |
+| does not report the green flag and stop of a viewer | Desktop | 10/10 |
+| does not report the green flag and stop of a viewer | iPad Mini landscape | 10/10 |
+| reports a new block on the empty canvas as created | Desktop | 10/10 |
+| reports a new block on the empty canvas as created | iPad Mini landscape | 10/10 |
+| does not report a lone new block as moved | Desktop | 10/10 |
+| does not report a lone new block as moved | iPad Mini landscape | 10/10 |
+| sends the project with the new block when a block is created | Desktop | 10/10 |
+| sends the project with the new block when a block is created | iPad Mini landscape | 10/10 |
+| reports a new block attached to a stack as created and then as moved | Desktop | 10/10 |
+| reports a new block attached to a stack as created and then as moved | iPad Mini landscape | 10/10 |
+| reports a pasted stack as one created block | Desktop | 10/10 |
+| reports a pasted stack as one created block | iPad Mini landscape | 10/10 |
+| does not report a pasted block that the block limit rejects | Desktop | 10/10 |
+| does not report a pasted block that the block limit rejects | iPad Mini landscape | 10/10 |
+| reports a block pulled out of a stack as moved, with its old parent | Desktop | 10/10 |
+| reports a block pulled out of a stack as moved, with its old parent | iPad Mini landscape | 10/10 |
+| reports a dragged stack of two blocks as moved, without parents | Desktop | 10/10 |
+| reports a dragged stack of two blocks as moved, without parents | iPad Mini landscape | 10/10 |
+| does not report a lone block that is dragged to another place | Desktop | 10/10 |
+| does not report a lone block that is dragged to another place | iPad Mini landscape | 10/10 |
+| reports a block moved from one stack into another as two moves | Desktop | 10/10 |
+| reports a block moved from one stack into another as two moves | iPad Mini landscape | 10/10 |
+| reports the block below an inserted block as moved to its new parent | Desktop | 10/10 |
+| reports the block below an inserted block as moved to its new parent | iPad Mini landscape | 10/10 |
+| reports a new block dropped into the body of a lone repeat block as moved | Desktop | 10/10 |
+| reports a new block dropped into the body of a lone repeat block as moved | iPad Mini landscape | 10/10 |
+| sends the new structure of the stacks when a block is moved | Desktop | 10/10 |
+| sends the new structure of the stacks when a block is moved | iPad Mini landscape | 10/10 |
+| reports a block dragged to the toolbox as deleted | Desktop | 10/10 |
+| reports a block dragged to the toolbox as deleted | iPad Mini landscape | 10/10 |
+| lists the blocks below the top one when a stack is deleted | Desktop | 10/10 |
+| lists the blocks below the top one when a stack is deleted | iPad Mini landscape | 10/10 |
+| sends the project without the block when a block is deleted | Desktop | 10/10 |
+| sends the project without the block when a block is deleted | iPad Mini landscape | 10/10 |
+| does not report a stack of the task that is dragged to the toolbox and put back | Desktop | 10/10 |
+| does not report a stack of the task that is dragged to the toolbox and put back | iPad Mini landscape | 10/10 |
+| reports a block deleted from the middle of a stack with the keyboard, after the move of the block below it | Desktop | 10/10 |
+| reports a block deleted from the middle of a stack with the keyboard, after the move of the block below it | iPad Mini landscape | 10/10 |
+| reports a choice in a dropdown as a change of the block that holds the dropdown | Desktop | 10/10 |
+| reports a choice in a dropdown as a change of the block that holds the dropdown | iPad Mini landscape | 10/10 |
+| reports a changed field only after a second | Desktop | 10/10 |
+| reports a changed field only after a second | iPad Mini landscape | 9/10 |
+| reports a typed number once, not once for every key | Desktop | 10/10 |
+| reports a typed number once, not once for every key | iPad Mini landscape | 10/10 |
+| reports a typed number with the value the field had before the edit | Desktop | 10/10 |
+| reports a typed number with the value the field had before the edit | iPad Mini landscape | 10/10 |
+| reports the changes of two different fields one after the other | Desktop | 10/10 |
+| reports the changes of two different fields one after the other | iPad Mini landscape | 10/10 |
+| reports a changed field at once, and first, when another block action follows | Desktop | 10/10 |
+| reports a changed field at once, and first, when another block action follows | iPad Mini landscape | 10/10 |
+| reports a field that was changed and changed back within a second as one change | Desktop | 10/10 |
+| reports a field that was changed and changed back within a second as one change | iPad Mini landscape | 10/10 |
+| sends the project with the new value when a field is changed | Desktop | 10/10 |
+| sends the project with the new value when a field is changed | iPad Mini landscape | 10/10 |
+| reports a changed field at once when the student selects another sprite | Desktop | 10/10 |
+| reports a changed field at once when the student selects another sprite | iPad Mini landscape | 10/10 |
+| reports the green flag with an empty payload and the project | Desktop | 10/10 |
+| reports the green flag with an empty payload and the project | iPad Mini landscape | 10/10 |
+| reports every press of the green flag | Desktop | 10/10 |
+| reports every press of the green flag | iPad Mini landscape | 10/10 |
+| reports the stop button with an empty payload and the project | Desktop | 10/10 |
+| reports the stop button with an empty payload and the project | iPad Mini landscape | 10/10 |
+| reports the stop button when nothing runs | Desktop | 10/10 |
+| reports the stop button when nothing runs | iPad Mini landscape | 10/10 |
+| does not report a shift-click on the green flag | Desktop | 10/10 |
+| does not report a shift-click on the green flag | iPad Mini landscape | 10/10 |
+| sends the project of the student with the green flag | Desktop | 10/10 |
+| sends the project of the student with the green flag | iPad Mini landscape | 10/10 |
+| reports no activity when a task is loaded | Desktop | 10/10 |
+| reports no activity when a task is loaded | iPad Mini landscape | 10/10 |
+| reports a block once when the student switches sprites back and forth | Desktop | 9/10 |
+| reports a block once when the student switches sprites back and forth | iPad Mini landscape | 10/10 |
+| sends the project of the sprite on which the block is created | Desktop | 9/10 |
+| sends the project of the sprite on which the block is created | iPad Mini landscape | 10/10 |
+| does not report an undone action | Desktop | 10/10 |
+| does not report an undone action | iPad Mini landscape | 10/10 |
+| does not report a click on a script | Desktop | 10/10 |
+| does not report a click on a script | iPad Mini landscape | 10/10 |
+| does not report a comment on the workspace | Desktop | 10/10 |
+| does not report a comment on the workspace | iPad Mini landscape | 10/10 |
+| does not report a comment that is added to a block | Desktop | 10/10 |
+| does not report a comment that is added to a block | iPad Mini landscape | 10/10 |
+| reports a created block once after the language is changed | Desktop | 10/10 |
+| reports a created block once after the language is changed | iPad Mini landscape | 10/10 |
+| sends every activity as a request of its own | Desktop | 10/10 |
+| sends every activity as a request of its own | iPad Mini landscape | 10/10 |
+| logs an error when the green flag cannot be reported | Desktop | 10/10 |
+| logs an error when the green flag cannot be reported | iPad Mini landscape | 10/10 |
+| logs the error of the platform and goes on reporting | Desktop | 10/10 |
+| logs the error of the platform and goes on reporting | iPad Mini landscape | 10/10 |
+
+First error per failing test:
+- reports a changed field only after a second (iPad Mini landscape): Test timeout of 30000ms exceeded.
+- reports a block once when the student switches sprites back and forth (Desktop): Test timeout of 30000ms exceeded.
+- sends the project of the sprite on which the block is created (Desktop): Test timeout of 30000ms exceeded.
+
+-- failing tests alone (1 worker, 20 runs)
+- reports a changed field only after a second
+| test | project | passed |
+|---|---|---|
+| reports a changed field only after a second | Desktop | 20/20 |
+- reports a block once when the student switches sprites back and forth
+| test | project | passed |
+|---|---|---|
+| reports a block once when the student switches sprites back and forth | Desktop | 20/20 |
+- sends the project of the sprite on which the block is created
+| test | project | passed |
+|---|---|---|
+| sends the project of the sprite on which the block is created | Desktop | 20/20 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

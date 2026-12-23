@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "leaf": "C1",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "loadTask does not await loadCrtProject (line 357), so the loadTask response and postTaskStarted come before the project is loaded; postTaskStarted then carries the previous project"
+  },
+  {
+    "id": "M02",
+    "leaf": "C2",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "loadTask no longer applies request.params.language (remove the setScratchLocale call at line 348); a task loaded in French stays English. Expected to survive: every test loads in English"
+  },
+  {
+    "id": "M03",
+    "leaf": "C8",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "emitTaskStarted reports a hard-coded Language.en instead of this.currentLanguage (line 280)"
+  },
+  {
+    "id": "M04",
+    "leaf": "E2",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "setLocale applies the language but no longer calls emitTaskStarted (line 460), so the platform is not told about the new locale"
+  },
+  {
+    "id": "M05",
+    "leaf": "C6",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "emitTaskStarted ignores isStudentSolving (condition at line 269 reduced to !this.sendRequest), so edit and show mode also post postTaskStarted. Expected to be killed by the Edit export and get-task tests (message count)"
+  },
+  {
+    "id": "M06",
+    "leaf": "D3",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "the finally block of getSubmission has the condition inverted (if (assertionsEnabled) instead of if (!assertionsEnabled), line 233), so assertions that were on are switched off and the ones that were off stay on"
+  },
+  {
+    "id": "M07",
+    "leaf": "D5",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "remove the manual emit of PROJECT_RUN_STOP after the time limit (line 190). Only matters for a task whose green flag starts nothing (known (d), Q5); expected to survive without the no-green-flag fixture"
+  },
+  {
+    "id": "M08",
+    "leaf": "D6",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "the timeout rejection uses the wrong message (messages.cannotSaveProject instead of messages.timeoutExceeded, line 201), so the platform shows a save error for a run that took too long"
+  },
+  {
+    "id": "M09",
+    "leaf": "C4",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "getErrorMessage always returns the unknown-error message (drop the lookup in errorMessages, lines 308-316), so every load failure says An unknown error occurred. Expected to survive: tests only check that error is a string"
+  },
+  {
+    "id": "M10",
+    "leaf": "F1",
+    "file": "src/containers/customized-scratch-containers/Controls.tsx",
+    "description": "the green flag no longer sends postSolutionRun to the platform (remove the sendRequest call at line 46), the run is not reported"
+  },
+  {
+    "id": "M11",
+    "leaf": "G1",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "loadSubmission no longer sets this.vm.taskBlockIds (remove line 416), so the task blocks of a loaded submission are all marked as task blocks (the default when the set is missing) and the student's own blocks cannot be deleted"
+  },
+  {
+    "id": "M12",
+    "leaf": "A6",
+    "file": "../../libraries/iframe-rpc/src/apis/iframe-rpc-api.ts",
+    "description": "respondToRequest posts the response with targetOrigin \"*\" instead of event.origin (line 179). Expected to survive: no test reads options"
+  },
+  {
+    "id": "M13",
+    "leaf": "F3",
+    "file": "src/pages/show.tsx",
+    "description": "the show page passes isStudentSolving={true} to Gui, so stage controls report student activity in show mode. Expected to survive: the Show test that names this fault loads no task, so no origin is set and nothing is posted"
+  },
+  {
+    "id": "M14",
+    "leaf": "D2",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "getSubmission takes json = vm.toJSON() after waitForAssertions (move line 157 below line 208), so the submission file is the state after the check run, not the project as saved. Expected to survive: the file serialises to {} in every test"
+  }
+]

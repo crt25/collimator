@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "leaf": "A1",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "loadZip swallows the JSZip failure and returns the empty zip instead of throwing InvalidZipError (a developer 'being lenient'). A non-zip file then fails later as MissingProjectJson, so only a test that reads the error message of a non-zip task notices. Expected to survive."
+  },
+  {
+    "id": "M02",
+    "leaf": "A4",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "getMissingFilenames no longer looks at sounds (the loop over target.sounds is removed, as if only costumes mattered). Missing sounds are not reported. Expected to survive: the existing missing-assets test only needs some error, and its missing costume is still found."
+  },
+  {
+    "id": "M03",
+    "leaf": "A5",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "The asset file name is built from the assetId alone (dataFormat dropped) for costumes, so every task with costumes is reported as missing assets. Expected to be killed by every test that loads test-task."
+  },
+  {
+    "id": "M04",
+    "leaf": "A6",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "loadCrtConfig catches the JSON parse error of crt.json, logs it and keeps the default config instead of throwing CrtConfigParseError. A broken crt.json then loads silently with the defaults. Expected to survive: no test loads a broken crt.json."
+  },
+  {
+    "id": "M05",
+    "leaf": "B5",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "The merge with the defaults is dropped: vm.crtConfig = config instead of { ...defaultCrtConfig, ...config } (line 143). A partial crt.json leaves keys undefined. Expected to survive: test-task lacks only enableStageInteractions, and undefined behaves like false."
+  },
+  {
+    "id": "M06",
+    "leaf": "B1",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "loadCrtConfig looks for the wrong file name (for example 'config.json'), so crt.json is never found and the default config is used. Expected to be killed by 'can load task via window.postMessage' (Edit) and 'loads the allowed blocks correctly' (Solve)."
+  },
+  {
+    "id": "M07",
+    "leaf": "B7",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "The reset at the start of loadCrtProject (line 166) assigns defaultCrtConfig itself instead of a copy, so every later edit of vm.crtConfig writes into the module constant (a plausible 'no need to copy' simplification). Expected to survive: no test loads two tasks in one page or edits a task without crt.json keys."
+  },
+  {
+    "id": "M08",
+    "leaf": "B8",
+    "file": "src/vm/load-crt-project.ts",
+    "description": "The CRT_CONFIG_CHANGED emit after loadCrtConfig (line 177) is removed, so the React side keeps the previous config (visible only through enableStageInteractions in solve). Expected to survive: no test sets enableStageInteractions or reads the stage state."
+  },
+  {
+    "id": "M09",
+    "leaf": "D1",
+    "file": "src/vm/save-crt-project.ts",
+    "description": "saveCrtProject no longer writes crt.json into the zip (line 15 removed), so an exported task loses its limits, freeze states and time limit. Expected to survive: the export tests only check the file name and the shape of the response."
+  },
+  {
+    "id": "M10",
+    "leaf": "D2",
+    "file": "src/vm/save-crt-project.ts",
+    "description": "saveCrtProject writes the defaultCrtConfig imported from default-crt-config instead of vm.crtConfig (wrong object, a copy-paste slip), so every export has the default config. Expected to survive."
+  },
+  {
+    "id": "M11",
+    "leaf": "C2",
+    "file": "src/vm/index.ts",
+    "description": "initializeTaskBlocksOnLoad ignores vm.taskBlockIds and always sets isTaskBlock = true (the branch for submissions removed). For loadTask the result is the same as today. Expected to survive; killed only by a test that goes through loadSubmission and deletes a student block."
+  },
+  {
+    "id": "M12",
+    "leaf": "C6",
+    "file": "src/hooks/useEmbeddedScratch.ts",
+    "description": "loadTask no longer applies the requested language: the call this.setScratchLocale(request.params.language) at the start of loadTask is removed. Expected to survive: every existing load uses en, which is also the default."
+  },
+  {
+    "id": "M13",
+    "leaf": "D5",
+    "file": "src/vm/save-crt-project.ts",
+    "description": "prepareCrtProjectForExport no longer restores isTaskBlock after the round-trip reload (the finally block is removed). After getTask or getSubmission every block gets the value of the PROJECT_LOADED handler (all true without taskBlockIds, or only the task's with them). Expected to survive for the shape tests; may show only through deletability of student blocks after getSubmission in solve."
+  },
+  {
+    "id": "M14",
+    "leaf": "D7",
+    "file": "src/vm/index.ts",
+    "description": "patchSerialization returns originalToJSON(optTargetId) without resetToStartState, so the submission carries the positions of the last run instead of the start positions. Expected to survive: the assertion tests read passedTests and failedTests, no test reads the submission file."
+  }
+]

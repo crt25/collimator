@@ -1,0 +1,334 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/EditTaskExport.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveTaskCases.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveMessages.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveAssertionScenarios.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveFreezingScenarios.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveBlockLimitsMore.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditAssertionScenarios.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/ModeControls.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveToolboxCategories.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/CustomBlocks.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| lets a student make a custom block when the task allows custom blocks | Desktop | 1/1 |
+| gives custom blocks and variable blocks no counter | Desktop | 1/1 |
+| lets a student drag the input of a custom block out of its definition | Desktop | 1/1 |
+| lets the editor drag the input of a custom block out of its definition | Desktop | 1/1 |
+| starts from the second task when it is loaded while assertions are on | Desktop | 1/1 |
+| keeps assertions off when the task is fetched | Desktop | 1/1 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | Desktop | 1/1 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | Desktop | 1/1 |
+| reports the result of the next run after the stop button was pressed 40 ms after the green flag | Desktop | 0/1 |
+| reports the result of the next run after the stop button was pressed 80 ms after the green flag | Desktop | 1/1 |
+| exports the project, the config and every asset the project lists | Desktop | 1/1 |
+| gives the same project and config when the task is fetched as when it is exported | Desktop | 1/1 |
+| loads an exported task again with the same limits, states and blocks | Desktop | 1/1 |
+| fills the keys a config does not have with their defaults in the export | Desktop | 1/1 |
+| keeps a key of the config that the app does not know when the task is exported | Desktop | 1/1 |
+| loads a task without a config file and exports a full config | Desktop | 1/1 |
+| shows every stack as editable when the config has no freeze states | Desktop | 1/1 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | Desktop | 1/1 |
+| starts the next task without the block limit set on the one before | Desktop | 1/1 |
+| starts the next task without the freeze state set on the one before | Desktop | 1/1 |
+| starts the next task without the variable setting made on the one before | Desktop | 1/1 |
+| shows the code, costumes and sounds tabs | Desktop | 1/1 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | Desktop | 1/1 |
+| lets the editor change the position of a sprite | Desktop | 1/1 |
+| leaves the stage open to clicks | Desktop | 1/1 |
+| lets the editor move a block | Desktop | 1/1 |
+| rejects a maximum execution time that is out of range or not a whole number | Desktop | 1/1 |
+| hides the task config button in full screen and shows it again after | Desktop | 1/1 |
+| shows students no button to add or delete a sprite or a backdrop | Desktop | 1/1 |
+| shows the position of a sprite to students without letting them change it | Desktop | 1/1 |
+| shows no task config button to students | Desktop | 1/1 |
+| hides the motion blocks when students select the stage | Desktop | 1/1 |
+| switches between full screen and the normal view | Desktop | 1/1 |
+| does not let a block be moved on /show | Desktop | 1/1 |
+| does not let a block be moved on /show?showStage | Desktop | 1/1 |
+| shows the assertion state without any click | Desktop | 1/1 |
+| counts an assertion once when the sprite has made a clone of itself | Desktop | 1/1 |
+| counts the blocks a student adds once while a clone of the sprite is alive | Desktop | 1/1 |
+| restores the costume before every run | Desktop | 1/1 |
+| reports the assertions of a task that has no green flag script after its time limit | Desktop | 1/1 |
+| reports no assertions when the after-run script never ends | Desktop | 1/1 |
+| shows the assertion state as failed until every assertion passes | Desktop | 1/1 |
+| shows the assertion state as a success when every assertion passes | Desktop | 1/1 |
+| highlights the assertion block that failed and clears it when the assertion passes | Desktop | 1/1 |
+| restores the sprite when the stop button is pressed after a run | Desktop | 1/1 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | Desktop | 1/1 |
+| does not copy a block to another sprite when its limit is used up | Desktop | 1/1 |
+| rejects a pasted stack with blocks the task does not list, and accepts one it does | Desktop | 1/1 |
+| counts a block dragged from the toolbox onto another sprite once | Desktop | 1/1 |
+| does not open the block config for students | Desktop | 1/1 |
+| cannot insert a block between two blocks of an appendable stack | Desktop | 1/1 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | Desktop | 1/1 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | Desktop | 1/1 |
+| cannot paste a copy of a frozen task stack | Desktop | 1/1 |
+| shows the duplicate menu item of a block as disabled for students | Desktop | 1/1 |
+| keeps the task blocks when a student deletes every block from the workspace menu | Desktop | 1/1 |
+| removes the freeze button of a stack that is dragged below another stack | Desktop | 1/1 |
+| answers a message that arrives before the app is ready, once | Desktop | 1/1 |
+| ignores a message that does not come from the window of the platform | Desktop | 1/1 |
+| ignores a message that is not an object | Desktop | 1/1 |
+| answers a request with a method it does not know | Desktop | 1/1 |
+| answers a request that is sent twice with the same id twice | Desktop | 1/1 |
+| loads a task without a config file with no block limits | Desktop | 1/1 |
+| replaces the first task and its limits with the second one | Desktop | 1/1 |
+| loads a task whatever the time limit in its config is | Desktop | 1/1 |
+| saves the project only, as it was when the task was opened, in the submission | Desktop | 1/1 |
+| shows a submission on top of its task and reports the start of the task | Desktop | 1/1 |
+| lets the student delete a block of a reopened submission | Desktop | 1/1 |
+| cannot show a submission whose costume files were rewritten by the editor on top of the original task | Desktop | 1/1 |
+| selects the sprite of a submission that is named in the request | Desktop | 1/1 |
+| rejects a submission that is not a project and a task that has no project file | Desktop | 1/1 |
+| rejects an empty file and a text file with the same error as a broken zip | Desktop | 1/1 |
+| rejects a project file that is in a folder of the zip | Desktop | 1/1 |
+| rejects a project file that is json but null or a list | Desktop | 1/1 |
+| names only the costume that is missing, or only the sound that is missing | Desktop | 1/1 |
+| names an asset whose extension is in capitals or whose file is in a folder | Desktop | 1/1 |
+| rejects a project without targets and one whose targets have no costumes with an error each | Desktop | 1/1 |
+| rejects a config file that is not json and keeps the task that was shown | Desktop | 1/1 |
+| shows the variables and my blocks categories when the task allows them | Desktop | 1/1 |
+| shows neither category when the task allows neither | Desktop | 1/1 |
+| shows only the category the task allows | Desktop | 1/1 |
+
+First error per failing test:
+- reports the result of the next run after the stop button was pressed 40 ms after the green flag (Desktop): Error: expect(locator).toHaveText(expected) failed | Locator: getByTestId('assertion-state').getByTestId('passed') | Expected: "1"
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| lets a student make a custom block when the task allows custom blocks | Desktop | 10/10 |
+| lets a student make a custom block when the task allows custom blocks | iPad Mini landscape | 10/10 |
+| gives custom blocks and variable blocks no counter | Desktop | 10/10 |
+| gives custom blocks and variable blocks no counter | iPad Mini landscape | 10/10 |
+| lets a student drag the input of a custom block out of its definition | Desktop | 4/10 |
+| lets a student drag the input of a custom block out of its definition | iPad Mini landscape | 0/10 |
+| lets the editor drag the input of a custom block out of its definition | Desktop | 10/10 |
+| lets the editor drag the input of a custom block out of its definition | iPad Mini landscape | 10/10 |
+| starts from the second task when it is loaded while assertions are on | Desktop | 10/10 |
+| starts from the second task when it is loaded while assertions are on | iPad Mini landscape | 10/10 |
+| keeps assertions off when the task is fetched | Desktop | 10/10 |
+| keeps assertions off when the task is fetched | iPad Mini landscape | 10/10 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run after the stop button was pressed 5 ms after the green flag | iPad Mini landscape | 10/10 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run after the stop button was pressed 20 ms after the green flag | iPad Mini landscape | 10/10 |
+| reports the result of the next run after the stop button was pressed 40 ms after the green flag | Desktop | 0/10 |
+| reports the result of the next run after the stop button was pressed 40 ms after the green flag | iPad Mini landscape | 2/10 |
+| reports the result of the next run after the stop button was pressed 80 ms after the green flag | Desktop | 10/10 |
+| reports the result of the next run after the stop button was pressed 80 ms after the green flag | iPad Mini landscape | 10/10 |
+| exports the project, the config and every asset the project lists | Desktop | 10/10 |
+| exports the project, the config and every asset the project lists | iPad Mini landscape | 10/10 |
+| gives the same project and config when the task is fetched as when it is exported | Desktop | 10/10 |
+| gives the same project and config when the task is fetched as when it is exported | iPad Mini landscape | 10/10 |
+| loads an exported task again with the same limits, states and blocks | Desktop | 10/10 |
+| loads an exported task again with the same limits, states and blocks | iPad Mini landscape | 10/10 |
+| fills the keys a config does not have with their defaults in the export | Desktop | 10/10 |
+| fills the keys a config does not have with their defaults in the export | iPad Mini landscape | 10/10 |
+| keeps a key of the config that the app does not know when the task is exported | Desktop | 10/10 |
+| keeps a key of the config that the app does not know when the task is exported | iPad Mini landscape | 10/10 |
+| loads a task without a config file and exports a full config | Desktop | 10/10 |
+| loads a task without a config file and exports a full config | iPad Mini landscape | 10/10 |
+| shows every stack as editable when the config has no freeze states | Desktop | 10/10 |
+| shows every stack as editable when the config has no freeze states | iPad Mini landscape | 10/10 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | Desktop | 10/10 |
+| exports the block limit, the stage interaction and the freeze state the editor has set | iPad Mini landscape | 0/10 |
+| starts the next task without the block limit set on the one before | Desktop | 10/10 |
+| starts the next task without the block limit set on the one before | iPad Mini landscape | 9/10 |
+| starts the next task without the freeze state set on the one before | Desktop | 10/10 |
+| starts the next task without the freeze state set on the one before | iPad Mini landscape | 0/10 |
+| starts the next task without the variable setting made on the one before | Desktop | 10/10 |
+| starts the next task without the variable setting made on the one before | iPad Mini landscape | 9/10 |
+| shows the code, costumes and sounds tabs | Desktop | 10/10 |
+| shows the code, costumes and sounds tabs | iPad Mini landscape | 10/10 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | Desktop | 10/10 |
+| shows the buttons to add a sprite and a backdrop, and to delete a sprite | iPad Mini landscape | 10/10 |
+| lets the editor change the position of a sprite | Desktop | 10/10 |
+| lets the editor change the position of a sprite | iPad Mini landscape | 10/10 |
+| leaves the stage open to clicks | Desktop | 10/10 |
+| leaves the stage open to clicks | iPad Mini landscape | 10/10 |
+| lets the editor move a block | Desktop | 10/10 |
+| lets the editor move a block | iPad Mini landscape | 0/10 |
+| rejects a maximum execution time that is out of range or not a whole number | Desktop | 10/10 |
+| rejects a maximum execution time that is out of range or not a whole number | iPad Mini landscape | 10/10 |
+| hides the task config button in full screen and shows it again after | Desktop | 10/10 |
+| hides the task config button in full screen and shows it again after | iPad Mini landscape | 10/10 |
+| shows students no button to add or delete a sprite or a backdrop | Desktop | 10/10 |
+| shows students no button to add or delete a sprite or a backdrop | iPad Mini landscape | 10/10 |
+| shows the position of a sprite to students without letting them change it | Desktop | 10/10 |
+| shows the position of a sprite to students without letting them change it | iPad Mini landscape | 10/10 |
+| shows no task config button to students | Desktop | 10/10 |
+| shows no task config button to students | iPad Mini landscape | 10/10 |
+| hides the motion blocks when students select the stage | Desktop | 10/10 |
+| hides the motion blocks when students select the stage | iPad Mini landscape | 10/10 |
+| switches between full screen and the normal view | Desktop | 10/10 |
+| switches between full screen and the normal view | iPad Mini landscape | 10/10 |
+| does not let a block be moved on /show | Desktop | 10/10 |
+| does not let a block be moved on /show | iPad Mini landscape | 10/10 |
+| does not let a block be moved on /show?showStage | Desktop | 10/10 |
+| does not let a block be moved on /show?showStage | iPad Mini landscape | 10/10 |
+| shows the assertion state without any click | Desktop | 10/10 |
+| shows the assertion state without any click | iPad Mini landscape | 10/10 |
+| counts an assertion once when the sprite has made a clone of itself | Desktop | 10/10 |
+| counts an assertion once when the sprite has made a clone of itself | iPad Mini landscape | 10/10 |
+| counts the blocks a student adds once while a clone of the sprite is alive | Desktop | 10/10 |
+| counts the blocks a student adds once while a clone of the sprite is alive | iPad Mini landscape | 10/10 |
+| restores the costume before every run | Desktop | 10/10 |
+| restores the costume before every run | iPad Mini landscape | 0/10 |
+| reports the assertions of a task that has no green flag script after its time limit | Desktop | 10/10 |
+| reports the assertions of a task that has no green flag script after its time limit | iPad Mini landscape | 10/10 |
+| reports no assertions when the after-run script never ends | Desktop | 10/10 |
+| reports no assertions when the after-run script never ends | iPad Mini landscape | 10/10 |
+| shows the assertion state as failed until every assertion passes | Desktop | 10/10 |
+| shows the assertion state as failed until every assertion passes | iPad Mini landscape | 10/10 |
+| shows the assertion state as a success when every assertion passes | Desktop | 10/10 |
+| shows the assertion state as a success when every assertion passes | iPad Mini landscape | 10/10 |
+| highlights the assertion block that failed and clears it when the assertion passes | Desktop | 10/10 |
+| highlights the assertion block that failed and clears it when the assertion passes | iPad Mini landscape | 10/10 |
+| restores the sprite when the stop button is pressed after a run | Desktop | 10/10 |
+| restores the sprite when the stop button is pressed after a run | iPad Mini landscape | 10/10 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | Desktop | 10/10 |
+| shows the sprite again and in its first rotation style when the stop button is pressed | iPad Mini landscape | 10/10 |
+| does not copy a block to another sprite when its limit is used up | Desktop | 10/10 |
+| does not copy a block to another sprite when its limit is used up | iPad Mini landscape | 10/10 |
+| rejects a pasted stack with blocks the task does not list, and accepts one it does | Desktop | 10/10 |
+| rejects a pasted stack with blocks the task does not list, and accepts one it does | iPad Mini landscape | 10/10 |
+| counts a block dragged from the toolbox onto another sprite once | Desktop | 10/10 |
+| counts a block dragged from the toolbox onto another sprite once | iPad Mini landscape | 10/10 |
+| does not open the block config for students | Desktop | 10/10 |
+| does not open the block config for students | iPad Mini landscape | 10/10 |
+| cannot insert a block between two blocks of an appendable stack | Desktop | 10/10 |
+| cannot insert a block between two blocks of an appendable stack | iPad Mini landscape | 10/10 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | Desktop | 10/10 |
+| cannot insert a block in front of the block in the body of a repeat of an appendable stack | iPad Mini landscape | 10/10 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | Desktop | 10/10 |
+| cannot change the number in a block of a frozen or an appendable stack, but can in an editable one | iPad Mini landscape | 10/10 |
+| cannot paste a copy of a frozen task stack | Desktop | 10/10 |
+| cannot paste a copy of a frozen task stack | iPad Mini landscape | 10/10 |
+| shows the duplicate menu item of a block as disabled for students | Desktop | 10/10 |
+| shows the duplicate menu item of a block as disabled for students | iPad Mini landscape | 10/10 |
+| keeps the task blocks when a student deletes every block from the workspace menu | Desktop | 10/10 |
+| keeps the task blocks when a student deletes every block from the workspace menu | iPad Mini landscape | 10/10 |
+| removes the freeze button of a stack that is dragged below another stack | Desktop | 10/10 |
+| removes the freeze button of a stack that is dragged below another stack | iPad Mini landscape | 0/10 |
+| answers a message that arrives before the app is ready, once | Desktop | 10/10 |
+| answers a message that arrives before the app is ready, once | iPad Mini landscape | 10/10 |
+| ignores a message that does not come from the window of the platform | Desktop | 10/10 |
+| ignores a message that does not come from the window of the platform | iPad Mini landscape | 10/10 |
+| ignores a message that is not an object | Desktop | 10/10 |
+| ignores a message that is not an object | iPad Mini landscape | 10/10 |
+| answers a request with a method it does not know | Desktop | 10/10 |
+| answers a request with a method it does not know | iPad Mini landscape | 10/10 |
+| answers a request that is sent twice with the same id twice | Desktop | 10/10 |
+| answers a request that is sent twice with the same id twice | iPad Mini landscape | 10/10 |
+| loads a task without a config file with no block limits | Desktop | 10/10 |
+| loads a task without a config file with no block limits | iPad Mini landscape | 10/10 |
+| replaces the first task and its limits with the second one | Desktop | 10/10 |
+| replaces the first task and its limits with the second one | iPad Mini landscape | 10/10 |
+| loads a task whatever the time limit in its config is | Desktop | 10/10 |
+| loads a task whatever the time limit in its config is | iPad Mini landscape | 10/10 |
+| saves the project only, as it was when the task was opened, in the submission | Desktop | 10/10 |
+| saves the project only, as it was when the task was opened, in the submission | iPad Mini landscape | 10/10 |
+| shows a submission on top of its task and reports the start of the task | Desktop | 10/10 |
+| shows a submission on top of its task and reports the start of the task | iPad Mini landscape | 10/10 |
+| lets the student delete a block of a reopened submission | Desktop | 10/10 |
+| lets the student delete a block of a reopened submission | iPad Mini landscape | 10/10 |
+| cannot show a submission whose costume files were rewritten by the editor on top of the original task | Desktop | 10/10 |
+| cannot show a submission whose costume files were rewritten by the editor on top of the original task | iPad Mini landscape | 10/10 |
+| selects the sprite of a submission that is named in the request | Desktop | 10/10 |
+| selects the sprite of a submission that is named in the request | iPad Mini landscape | 10/10 |
+| rejects a submission that is not a project and a task that has no project file | Desktop | 10/10 |
+| rejects a submission that is not a project and a task that has no project file | iPad Mini landscape | 10/10 |
+| rejects an empty file and a text file with the same error as a broken zip | Desktop | 10/10 |
+| rejects an empty file and a text file with the same error as a broken zip | iPad Mini landscape | 10/10 |
+| rejects a project file that is in a folder of the zip | Desktop | 10/10 |
+| rejects a project file that is in a folder of the zip | iPad Mini landscape | 10/10 |
+| rejects a project file that is json but null or a list | Desktop | 10/10 |
+| rejects a project file that is json but null or a list | iPad Mini landscape | 10/10 |
+| names only the costume that is missing, or only the sound that is missing | Desktop | 10/10 |
+| names only the costume that is missing, or only the sound that is missing | iPad Mini landscape | 10/10 |
+| names an asset whose extension is in capitals or whose file is in a folder | Desktop | 10/10 |
+| names an asset whose extension is in capitals or whose file is in a folder | iPad Mini landscape | 10/10 |
+| rejects a project without targets and one whose targets have no costumes with an error each | Desktop | 10/10 |
+| rejects a project without targets and one whose targets have no costumes with an error each | iPad Mini landscape | 10/10 |
+| rejects a config file that is not json and keeps the task that was shown | Desktop | 10/10 |
+| rejects a config file that is not json and keeps the task that was shown | iPad Mini landscape | 10/10 |
+| shows the variables and my blocks categories when the task allows them | Desktop | 10/10 |
+| shows the variables and my blocks categories when the task allows them | iPad Mini landscape | 10/10 |
+| shows neither category when the task allows neither | Desktop | 10/10 |
+| shows neither category when the task allows neither | iPad Mini landscape | 10/10 |
+| shows only the category the task allows | Desktop | 10/10 |
+| shows only the category the task allows | iPad Mini landscape | 10/10 |
+
+First error per failing test:
+- reports the result of the next run after the stop button was pressed 40 ms after the green flag (Desktop): Error: expect(locator).toHaveText(expected) failed | Locator: getByTestId('assertion-state').getByTestId('passed') | Expected: "1"
+- reports the result of the next run after the stop button was pressed 40 ms after the green flag (iPad Mini landscape): Error: expect(locator).toHaveText(expected) failed | Locator: getByTestId('assertion-state').getByTestId('passed') | Expected: "1"
+- exports the block limit, the stage interaction and the freeze state the editor has set (iPad Mini landscape): Test timeout of 30000ms exceeded.
+- starts the next task without the block limit set on the one before (iPad Mini landscape): Test timeout of 30000ms exceeded.
+- starts the next task without the freeze state set on the one before (iPad Mini landscape): Test timeout of 30000ms exceeded.
+- starts the next task without the variable setting made on the one before (iPad Mini landscape): Test timeout of 30000ms exceeded.
+- lets the editor move a block (iPad Mini landscape): Error: expect(received).toBeCloseTo(expected, precision) | Expected: -199.05001831054688 | Received: -139.05001831054688
+- restores the costume before every run (iPad Mini landscape): Error: expect(locator).toHaveText(expected) failed | Locator:  getByTestId('assertion-state').getByTestId('passed') | Expected: "1"
+- removes the freeze button of a stack that is dragged below another stack (iPad Mini landscape): Error: expect(received).toBe(expected) // Object.is equality | Expected: false | Received: true
+
+-- failing tests alone (1 worker, 20 runs)
+- lets a student drag the input of a custom block out of its definition
+| test | project | passed |
+|---|---|---|
+| lets a student drag the input of a custom block out of its definition | Desktop | 3/20 |
+- reports the result of the next run after the stop button was pressed 40 ms after the green flag
+| test | project | passed |
+|---|---|---|
+| reports the result of the next run after the stop button was pressed 40 ms after the green flag | Desktop | 9/20 |
+
+First error per failing test:
+- reports the result of the next run after the stop button was pressed 40 ms after the green flag (Desktop): Error: expect(locator).toHaveText(expected) failed | Locator: getByTestId('assertion-state').getByTestId('passed') | Expected: "1"
+- exports the block limit, the stage interaction and the freeze state the editor has set
+| test | project | passed |
+|---|---|---|
+| exports the block limit, the stage interaction and the freeze state the editor has set | Desktop | 20/20 |
+- starts the next task without the block limit set on the one before
+| test | project | passed |
+|---|---|---|
+| starts the next task without the block limit set on the one before | Desktop | 20/20 |
+- starts the next task without the freeze state set on the one before
+| test | project | passed |
+|---|---|---|
+| starts the next task without the freeze state set on the one before | Desktop | 20/20 |
+- starts the next task without the variable setting made on the one before
+| test | project | passed |
+|---|---|---|
+| starts the next task without the variable setting made on the one before | Desktop | 20/20 |
+- lets the editor move a block
+| test | project | passed |
+|---|---|---|
+| lets the editor move a block | Desktop | 20/20 |
+- restores the costume before every run
+| test | project | passed |
+|---|---|---|
+| restores the costume before every run | Desktop | 20/20 |
+- removes the freeze button of a stack that is dragged below another stack
+| test | project | passed |
+|---|---|---|
+| removes the freeze button of a stack that is dragged below another stack | Desktop | 20/20 |
+
+## Hints for filter 3 (valuable): assertions that can pass without checking anything
+no unawaited locator expectations
+src/__tests__/EditAssertionScenarios.spec.tsx:131:      await pwPage.waitForTimeout(1500);
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

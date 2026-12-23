@@ -1,0 +1,58 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/SolveTaskLoad.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditTaskLoad.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| shows an empty freeze button for a freeze state it does not know and ignores a block that is not there | Desktop | 1/1 |
+| leaves the editor as it was when the task is fetched | Desktop | 1/1 |
+| exports the freeze state the editor has set | Desktop | 1/1 |
+| names the missing assets in the error | Desktop | 1/1 |
+| names an asset whose file has another format than the project says | Desktop | 1/1 |
+| rejects a project file that is json but not a scratch project | Desktop | 1/1 |
+| gives the error message in the language that was set before | Desktop | 1/1 |
+| gives the error message in the language of the request that fails | Desktop | 1/1 |
+| loads a task that lists an extension it does not know | Desktop | 1/1 |
+| keeps the previous task and its limits when a later load fails | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| shows an empty freeze button for a freeze state it does not know and ignores a block that is not there | Desktop | 10/10 |
+| shows an empty freeze button for a freeze state it does not know and ignores a block that is not there | iPad Mini landscape | 10/10 |
+| leaves the editor as it was when the task is fetched | Desktop | 10/10 |
+| leaves the editor as it was when the task is fetched | iPad Mini landscape | 10/10 |
+| exports the freeze state the editor has set | Desktop | 10/10 |
+| exports the freeze state the editor has set | iPad Mini landscape | 10/10 |
+| names the missing assets in the error | Desktop | 10/10 |
+| names the missing assets in the error | iPad Mini landscape | 10/10 |
+| names an asset whose file has another format than the project says | Desktop | 10/10 |
+| names an asset whose file has another format than the project says | iPad Mini landscape | 10/10 |
+| rejects a project file that is json but not a scratch project | Desktop | 10/10 |
+| rejects a project file that is json but not a scratch project | iPad Mini landscape | 10/10 |
+| gives the error message in the language that was set before | Desktop | 10/10 |
+| gives the error message in the language that was set before | iPad Mini landscape | 10/10 |
+| gives the error message in the language of the request that fails | Desktop | 10/10 |
+| gives the error message in the language of the request that fails | iPad Mini landscape | 10/10 |
+| loads a task that lists an extension it does not know | Desktop | 10/10 |
+| loads a task that lists an extension it does not know | iPad Mini landscape | 10/10 |
+| keeps the previous task and its limits when a later load fails | Desktop | 10/10 |
+| keeps the previous task and its limits when a later load fails | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

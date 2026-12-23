@@ -1,0 +1,71 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/CustomBlocks.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveBlockLimits.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditBlockLimits.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| lets a student make a custom block when the task allows custom blocks | Desktop | 1/1 |
+| gives custom blocks and variable blocks no counter | Desktop | 1/1 |
+| lets a student drag the input of a custom block out of its definition | Desktop | 1/1 |
+| shows the copies of the input that are in the submission after the input was dropped on the stage | Desktop | 1/1 |
+| lets the editor drag the input of a custom block out of its definition | Desktop | 1/1 |
+| keeps the label of a limited block when the editor adds it | Desktop | 1/1 |
+| lets the editor use a block that students may not use | Desktop | 1/1 |
+| shows the limit of the loaded task when the block config is opened | Desktop | 1/1 |
+| disables the block of a type whose limit is used up | Desktop | 1/1 |
+| gives back every block of a deleted stack | Desktop | 1/1 |
+| rejects a pasted stack with two blocks of a type that has one left | Desktop | 1/1 |
+| counts the blocks of all sprites when another sprite is selected | Desktop | 1/1 |
+| keeps the number of blocks left when the language changes | Desktop | 1/1 |
+| gives a block back when its addition is undone and takes it again when redone | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| lets a student make a custom block when the task allows custom blocks | Desktop | 10/10 |
+| lets a student make a custom block when the task allows custom blocks | iPad Mini landscape | 10/10 |
+| gives custom blocks and variable blocks no counter | Desktop | 10/10 |
+| gives custom blocks and variable blocks no counter | iPad Mini landscape | 10/10 |
+| lets a student drag the input of a custom block out of its definition | Desktop | 10/10 |
+| lets a student drag the input of a custom block out of its definition | iPad Mini landscape | 10/10 |
+| shows the copies of the input that are in the submission after the input was dropped on the stage | Desktop | 10/10 |
+| shows the copies of the input that are in the submission after the input was dropped on the stage | iPad Mini landscape | 10/10 |
+| lets the editor drag the input of a custom block out of its definition | Desktop | 10/10 |
+| lets the editor drag the input of a custom block out of its definition | iPad Mini landscape | 10/10 |
+| keeps the label of a limited block when the editor adds it | Desktop | 10/10 |
+| keeps the label of a limited block when the editor adds it | iPad Mini landscape | 10/10 |
+| lets the editor use a block that students may not use | Desktop | 10/10 |
+| lets the editor use a block that students may not use | iPad Mini landscape | 10/10 |
+| shows the limit of the loaded task when the block config is opened | Desktop | 10/10 |
+| shows the limit of the loaded task when the block config is opened | iPad Mini landscape | 10/10 |
+| disables the block of a type whose limit is used up | Desktop | 10/10 |
+| disables the block of a type whose limit is used up | iPad Mini landscape | 10/10 |
+| gives back every block of a deleted stack | Desktop | 10/10 |
+| gives back every block of a deleted stack | iPad Mini landscape | 10/10 |
+| rejects a pasted stack with two blocks of a type that has one left | Desktop | 10/10 |
+| rejects a pasted stack with two blocks of a type that has one left | iPad Mini landscape | 10/10 |
+| counts the blocks of all sprites when another sprite is selected | Desktop | 10/10 |
+| counts the blocks of all sprites when another sprite is selected | iPad Mini landscape | 10/10 |
+| keeps the number of blocks left when the language changes | Desktop | 10/10 |
+| keeps the number of blocks left when the language changes | iPad Mini landscape | 10/10 |
+| gives a block back when its addition is undone and takes it again when redone | Desktop | 10/10 |
+| gives a block back when its addition is undone and takes it again when redone | iPad Mini landscape | 10/10 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.

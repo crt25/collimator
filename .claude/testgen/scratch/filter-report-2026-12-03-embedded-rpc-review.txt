@@ -1,0 +1,93 @@
+## Profile: collimator apps/scratch (Playwright, build target)
+
+## Environment
+build is current
+
+## Filter 1: compiles, and is a test of this repo
+- src/__tests__/SolveRpc.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/EditRpc.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/ShowRpc.spec.tsx: in the expected place, discovered by the runner
+- src/__tests__/SolveMessages.spec.tsx: in the expected place, discovered by the runner
+-- types
+no errors in candidate files
+
+## Filter 2: runs (passes on the original code, then passes repeatedly)
+-- one run
+| test | project | passed |
+|---|---|---|
+| changes the language without reporting a task-started activity | Desktop | 1/1 |
+| loads a task sent as an import and answers with the import method | Desktop | 1/1 |
+| does not report a task-started activity when a task is loaded | Desktop | 1/1 |
+| changes the language without reporting a task-started activity | Desktop | 1/1 |
+| answers a message that arrives before the app is ready, once | Desktop | 1/1 |
+| ignores a message that does not come from the window of the platform | Desktop | 1/1 |
+| ignores a message that is not an object | Desktop | 1/1 |
+| answers a request with a method it does not know | Desktop | 1/1 |
+| answers a request that is sent twice with the same id twice | Desktop | 1/1 |
+| opens the task in the language of the load request | Desktop | 1/1 |
+| reports the language of the load request in the task-started activity | Desktop | 1/1 |
+| reports the opened project and the origin in the task-started activity | Desktop | 1/1 |
+| reports a task-started activity again with the new language when the language changes | Desktop | 1/1 |
+| does not report a task-started activity when the default task is requested | Desktop | 1/1 |
+| answers each of two simultaneous submission requests once | Desktop | 1/1 |
+| rejects a task that is not a zip file with an error | Desktop | 1/1 |
+| rejects a task without a project file with an error | Desktop | 1/1 |
+| rejects a task whose project file is not valid json with an error | Desktop | 1/1 |
+
+-- 10 runs per test, every project the repo defines
+| test | project | passed |
+|---|---|---|
+| changes the language without reporting a task-started activity | Desktop | 10/10 |
+| changes the language without reporting a task-started activity | iPad Mini landscape | 10/10 |
+| loads a task sent as an import and answers with the import method | Desktop | 10/10 |
+| loads a task sent as an import and answers with the import method | iPad Mini landscape | 10/10 |
+| does not report a task-started activity when a task is loaded | Desktop | 10/10 |
+| does not report a task-started activity when a task is loaded | iPad Mini landscape | 10/10 |
+| changes the language without reporting a task-started activity | Desktop | 10/10 |
+| changes the language without reporting a task-started activity | iPad Mini landscape | 10/10 |
+| answers a message that arrives before the app is ready, once | Desktop | 10/10 |
+| answers a message that arrives before the app is ready, once | iPad Mini landscape | 10/10 |
+| ignores a message that does not come from the window of the platform | Desktop | 10/10 |
+| ignores a message that does not come from the window of the platform | iPad Mini landscape | 10/10 |
+| ignores a message that is not an object | Desktop | 10/10 |
+| ignores a message that is not an object | iPad Mini landscape | 10/10 |
+| answers a request with a method it does not know | Desktop | 10/10 |
+| answers a request with a method it does not know | iPad Mini landscape | 10/10 |
+| answers a request that is sent twice with the same id twice | Desktop | 10/10 |
+| answers a request that is sent twice with the same id twice | iPad Mini landscape | 10/10 |
+| opens the task in the language of the load request | Desktop | 10/10 |
+| opens the task in the language of the load request | iPad Mini landscape | 10/10 |
+| reports the language of the load request in the task-started activity | Desktop | 10/10 |
+| reports the language of the load request in the task-started activity | iPad Mini landscape | 10/10 |
+| reports the opened project and the origin in the task-started activity | Desktop | 10/10 |
+| reports the opened project and the origin in the task-started activity | iPad Mini landscape | 10/10 |
+| reports a task-started activity again with the new language when the language changes | Desktop | 10/10 |
+| reports a task-started activity again with the new language when the language changes | iPad Mini landscape | 10/10 |
+| does not report a task-started activity when the default task is requested | Desktop | 10/10 |
+| does not report a task-started activity when the default task is requested | iPad Mini landscape | 10/10 |
+| answers each of two simultaneous submission requests once | Desktop | 9/10 |
+| answers each of two simultaneous submission requests once | iPad Mini landscape | 10/10 |
+| rejects a task that is not a zip file with an error | Desktop | 10/10 |
+| rejects a task that is not a zip file with an error | iPad Mini landscape | 10/10 |
+| rejects a task without a project file with an error | Desktop | 10/10 |
+| rejects a task without a project file with an error | iPad Mini landscape | 10/10 |
+| rejects a task whose project file is not valid json with an error | Desktop | 10/10 |
+| rejects a task whose project file is not valid json with an error | iPad Mini landscape | 10/10 |
+
+First error per failing test:
+- answers each of two simultaneous submission requests once (Desktop): Error: expect(received).toEqual(expected) // deep equality | - Expected  - 7 | + Received  + 1
+
+-- failing tests alone (1 worker, 20 runs)
+- answers each of two simultaneous submission requests once
+| test | project | passed |
+|---|---|---|
+| answers each of two simultaneous submission requests once | Desktop | 20/20 |
+
+## Hints for filter 3 (checks something): assertions that can pass without checking anything
+no unawaited locator expectations
+no waitForTimeout
+
+## Hints for filter 5 (conforms to style): lint
+clean
+
+Raw reports and stderr are in C:\Users\BURAKK~1\AppData\Local\Temp/filter-run. Filters 3 to 5 are judged by reading, see SKILL.md.
