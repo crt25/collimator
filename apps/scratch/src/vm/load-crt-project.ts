@@ -127,7 +127,7 @@ const validateAssets = async (
 const loadCrtConfig = async (vm: VM, zip: JSZip): Promise<void> => {
   const configFile = zip.file("crt.json");
 
-  vm.crtConfig = { ...defaultCrtConfig };
+  vm.crtConfig = structuredClone(defaultCrtConfig);
 
   if (configFile) {
     // if the project contains a crt.json file, we parse it
@@ -140,7 +140,7 @@ const loadCrtConfig = async (vm: VM, zip: JSZip): Promise<void> => {
     }
 
     // merge with default config s.t. all keys are always present
-    vm.crtConfig = { ...defaultCrtConfig, ...config };
+    vm.crtConfig = { ...structuredClone(defaultCrtConfig), ...config };
   }
 };
 
@@ -162,10 +162,10 @@ export const loadCrtProject = async (
 
   isLoading = true;
 
+  const previousConfig = vm.crtConfig;
+
   // overwrite any existing config
-  vm.crtConfig = {
-    ...defaultCrtConfig,
-  };
+  vm.crtConfig = structuredClone(defaultCrtConfig);
 
   try {
     if (input instanceof ArrayBuffer) {
@@ -180,6 +180,13 @@ export const loadCrtProject = async (
     await vm.loadProject(input);
   } catch (e) {
     clearNextProject();
+
+    if (previousConfig) {
+      // the previous project stays open, it must not lose its limits and locks
+      vm.crtConfig = previousConfig;
+      vm.runtime.emit("CRT_CONFIG_CHANGED", previousConfig);
+    }
+
     if (e instanceof ScratchProjectError) {
       throw e;
     }

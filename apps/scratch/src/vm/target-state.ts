@@ -1,4 +1,6 @@
 import VM from "@scratch/scratch-vm";
+import { VariableLockStates } from "../blocks/types";
+import { getLockState } from "../permissions/variable-permissions";
 
 /**
  * https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/serialization/sb3.js#L470-L500
@@ -7,6 +9,9 @@ export interface RememberedTargetState {
   currentCostume: number;
   volume: number;
   customState: Partial<VM.CustomState>;
+  variableValues: {
+    [variableId: string]: VM.Target["variables"][string]["value"];
+  };
 }
 
 export interface RememberedStageState extends RememberedTargetState {
@@ -30,6 +35,66 @@ const cloneCustomState = (
   customState: Partial<VM.CustomState>,
 ): Partial<VM.CustomState> => structuredClone(customState);
 
+const rememberVariableValues = (
+  target: VM.Target,
+): RememberedTargetState["variableValues"] =>
+  Object.fromEntries(
+    Object.values(target.variables).map(({ id, value }) => [
+      id,
+      structuredClone(value),
+    ]),
+  );
+
+const restoreVariableValues = (
+  target: VM.Target,
+  variableValues: RememberedTargetState["variableValues"],
+  isRestored: (variableId: string) => boolean,
+): void => {
+  for (const variable of Object.values(target.variables)) {
+    if (variable.id in variableValues && isRestored(variable.id)) {
+      // the flag makes the VM refresh the box of a list on the stage
+      Object.assign(variable, {
+        value: structuredClone(variableValues[variable.id]),
+        _monitorUpToDate: false,
+      });
+    }
+  }
+};
+
+/**
+ * Only hidden variables and lists go back to their start value. Students are meant
+ * to work with the other ones, which keep their value as is usual in Scratch.
+ */
+export const restoreHiddenVariableValues = (
+  vm: VM,
+  target: VM.Target,
+  { variableValues }: RememberedTargetState,
+): void =>
+  restoreVariableValues(
+    target,
+    variableValues,
+    (variableId) => getLockState(vm, variableId) === VariableLockStates.hidden,
+  );
+
+/**
+ * Remembers the values of all variables and lists, whatever their lock state.
+ * @returns A function that puts them back.
+ */
+export const rememberAllVariableValues = (vm: VM): (() => void) => {
+  const valuesByTarget = new Map(
+    vm.runtime.targets.map((target) => [
+      target,
+      rememberVariableValues(target),
+    ]),
+  );
+
+  return () => {
+    for (const [target, variableValues] of valuesByTarget) {
+      restoreVariableValues(target, variableValues, () => true);
+    }
+  };
+};
+
 export const rememberStageState = (
   target: VM.Target,
 ): RememberedStageState => ({
@@ -38,6 +103,7 @@ export const rememberStageState = (
   tempo: target.tempo,
   videoTransparency: target.videoTransparency,
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
 
 export const rememberSpriteState = (
@@ -55,12 +121,26 @@ export const rememberSpriteState = (
   rotationStyle: target.rotationStyle,
   layerOrder: target.getLayerOrder(),
   customState: cloneCustomState(target._customState),
+  variableValues: rememberVariableValues(target),
 });
+
+/** Runs a block of the pen extension on the target, if the extension is loaded. */
+const runPenBlock = (
+  target: VM.Target,
+  opcode: "pen_clear" | "pen_penUp",
+): void => {
+  (target.runtime as VM.RuntimeExtended).getOpcodeFunction(opcode)?.(
+    {},
+    { target },
+  );
+};
 
 export const restoreStageStateForExecution = (
   target: VM.Target,
   state: RememberedStageState,
 ): void => {
+  // the pen drawing is on the stage
+  runPenBlock(target, "pen_clear");
   target.setCostume(state.currentCostume);
   target.volume = state.volume;
   target.tempo = state.tempo;
@@ -72,6 +152,9 @@ export const restoreSpriteStateForExecution = (
   target: VM.Target,
   state: RememberedSpriteState,
 ): void => {
+  // lift the pen before moving the sprite back, so that the move draws nothing
+  // and the pen extension stops following the sprite
+  runPenBlock(target, "pen_penUp");
   target.setCostume(state.currentCostume);
   target.volume = state.volume;
   target.sprite.name = state.name;

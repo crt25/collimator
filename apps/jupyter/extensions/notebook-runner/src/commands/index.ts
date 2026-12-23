@@ -7,6 +7,7 @@ import { AppCrtIframeApi } from "../iframe-rpc/src";
 import { registerAssignCommand } from "./assign";
 import { registerGradeCommand } from "./grade";
 import { registerRunAllCellsCommand } from "./run-all-cells";
+import { registerRunUntilCellCommand } from "./run-until-cell";
 
 export const registerCommands = (
   app: JupyterFrontEnd,
@@ -26,4 +27,5 @@ export const registerCommands = (
     documentManager,
   );
   registerRunAllCellsCommand(state, app, notebookTracker, sendRequest);
+  registerRunUntilCellCommand(app, notebookTracker, sendRequest);
 };

@@ -212,6 +212,17 @@ declare namespace VMExtended {
 
     handleProjectLoaded: () => void;
 
+    // the function of a block, undefined if no loaded extension provides the opcode
+    // the return value is the reporter value, void or a promise, depending on the block
+    getOpcodeFunction(
+      opcode: string,
+    ):
+      | ((
+          args: Record<string, unknown>,
+          util: Pick<VM.BlockUtility, "target">,
+        ) => unknown)
+      | undefined;
+
     targets: TargetExtended[];
   }
 
@@ -306,6 +317,11 @@ declare class VMExtended extends VM {
    * Set of block ids that are considered as task blocks.
     */
   taskBlockIds?: Set<string>;
+
+  canEditTask?: boolean;
+  /** Read by the stage monitors in scratch-gui. */
+  isVariableReadOnly?: (variableId: string) => boolean;
+  refreshWorkspace(): void;
 
   // add a custom config
   crtConfig?: import("../src/types/scratch-vm-custom").ScratchCrtConfig;

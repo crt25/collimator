@@ -1,0 +1,61 @@
+import { JupyterFrontEnd } from "@jupyterlab/application";
+import { INotebookTracker, NotebookActions } from "@jupyterlab/notebook";
+import { runUntilCellCommand } from "../command";
+import { messages } from "../i18n/messages";
+import { formatMessage } from "../i18n/intl";
+import { AppCrtIframeApi, ToastType } from "../iframe-rpc/src";
+import { sendMessage } from "../send-message";
+import { waitForPackagesOrNotify } from "./wait-for-packages";
+
+const logModule = "[Jupyter][commands/run-until-cell]";
+
+export const registerRunUntilCellCommand = (
+  app: JupyterFrontEnd,
+  notebookTracker: INotebookTracker,
+  sendRequest: AppCrtIframeApi["sendRequest"],
+): void => {
+  app.commands.addCommand(runUntilCellCommand, {
+    iconClass: "fa fa-step-forward",
+    caption: formatMessage(messages.runUntilCell),
+    execute: async () => {
+      const currentNotebook = notebookTracker.currentWidget;
+      // the selection can change while we wait for the packages
+      const lastCellId = currentNotebook?.content.activeCell?.model.id;
+
+      if (!currentNotebook || !lastCellId) {
+        console.warn(`${logModule} No selected cell to run until.`);
+        return;
+      }
+
+      if (!(await waitForPackagesOrNotify(currentNotebook, sendRequest))) {
+        return;
+      }
+
+      const { content: notebook, context } = currentNotebook;
+      // moving a cell replaces its widget with a copy, which keeps the id
+      const lastIndex = notebook.widgets.findIndex(
+        (cell) => cell.model.id === lastCellId,
+      );
+
+      if (lastIndex === -1) {
+        await sendMessage(
+          formatMessage(messages.runUntilCellGoneTitle),
+          formatMessage(messages.runUntilCellGoneBody),
+          ToastType.Error,
+          sendRequest,
+        ).catch((error) => {
+          console.error(
+            `${logModule} Failed to show error notification:`,
+            error,
+          );
+        });
+        return;
+      }
+
+      const cells = notebook.widgets.slice(0, lastIndex + 1);
+
+      await NotebookActions.runCells(notebook, cells, context.sessionContext);
+      console.debug(`${logModule} finished running cells`);
+    },
+  });
+};

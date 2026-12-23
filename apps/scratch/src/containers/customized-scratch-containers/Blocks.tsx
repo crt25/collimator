@@ -53,6 +53,7 @@ import { StageDisplaySize } from "@scratch-submodule/packages/scratch-gui/src/li
 import VMScratchBlocks from "@scratch-submodule/packages/scratch-gui/src/lib/blocks";
 import makeToolboxXML from "../../blocks/make-toolbox-xml";
 import { addBlockConfigButtons } from "../../blocks/block-config";
+import { addLockButtonsToVariables } from "../../blocks/lock-task-variables";
 import BlockConfig from "../../components/block-config/BlockConfig";
 import { UpdateBlockToolboxEvent } from "../../events/update-block-toolbox";
 import {
@@ -63,6 +64,7 @@ import {
 import {
   isBlockBeingDragged,
   isBlockInsertionMarker,
+  isBlockFlyoutCanvas,
   isBlocksCanvas,
   isWithinStack,
   isVisualTopOfStack,
@@ -75,7 +77,10 @@ import {
   mapScratchEventTypeToStudentActionType,
 } from "../../utilities/scratch-student-activities/student-activity-tracking";
 import { handleBlockLifecycle } from "../../utilities/scratch-student-activities/scratch-block";
-import { overrideBlockDuplicateOption } from "../../utils/scratch-blocks-overrides";
+import {
+  overrideBlockDuplicateOption,
+  overrideVariableAccess,
+} from "../../utils/scratch-blocks-overrides";
 import { shouldPreventBlocksActions } from "../../blocks/helpers";
 import ExtensionLibrary from "./ExtensionLibrary";
 import type { WorkspaceChangeEvent } from "../../types/scratch-workspace";
@@ -199,6 +204,8 @@ interface State {
 }
 
 class Blocks extends React.Component<Props, State> {
+  private canvasObserver?: MutationObserver;
+  private flyoutObserver?: MutationObserver;
   private ScratchBlocks: typeof ScratchBlocks;
   private toolboxUpdateQueue: (() => void)[];
   private workspace?: Workspace;
@@ -248,6 +255,7 @@ class Blocks extends React.Component<Props, State> {
       "reAttachWorkspaceListeners",
       "removeWorkspaceListeners",
       "onBlocksChange",
+      "addLockButtonsToVariables",
       "onProjectLoaded",
     ]);
     this.ScratchBlocks.prompt = this.handlePromptStart;
@@ -294,6 +302,7 @@ class Blocks extends React.Component<Props, State> {
     overrideBlockDuplicateOption({
       canEditTask: this.props.canEditTask ?? true,
     });
+    overrideVariableAccess(this.ScratchBlocks, this.props.vm);
 
     // Register buttons under new callback keys for creating variables,
     // lists, and procedures from extensions.
@@ -388,8 +397,18 @@ class Blocks extends React.Component<Props, State> {
       throw new Error("Could not find the block canvas");
     }
 
-    const observer = new MutationObserver(this.onBlocksChange);
-    observer.observe(canvas, { childList: true, subtree: true });
+    this.canvasObserver = new MutationObserver(this.onBlocksChange);
+    this.canvasObserver.observe(canvas, { childList: true, subtree: true });
+
+    // the palette is rebuilt whenever a variable is made, renamed or deleted
+    const flyoutCanvas = this.blocks.querySelector(isBlockFlyoutCanvas);
+
+    if (flyoutCanvas && this.props.canEditTask) {
+      this.flyoutObserver = new MutationObserver(
+        this.addLockButtonsToVariables,
+      );
+      this.flyoutObserver.observe(flyoutCanvas, { childList: true });
+    }
 
     // trigger onNewStacks for any existing stacks
     this.onNewStacks([
@@ -466,6 +485,8 @@ class Blocks extends React.Component<Props, State> {
   }
 
   componentWillUnmount() {
+    this.canvasObserver?.disconnect();
+    this.flyoutObserver?.disconnect();
     this.flushPendingFieldChanges();
     this.detachVM();
     this.getWorkspace().dispose();
@@ -537,7 +558,7 @@ class Blocks extends React.Component<Props, State> {
       addBlockConfigButtons(this.props.vm, this.blocks, this.props.canEditTask);
 
       if (!this.props.canEditTask) {
-        freezeTaskBlocks(this.props.vm, this.blocks);
+        freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
       }
     }
   }
@@ -626,6 +647,11 @@ class Blocks extends React.Component<Props, State> {
   onProjectLoaded = () => {
     const workspace = this.getWorkspace();
 
+    // rebuild the palette, it may still list the variables of the previous project
+    if (this.props.isVisible) {
+      this.requestToolboxUpdate();
+    }
+
     const blockId =
       workspace
         .getAllBlocks()
@@ -642,7 +668,7 @@ class Blocks extends React.Component<Props, State> {
     if (this.blocks && !this.props.canEditTask) {
       // the project is frequently reloaded in dev mode,
       // so we need to re-freeze the blocks on reload.
-      freezeTaskBlocks(this.props.vm, this.blocks);
+      freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
     }
   };
 
@@ -801,6 +827,12 @@ class Blocks extends React.Component<Props, State> {
     }
     this.reAttachWorkspaceListeners();
 
+    // With restricted blocks the toolbox xml can be identical between sprites, so
+    // componentDidUpdate skips the update. Always update to refresh the sprite's
+    // variables in the palette (the draggable block list next to the categories,
+    // called the "flyout" in Blockly) and re-freeze the new blocks.
+    this.requestToolboxUpdate();
+
     if (
       this.props.vm.editingTarget &&
       this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]
@@ -931,6 +963,16 @@ class Blocks extends React.Component<Props, State> {
 
   setBlocks(blocks: HTMLElement) {
     this.blocks = blocks;
+  }
+
+  addLockButtonsToVariables() {
+    if (this.blocks) {
+      addLockButtonsToVariables(
+        this.props.vm,
+        this.getWorkspaceFlyout().getWorkspace(),
+        this.blocks,
+      );
+    }
   }
 
   onBlocksChange(changes: MutationRecord[]) {

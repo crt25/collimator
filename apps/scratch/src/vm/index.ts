@@ -1,5 +1,5 @@
 import VM from "@scratch/scratch-vm";
-import { ExtensionId } from "../extensions";
+import { builtinExtensionIds, ExtensionId } from "../extensions";
 import AssertionExtension from "../extensions/assertions";
 import {
   RememberedStageState,
@@ -7,7 +7,9 @@ import {
   backupTargetsState,
   restoreSpriteStateForSerialization,
   restoreStageStateForSerialization,
+  restoreHiddenVariableValues,
 } from "./target-state";
+import { patchTaskVariables } from "./task-variables";
 import { iterateAllBlocks } from "./utils";
 
 const clearStartState = (startState: StartState): void => {
@@ -22,6 +24,14 @@ const isStageWithStartState = (
 
 const resetTargetsForSerialization = (vm: VM, state: StartState): void => {
   for (const target of vm.runtime.targets) {
+    const startState = target.isStage
+      ? state.stage
+      : state.sprites.get(target.id);
+
+    if (startState) {
+      restoreHiddenVariableValues(vm, target, startState);
+    }
+
     if (isStageWithStartState(target, state.stage)) {
       restoreStageStateForSerialization(target, state.stage);
       continue;
@@ -52,6 +62,10 @@ const resetToStartState = (vm: VM, startState: StartState): (() => void) => {
 };
 
 const patchExtensionManager = (vm: VM): void => {
+  const originalLoadExtensionURL = vm.extensionManager.loadExtensionURL.bind(
+    vm.extensionManager,
+  );
+
   // patch extension manager load function with a custom implementation
   vm.extensionManager.loadExtensionURL = async (
     id: string,
@@ -73,6 +87,10 @@ const patchExtensionManager = (vm: VM): void => {
         break;
       }
       default:
+        // built-in scratch extensions are loaded by scratch-vm itself, anything else is ignored
+        if (builtinExtensionIds.includes(id)) {
+          await originalLoadExtensionURL(id);
+        }
         break;
     }
 
@@ -129,6 +147,7 @@ export const patchScratchVm = (vm: VM): void => {
 
   patchExtensionManager(vm);
   initializeTaskBlocksOnLoad(vm, startState);
+  patchTaskVariables(vm);
   snapshotOnGreenFlag(vm, startState);
   patchSerialization(vm, startState);
 };

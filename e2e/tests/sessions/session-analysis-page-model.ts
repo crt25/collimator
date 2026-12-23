@@ -16,11 +16,17 @@ export class SessionAnalysisPageModel extends FormPageModel {
   }
 
   setXAxis(axis: AxesCriterionType) {
-    return this.page.getByTestId("analysis-x-axis").selectOption(axis);
+    return this.page
+      .getByTestId("analysis-x-axis")
+      .locator("select")
+      .selectOption(axis);
   }
 
   setYAxis(axis: AxesCriterionType) {
-    return this.page.getByTestId("analysis-y-axis").selectOption(axis);
+    return this.page
+      .getByTestId("analysis-y-axis")
+      .locator("select")
+      .selectOption(axis);
   }
 
   static async create(page: Page) {

@@ -19,6 +19,7 @@ import {
 import { AnyAction, Dispatch } from "redux";
 import { selectLocale } from "@scratch-submodule/packages/scratch-gui/src/reducers/locales";
 import { loadCrtProject } from "../vm/load-crt-project";
+import { rememberAllVariableValues } from "../vm/target-state";
 
 import {
   CannotExportProjectError,
@@ -156,6 +157,8 @@ const getSubmission = async (vm: VM, intl: IntlShape): Promise<Submission> => {
     // then save project state
     const json = vm.toJSON();
 
+    const restoreVariableValues = rememberAllVariableValues(vm);
+
     const maximumExecutionTimeInMs = vm.crtConfig?.maximumExecutionTimeInMs;
 
     const waitForAssertions = new Promise<{
@@ -205,7 +208,10 @@ const getSubmission = async (vm: VM, intl: IntlShape): Promise<Submission> => {
       }, maximumExecutionTimeInMs);
     });
 
-    const { passedAssertions, failedAssertions } = await waitForAssertions;
+    // this run only checks the assertions: without this, every save would change
+    // the variables that are not reset, such as a counter
+    const { passedAssertions, failedAssertions } =
+      await waitForAssertions.finally(restoreVariableValues);
 
     const mapToTest = (assertion: Assertion): Test => ({
       identifier: `${assertion.targetName}${scratchIdentifierSeparator}${assertion.blockId}`,
@@ -344,10 +350,15 @@ export class EmbeddedScratchCallbacks {
   }
 
   async loadTask(request: LoadTask["request"]): Promise<undefined> {
+    const { taskBlockIds } = this.vm;
+
     try {
       this.setScratchLocale(request.params.language);
 
       console.debug(`${logModule} Loading project`);
+
+      // forget the ids of an earlier submission, everything loaded here is the task
+      this.vm.taskBlockIds = undefined;
 
       if (!isLoadTaskWithTask(request.params)) {
         return;
@@ -358,6 +369,9 @@ export class EmbeddedScratchCallbacks {
 
       this.emitTaskStarted();
     } catch (e) {
+      // the previous project stays open
+      this.vm.taskBlockIds = taskBlockIds;
+
       console.error(
         `${logModule} RPC: ${request.method} failed with error:`,
         e,
@@ -408,29 +422,31 @@ export class EmbeddedScratchCallbacks {
     const taskProjectJson = await taskProjectFile.async("string");
     const taskProject = JSON.parse(taskProjectJson);
 
+    const { taskBlockIds: previousTaskBlockIds } = this.vm;
+
     // collect all block ids in the project before merging the initial task with the submission
     const taskBlockIds = new Set<string>(
       taskProject.targets.flatMap((target) => Object.keys(target.blocks ?? {})),
     );
 
-    this.vm.taskBlockIds = taskBlockIds;
-
-    zip.remove("project.json");
-    zip.file("project.json", submission);
-
-    const taskMergedWithSubmission = await zip
-      .generateAsync({
-        // options consistent with https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/virtual-machine.js#L400C19-L407C12
-        type: "blob",
-        mimeType: "application/x.scratch.sb3",
-        compression: "DEFLATE",
-        compressionOptions: {
-          level: 6,
-        },
-      })
-      .then((blob) => blob.arrayBuffer());
-
     try {
+      this.vm.taskBlockIds = taskBlockIds;
+
+      zip.remove("project.json");
+      zip.file("project.json", submission);
+
+      const taskMergedWithSubmission = await zip
+        .generateAsync({
+          // options consistent with https://github.com/scratchfoundation/scratch-vm/blob/766c767c7a2f3da432480ade515de0a9f98804ba/src/virtual-machine.js#L400C19-L407C12
+          type: "blob",
+          mimeType: "application/x.scratch.sb3",
+          compression: "DEFLATE",
+          compressionOptions: {
+            level: 6,
+          },
+        })
+        .then((blob) => blob.arrayBuffer());
+
       console.debug(`${logModule} Loading project`);
       await loadCrtProject(this.vm, taskMergedWithSubmission);
       const { subTaskId } = request.params;
@@ -447,6 +463,9 @@ export class EmbeddedScratchCallbacks {
 
       this.emitTaskStarted();
     } catch (e) {
+      // the previous project stays open
+      this.vm.taskBlockIds = previousTaskBlockIds;
+
       console.error(`${logModule} Project load failure: ${e}`);
 
       throw new CannotLoadProjectError(this.getErrorMessage(e));

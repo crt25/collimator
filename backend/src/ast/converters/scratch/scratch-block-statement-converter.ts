@@ -6,6 +6,7 @@ import { MotionStatementBlock } from "src/ast/types/input/scratch/blocks/motion"
 import { ProcedureStatementBlock } from "src/ast/types/input/scratch/blocks/procedure";
 import { SensingStatementBlock } from "src/ast/types/input/scratch/blocks/sensing";
 import { SoundStatementBlock } from "src/ast/types/input/scratch/blocks/sound";
+import { PenStatementBlock } from "src/ast/types/input/scratch/blocks/pen";
 import { StatementNode } from "src/ast/types/general-ast";
 import { match, P } from "ts-pattern";
 import { ExtensionStatementBlock } from "src/ast/types/input/scratch/blocks/extensions";
@@ -14,6 +15,10 @@ import {
   convertSoundBlockTreeToStatement,
   isSoundStatementBlock,
 } from "./scratch-sound-block-converter";
+import {
+  convertPenBlockTreeToStatement,
+  isPenStatementBlock,
+} from "./scratch-pen-block-converter";
 import {
   convertSensingBlockTreeToStatement,
   isSensingStatementBlock,
@@ -91,6 +96,11 @@ const convertSingleBlockTreeToStatement = (
       P.when(isSoundStatementBlock),
       (block: SoundStatementBlock & NonHatBlockTree) =>
         convertSoundBlockTreeToStatement(block),
+    )
+    .with(
+      P.when(isPenStatementBlock),
+      (block: PenStatementBlock & NonHatBlockTree) =>
+        convertPenBlockTreeToStatement(block),
     )
     .with(
       P.when(isExtensionStatementBlock),
