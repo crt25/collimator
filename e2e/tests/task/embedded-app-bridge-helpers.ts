@@ -14,6 +14,7 @@ export type BridgeEntry = {
   task?: string;
   submission?: string;
   useDefaultTask?: boolean;
+  subTaskId?: string;
 };
 
 type Rule = { method: string; behaviour: Behaviour; document?: number };

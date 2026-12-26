@@ -79,6 +79,9 @@ export const bridgeStubHtml = `<!doctype html>
           if (params.useDefaultTask) {
             entry.useDefaultTask = true;
           }
+          if (params.subTaskId !== undefined) {
+            entry.subTaskId = params.subTaskId;
+          }
         }
 
         const decision = await ask(entry);
