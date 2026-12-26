@@ -42,7 +42,7 @@ export type Lesson = {
   link: string;
 };
 
-const createLesson = async (
+export const createLesson = async (
   browser: Browser,
   baseUrl: string,
 ): Promise<Lesson> => {
