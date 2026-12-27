@@ -25542,7 +25542,7 @@
   ],
   "dockerImages": [
     {
-      "digest": "sbomlet-scan/backend-dockerfile-fed51f49@sha256:0718370b78e185ca63589d8320c119c24d5521b7903aa61417352597058f3d98",
+      "digest": "sbomlet-scan/backend-dockerfile-fed51f49@sha256:2580ff6302e8e76aa8eecbc996b8c74496499997939cefa7c86e8a8c50e65765",
       "image": "sbomlet-scan/backend-dockerfile-fed51f49",
       "source": "backend/Dockerfile"
     }
