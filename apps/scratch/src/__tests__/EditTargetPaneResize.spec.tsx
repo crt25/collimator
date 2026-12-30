@@ -79,10 +79,6 @@ test.describe("/edit target pane after a change of size", () => {
     await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
 
-    // Known bug: a smaller stage while another tab is shown moves the blocks of the hidden code
-    // workspace, so the test is expected to fail from here on until this is fixed.
-    test.fail();
-
     await pane.tab("Sounds").click();
     await expect(stack).toBeHidden();
     await smallStageButton.click();
@@ -121,10 +117,6 @@ test.describe("/edit target pane after a change of size", () => {
     await pwPage.setViewportSize(viewport);
     await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
-
-    // Known bug: a smaller window while another tab is shown moves the blocks of the hidden code
-    // workspace, so the test is expected to fail from here on until this is fixed.
-    test.fail();
 
     await pane.tab("Sounds").click();
     await expect(stack).toBeHidden();

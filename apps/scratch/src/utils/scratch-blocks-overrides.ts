@@ -357,3 +357,17 @@ export const overrideVariableAccess = (
 
   overrideSensingOfMenu(scratchBlocks, vm);
 };
+
+// A scrollbar without a length, as in the workspace of a tab that is not shown,
+// cannot tell a position, so it must not scroll anything.
+const originalOnScroll = (ScratchBlocks as any).Scrollbar.prototype.onScroll_;
+
+(ScratchBlocks as any).Scrollbar.prototype.onScroll_ = function (
+  this: any,
+): void {
+  if (this.scrollViewSize_ === 0) {
+    return;
+  }
+
+  originalOnScroll.call(this);
+};
