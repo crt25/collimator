@@ -509,7 +509,10 @@ test.describe("/solve block activity", () => {
     page: pwPage,
   }) => {
     const { page, task, taskBlocks } = await ActivityPage.load(pwPage);
-    const stack = taskBlocks.visualTopOfEditableStack;
+    // only in the block canvas: a copy of a deleted block, with its id, fades out beside the canvas
+    const stack = page.blockCanvas
+      .locator(".blocklyBlockCanvas")
+      .locator(taskBlocks.visualTopOfEditableStack);
 
     // where the stack is, seen from the frozen stack: the workspace is scrolled on the way
     const place = async (): Promise<{ x: number; y: number }> => {
