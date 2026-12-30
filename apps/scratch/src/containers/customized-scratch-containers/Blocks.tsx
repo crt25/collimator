@@ -211,6 +211,7 @@ class Blocks extends React.Component<Props, State> {
   private workspace?: Workspace;
   private blocks?: HTMLElement;
   private _renderedToolboxXML?: string;
+  private builtToolboxXML?: string;
   private setToolboxRefreshEnabled?: (enabled: boolean) => void;
   private toolboxUpdateTimeout?: number;
 
@@ -298,6 +299,10 @@ class Blocks extends React.Component<Props, State> {
     }
 
     this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+
+    // the toolbox may still be the one built before a language change, and reused
+    // blocks keep their texts: reuse only once a toolbox built here has been drawn
+    this.getWorkspaceFlyout().setRecyclingEnabled(false);
 
     overrideBlockDuplicateOption({
       canEditTask: this.props.canEditTask ?? true,
@@ -515,9 +520,6 @@ class Blocks extends React.Component<Props, State> {
 
       flyout.setRecyclingEnabled(false);
       this.refreshWorkspace();
-      this.withToolboxUpdates(() => {
-        flyout.setRecyclingEnabled(true);
-      });
     });
   }
 
@@ -533,6 +535,10 @@ class Blocks extends React.Component<Props, State> {
     const offset = workspace.toolbox_.getCategoryScrollOffset();
     workspace.updateToolbox(this.props.toolboxXML);
     this._renderedToolboxXML = this.props.toolboxXML;
+
+    if (this.props.toolboxXML === this.builtToolboxXML) {
+      this.getWorkspaceFlyout().setRecyclingEnabled(true);
+    }
 
     // In order to catch any changes that mutate the toolbox during "normal runtime"
     // (variable changes/etc), re-enable toolbox refresh.
@@ -762,7 +768,7 @@ class Blocks extends React.Component<Props, State> {
         xml: string;
       }[];
 
-      return makeToolboxXML(
+      this.builtToolboxXML = makeToolboxXML(
         false,
         target.isStage,
         target.id,
@@ -775,6 +781,8 @@ class Blocks extends React.Component<Props, State> {
           : "",
         this.props.canEditTask ? null : this.props.vm.crtConfig?.allowedBlocks,
       );
+
+      return this.builtToolboxXML;
     } catch {
       return null;
     }

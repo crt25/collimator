@@ -27,8 +27,10 @@ export enum LooksOpCode {
   size = "looks_size",
 }
 
-const hello = ScratchBlocks.ScratchMsgs.translate("LOOKS_HELLO", "Hello!");
-const hmm = ScratchBlocks.ScratchMsgs.translate("LOOKS_HMM", "Hmm...");
+const hello = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("LOOKS_HELLO", "Hello!");
+const hmm = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("LOOKS_HMM", "Hmm...");
 
 const looksXmlByOpCode: Record<
   LooksOpCode,
@@ -46,7 +48,7 @@ const looksXmlByOpCode: Record<
         <block type="looks_sayforsecs">
             <value name="MESSAGE">
                 <shadow type="text">
-                    <field name="TEXT">${hello}</field>
+                    <field name="TEXT">${hello()}</field>
                 </shadow>
             </value>
             <value name="SECS">
@@ -62,7 +64,7 @@ const looksXmlByOpCode: Record<
         <block type="looks_say">
             <value name="MESSAGE">
                 <shadow type="text">
-                    <field name="TEXT">${hello}</field>
+                    <field name="TEXT">${hello()}</field>
                 </shadow>
             </value>
         </block>`,
@@ -73,7 +75,7 @@ const looksXmlByOpCode: Record<
         <block type="looks_thinkforsecs">
             <value name="MESSAGE">
                 <shadow type="text">
-                    <field name="TEXT">${hmm}</field>
+                    <field name="TEXT">${hmm()}</field>
                 </shadow>
             </value>
             <value name="SECS">
@@ -89,7 +91,7 @@ const looksXmlByOpCode: Record<
         <block type="looks_think">
             <value name="MESSAGE">
                 <shadow type="text">
-                    <field name="TEXT">${hmm}</field>
+                    <field name="TEXT">${hmm()}</field>
                 </shadow>
             </value>
         </block>`,

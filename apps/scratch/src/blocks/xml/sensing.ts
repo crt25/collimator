@@ -24,10 +24,8 @@ export enum SensingOpCode {
   username = "sensing_username",
 }
 
-const name = ScratchBlocks.ScratchMsgs.translate(
-  "SENSING_ASK_TEXT",
-  "What's your name?",
-);
+const name = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("SENSING_ASK_TEXT", "What's your name?");
 
 const sensingXmlByOpCode: Record<
   SensingOpCode,
@@ -79,7 +77,7 @@ const sensingXmlByOpCode: Record<
         <block id="sensing_askandwait" type="sensing_askandwait">
             <value name="QUESTION">
                 <shadow type="text">
-                    <field name="TEXT">${name}</field>
+                    <field name="TEXT">${name()}</field>
                 </shadow>
             </value>
         </block>`,

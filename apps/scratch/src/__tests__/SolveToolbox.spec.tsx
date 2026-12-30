@@ -440,10 +440,6 @@ test.describe("/solve toolbox", () => {
   test("translates the category saying all blocks are disabled", async ({
     page: pwPage,
   }) => {
-    // Bug B22: the text is built once when the module is loaded, before any language is set,
-    // so it stays in English (fr.json has "Tous les blocs sont désactivés")
-    test.fail();
-
     const page = ToolboxPage.attach(pwPage);
 
     await loadTestTask(pwPage, withAllowedBlocks({ variables: true }), {

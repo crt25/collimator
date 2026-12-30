@@ -615,10 +615,6 @@ test.describe("/edit toolbox", () => {
   test("translates the default texts of the say, think, ask and join blocks", async ({
     page: pwPage,
   }) => {
-    // Bug B21: the default texts are read once when the module is loaded, so they stay in
-    // English after the language is set to French (the category names do change)
-    test.fail();
-
     const page = ToolboxPage.attach(pwPage);
 
     await sendTask(pwPage, tasks.testTask.file, {
