@@ -252,6 +252,17 @@ test.describe("/solve block freezing", () => {
       task.blocksOfMainTarget + 1,
     );
 
+    // the new block is part of the appendable stack
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the editor tells the VM about the dropped block one tick later; a rebuild before that would
+    // leave the block outside the stack
+    await pwPage.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
+    );
+
     // changing the language rebuilds the toolbox and marks the blocks of the stacks again
     await pwPage.evaluate(() => {
       const event = new window.MockMessageEvent(window.parent, {
