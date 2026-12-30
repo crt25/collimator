@@ -68,14 +68,9 @@ test.describe("/solve assertion scenarios", () => {
     await expect(page.assertionState.total).toHaveText("1");
   });
 
-  // Known bug: a clone shares the blocks of its sprite and is counted as a target of its own, so while a
-  // clone is alive every block of the sprite counts twice (one added block takes two from the limit). The
-  // expectation is the correct behavior, so the test is expected to fail until this is fixed.
   test("counts the blocks a student adds once while a clone of the sprite is alive", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const page = await AssertionVariantTaskPage.load(
       pwPage,
       assertionVariants.cloneRunning,

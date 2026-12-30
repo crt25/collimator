@@ -74,25 +74,28 @@ export const countUsedBlocks = (
   vm: VM,
   opcode?: string,
 ): Record<string, number> =>
-  vm.runtime.targets.reduce(
-    (acc, target) => {
-      // iterate all blocks and for each block, increment the counter for the opcode
-      Object.values(target.blocks._blocks)
-        .filter((block) => !block.isTaskBlock)
-        .filter((block) => (opcode ? block.opcode === opcode : true))
-        .map((block) => block.opcode)
-        .forEach((opcode) => {
-          if (acc[opcode] === undefined) {
-            acc[opcode] = 0;
-          }
+  vm.runtime.targets
+    // a clone shares the blocks of its sprite
+    .filter((target) => target.isOriginal)
+    .reduce(
+      (acc, target) => {
+        // iterate all blocks and for each block, increment the counter for the opcode
+        Object.values(target.blocks._blocks)
+          .filter((block) => !block.isTaskBlock)
+          .filter((block) => (opcode ? block.opcode === opcode : true))
+          .map((block) => block.opcode)
+          .forEach((opcode) => {
+            if (acc[opcode] === undefined) {
+              acc[opcode] = 0;
+            }
 
-          acc[opcode]++;
-        });
+            acc[opcode]++;
+          });
 
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
 const getBlockElements = (container: HTMLElement): SVGGElement[] => [
   ...container.querySelectorAll<SVGGElement>(isBlockInFlyoutCanvas),
