@@ -225,15 +225,9 @@ test.describe("/solve block freezing", () => {
     );
   });
 
-  // Known bug: when the toolbox is rebuilt (here by a language change), every block of an
-  // appendable stack, including the ones the student added, gets the appendable marking and can no
-  // longer be dragged. The expectations below are the correct behavior, so the test is expected to
-  // fail until this is fixed.
   test("lets the student delete a block added to an appendable stack after the toolbox was refreshed", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page, task } = await TestTaskPage.load(pwPage);
     const { visualTopOfAppendableStack, visualBottomOfAppendableStack } =
       page.taskBlocks.catActor;

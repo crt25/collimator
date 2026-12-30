@@ -1,10 +1,10 @@
 import VM from "@scratch/scratch-vm";
-import { Workspace } from "scratch-blocks";
+import { Block, Workspace } from "scratch-blocks";
 import {
   isScratchBlock,
   isVisualTopOfStackWithId,
 } from "../utilities/scratch-selectors";
-import { createBlockButton, ignoreEvent } from "./helpers";
+import { createBlockButton, findBlockInRuntime, ignoreEvent } from "./helpers";
 import { BlockButtonKind, BlockFreezeStates } from "./types";
 
 const isFreezeBlockButton = `g.${BlockButtonKind.freeze}`;
@@ -113,6 +113,27 @@ export const removeFreezeButtons = (vm: VM, stack: SVGGElement): void => {
   stack.querySelector(isFreezeBlockButton)?.remove();
 };
 
+// the type definitions of the block editor do not describe the connections of a block
+type BlockWithOutput = Block & {
+  outputConnection: { isConnected: () => boolean } | null;
+};
+
+/**
+ * Whether a block of a frozen or an appendable stack is one of its task blocks.
+ * A block in a value slot goes by the block that holds the slot: students cannot put anything
+ * into a slot of a task block of such a stack, and some value blocks, such as the reporter of a
+ * variable, get a new id at every load, so that their own flag says nothing.
+ */
+const isTaskBlockOfLockedStack = (vm: VM, block: Block | null): boolean => {
+  let holder = block;
+
+  while ((holder as BlockWithOutput | null)?.outputConnection?.isConnected()) {
+    holder = holder?.getParent() ?? null;
+  }
+
+  return holder !== null && !!findBlockInRuntime(vm, holder.id)?.isTaskBlock;
+};
+
 export const freezeTaskBlocks = (
   vm: VM,
   workspace: Workspace,
@@ -128,15 +149,24 @@ export const freezeTaskBlocks = (
       isVisualTopOfStackWithId(taskBlockId),
     );
 
-    // add the frozen class to all blocks in the stack
-    stack?.classList.add(`frozen-block-${freezeState}`);
-    stack
-      ?.querySelectorAll(isScratchBlock)
-      .forEach((block) => block.classList.add(`frozen-block-${freezeState}`));
+    // add the frozen class to all task blocks in the stack
+    if (stack) {
+      [stack, ...stack.querySelectorAll(isScratchBlock)]
+        .filter((element) =>
+          isTaskBlockOfLockedStack(
+            vm,
+            workspace.getBlockById(element.getAttribute("data-id") ?? ""),
+          ),
+        )
+        .forEach((element) =>
+          element.classList.add(`frozen-block-${freezeState}`),
+        );
+    }
 
     workspace
       .getBlockById(taskBlockId)
       ?.getDescendants(false)
+      .filter((block) => isTaskBlockOfLockedStack(vm, block))
       .forEach((block) => {
         block.setDeletable(false);
         block.setEditable(false);

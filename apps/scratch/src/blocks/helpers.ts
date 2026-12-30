@@ -146,7 +146,7 @@ const shouldPreventBlockCreation = (
   return true;
 };
 
-const findBlockInRuntime = (
+export const findBlockInRuntime = (
   vm: VMExtended,
   blockId: string,
 ): VMExtended.BlockExtended | undefined => {
