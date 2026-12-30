@@ -228,6 +228,51 @@ test.describe("/solve deleting blocks of the task with blocks of the student", (
     expect(submittedIds).not.toContain(ownId);
   });
 
+  // Known bug: "delete all blocks" takes the blocks of the task below a block of the student.
+  test("keeps the blocks of a task stack when the student deletes all blocks with their own block on top of it", async ({
+    page: pwPage,
+  }) => {
+    pwPage.on("dialog", (dialog) => void dialog.accept());
+    const { page, task } = await TestTaskPage.load(pwPage);
+    const { visualTopOfEditableStack, editableBlock } =
+      page.taskBlocks.catActor;
+
+    // from the menu of the workspace, which is opened on a free place of it
+    const deleteAllBlocks = async (): Promise<void> => {
+      const drawn = (await inWorkspace(pwPage, editableBlock).elementHandle())!;
+
+      await pwPage
+        .locator("svg.blocklySvg .blocklyMainBackground")
+        .click({ button: "right", position: { x: 500, y: 60 }, force: true });
+      await pwPage
+        .locator(".goog-menuitem", { hasText: /Delete/ })
+        .first()
+        .click();
+
+      // the editor has taken the block of the task out, also when it puts it back afterwards
+      await expect
+        .poll(() => drawn.evaluate((element) => element.isConnected))
+        .toBe(false);
+      await waitForTheEditor(pwPage);
+    };
+
+    // without a block of the student, the blocks of the task stay
+    await deleteAllBlocks();
+    await expect(inWorkspace(pwPage, editableBlock)).toHaveCount(1);
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+
+    const own = await newBlockOf(pwPage, page, () =>
+      page.prependNewBlockTo("motion_movesteps", visualTopOfEditableStack),
+    );
+    await expect(own.locator(editableBlock)).toHaveCount(1);
+    await deleteAllBlocks();
+
+    test.fail();
+    await expect(inWorkspace(pwPage, editableBlock)).toHaveCount(1, bugTimeout);
+  });
+
   // Known bug: a block of the task in the body of a block of the student is deleted with it.
   for (const way of waysToDelete) {
     test(`keeps a task block in the body of the student's own repeat block when the student deletes that block by ${way.name}`, async ({

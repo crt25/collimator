@@ -447,4 +447,48 @@ test.describe("/solve blocks of the task after the project was loaded again", ()
     await expect(plain).toHaveCount(0);
     await expect(page.blocksOfCurrentTarget).toHaveCount(0);
   });
+  // Known bug: the same for a variable that the student left loose on the workspace.
+  test("lets the student delete a variable they left loose on the second sprite after the submission was fetched", async ({
+    page: pwPage,
+    baseURL,
+  }) => {
+    const task = await savedTask(pwPage, baseURL!, false);
+    const page = await startSolving(pwPage, baseURL!, task);
+    await selectSprite(pwPage, page, "Sprite2");
+    const own = pwPage
+      .locator("svg.blocklySvg .blocklyBlockCanvas > g.blocklyDraggable")
+      .filter({ hasText: "alpha" });
+
+    const putLoose = async (): Promise<void> => {
+      await openVariablesCategory(pwPage);
+      const reporter = paletteReporter(pwPage, "id-alpha");
+      // the toolbox scrolls to the category
+      await waitUntilStill(reporter);
+      const box = (await page.toolbox.boundingBox())!;
+      await drag(
+        pwPage,
+        reporter,
+        { x: box.x + box.width + 60, y: box.y + 200 },
+        { fromToolbox: true },
+      );
+      await expect(own).toHaveCount(1);
+    };
+
+    // before the submission is fetched the student can delete it
+    await putLoose();
+    await drag(pwPage, own, await toolboxMiddle(page), { leaves: own });
+    await expect(own).toHaveCount(0);
+    await putLoose();
+
+    await selectSprite(pwPage, page, "Sprite1");
+    expect(await fetchSubmission(pwPage)).toContain(variableAnywhere);
+    await selectSprite(pwPage, page, "Sprite2");
+    await expect(own).toHaveCount(1);
+
+    await drag(pwPage, own, await toolboxMiddle(page), { leaves: own });
+
+    test.fail();
+    await expect(own).toHaveCount(0, bugTimeout);
+    expect(await fetchSubmission(pwPage)).not.toContain(variableAnywhere);
+  });
 });
