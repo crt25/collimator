@@ -255,8 +255,6 @@ test.describe("/edit task export", () => {
   test("starts the next task without the block limit set on the one before", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     await sendTask(pwPage, bareTask().file, { id: 1 });
     const editPage = await EditTaskPage.load(pwPage);
     const page = RpcPage.attach(pwPage);
