@@ -237,13 +237,11 @@ test.describe("/edit task export", () => {
     });
   });
 
-  // Known bug: the block limit, the freeze state and the variable setting made on one task stay when
-  // the next task is loaded in the same page without those keys, because the default config is shared
-  // between loads. The tests below load a bare task, set one thing, and load a second bare task.
-  // The expectations are the correct behavior, so the ones marked test.fail are expected to fail until
-  // this is fixed. Each test first reads the exported config, which shows the leak at once: an
-  // expectation on the page would wait its full timeout before it fails, and that leaves the rest of
-  // the test too little time on a busy machine.
+  // The block limit, the freeze state and the variable setting made on one task once stayed when the next
+  // task was loaded in the same page without those keys, because the default config was shared between
+  // loads. The tests below load a bare task, set one thing, and load a second bare task. Each test first
+  // reads the exported config, which shows a leak at once: an expectation on the page would wait its full
+  // timeout before it fails.
   const bareTask = (): ReturnType<typeof changedTask> =>
     changedTask(tasks.testTask, {
       crt: (crt) => {
@@ -300,8 +298,6 @@ test.describe("/edit task export", () => {
   test("starts the next task without the variable setting made on the one before", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     await sendTask(pwPage, bareTask().file, { id: 1 });
     const editPage = await EditTaskPage.load(pwPage);
     const { taskConfig } = ModesPage.attach(pwPage);
