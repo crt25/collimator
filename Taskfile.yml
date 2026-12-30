@@ -436,6 +436,7 @@ tasks:
     deps: [apps:scratch:setup]
     cmds:
       - yarn lint
+      - yarn lint:imports
 
   apps:scratch:lint:fix:
     desc: Lint (and fix) scratch
