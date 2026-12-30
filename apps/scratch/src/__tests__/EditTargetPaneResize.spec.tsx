@@ -246,4 +246,50 @@ test.describe("/edit target pane after a change of size", () => {
 
     expect(await stackPosition(page)).toEqual(centered);
   });
+
+  test("centers the blocks in the new language when the task is asked for after the language changed and the stage got smaller while the costumes tab is shown", async ({
+    page: pwPage,
+  }) => {
+    const { page } = await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const stack = page.taskBlocks.catActor.visualTopOfEditableStack;
+
+    await expect(stack).toBeVisible();
+    const textBefore = (await stack.textContent())!;
+
+    // the change of language builds the editor anew, so the costumes tab has to be opened again
+    await pane.tab("Costumes").click();
+    await expect(stack).toBeHidden();
+    const changed = await sendRpc(pwPage, {
+      id: 60,
+      method: "setLocale",
+      params: "fr",
+    });
+    expect(changed.error).toBeUndefined();
+    await expect(page.stage).toContainText("Scène");
+    await pane.tab("Costumes").click();
+    await expect(stack).toBeHidden();
+    const smallStageButton = pwPage.getByRole("button", {
+      name: "Passer à la petite scène",
+    });
+    await smallStageButton.click();
+    await expect(smallStageButton).toHaveAttribute("aria-pressed", "true");
+    const hidden = await sendRpc(pwPage, { id: 61, method: "getTask" });
+    expect(hidden.error).toBeUndefined();
+    await pane.tab("Code").click();
+    // the blocks are drawn again in the new language once the code tab is shown
+    await expect(stack).not.toHaveText(textBefore);
+    const returned = await stackPosition(page);
+
+    // control: asking for the task with the code tab shown centers the blocks, wherever they were scrolled to
+    await pwPage.locator(".blocklySvg").first().hover();
+    await pwPage.mouse.wheel(0, 100);
+    await expect.poll(() => stackPosition(page)).not.toEqual(returned);
+    const scrolled = await stackPosition(page);
+    const shown = await sendRpc(pwPage, { id: 62, method: "getTask" });
+    expect(shown.error).toBeUndefined();
+    await expect.poll(() => stackPosition(page)).not.toEqual(scrolled);
+
+    expect(await stackPosition(page)).toEqual(returned);
+  });
 });
