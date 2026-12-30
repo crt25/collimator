@@ -155,14 +155,9 @@ test.describe("/edit task config", () => {
     await expect(taskConfig.stageInteraction).not.toBeChecked();
   });
 
-  // Known bug: the maximum execution time typed into the form stays in the field when the
-  // form is closed without saving, although the other settings are restored. The expectation is
-  // the correct behavior, so the test is expected to fail until this is fixed.
   test("shows the saved maximum execution time again when the task config is closed without saving", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page } = await AssertionTaskPage.load(pwPage);
     const { taskConfig } = ModesPage.attach(pwPage);
 
