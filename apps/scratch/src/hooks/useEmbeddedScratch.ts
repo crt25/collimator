@@ -1,8 +1,13 @@
 import VM from "@scratch/scratch-vm";
 import { useEffect, useMemo } from "react";
-import { defineMessages, IntlShape, MessageDescriptor } from "react-intl";
+import {
+  createIntl,
+  defineMessages,
+  IntlShape,
+  MessageDescriptor,
+} from "react-intl";
 import JSZip from "jszip";
-import { useDispatch } from "react-redux";
+import { useStore } from "react-redux";
 import {
   GetTask,
   ImportTask,
@@ -16,7 +21,7 @@ import {
   Test,
   useIframeParent,
 } from "iframe-rpc-react/src";
-import { AnyAction, Dispatch } from "redux";
+import { Store } from "redux";
 import { selectLocale } from "@scratch-submodule/packages/scratch-gui/src/reducers/locales";
 import { loadCrtProject } from "../vm/load-crt-project";
 import { rememberAllVariableValues } from "../vm/target-state";
@@ -47,6 +52,11 @@ import { stopBufferingIframeMessages } from "../utilities/iframe-message-buffer"
 export const scratchIdentifierSeparator = "$";
 
 const logModule = "[Scratch][Embedded]";
+
+// the part of the editor's store that holds the language and its texts
+type LocalesState = {
+  locales: { locale: string; messages: Record<string, string> };
+};
 
 const messages = defineMessages({
   cannotLoadProject: {
@@ -256,7 +266,7 @@ export class EmbeddedScratchCallbacks {
   constructor(
     private vm: VM,
     private intl: IntlShape,
-    private dispatch: Dispatch<AnyAction>,
+    private store: Store<LocalesState>,
     private isStudentSolving: boolean,
   ) {}
 
@@ -484,7 +494,12 @@ export class EmbeddedScratchCallbacks {
 
     // ensure that the languages are supported by scratch
     // see https://github.com/scratchfoundation/scratch-l10n/blob/master/src/locale-data.mjs#L77
-    this.dispatch(selectLocale(language));
+    this.store.dispatch(selectLocale(language));
+
+    // the app mounts anew with a translator for this language, but the request
+    // that is being answered stays with this object
+    const { locale, messages } = this.store.getState().locales;
+    this.intl = createIntl({ locale, messages });
   }
 }
 
@@ -495,15 +510,15 @@ export const useEmbeddedScratch = (
   intl: IntlShape,
   isStudentSolving = false,
 ): ReturnType<typeof useIframeParent> => {
-  const dispatch = useDispatch();
+  const store = useStore<LocalesState>();
 
   const callbacks = useMemo(() => {
     if (!vm) {
       return null;
     }
 
-    return new EmbeddedScratchCallbacks(vm, intl, dispatch, isStudentSolving);
-  }, [vm, intl, dispatch, isStudentSolving]);
+    return new EmbeddedScratchCallbacks(vm, intl, store, isStudentSolving);
+  }, [vm, intl, store, isStudentSolving]);
 
   const handleRequest = useMemo<Parameters<typeof useIframeParent>[0]>(() => {
     if (callbacks) {
