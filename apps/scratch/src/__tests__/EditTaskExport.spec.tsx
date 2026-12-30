@@ -276,8 +276,6 @@ test.describe("/edit task export", () => {
   test("starts the next task without the freeze state set on the one before", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     await sendTask(pwPage, bareTask().file, { id: 1 });
     const page = RpcPage.attach(pwPage);
 
