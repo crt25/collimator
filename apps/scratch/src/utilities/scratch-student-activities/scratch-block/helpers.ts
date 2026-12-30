@@ -39,6 +39,21 @@ export const wasPartOfLargeStack = (event: WorkspaceChangeEvent): boolean => {
   return event.oldParentId != null;
 };
 
+export const wasPutUnderParent = (
+  block: Block,
+  event: WorkspaceChangeEvent,
+): boolean => {
+  const parent = block.getParent();
+
+  // The editor can take a drop back before its event is handled
+  return (
+    !!parent &&
+    !block.isShadow() &&
+    parent.id === event.newParentId &&
+    parent.getInputWithBlock(block)?.name === event.newInputName
+  );
+};
+
 export const mapDeletedBlock = (
   xmlElement: Element,
 ): DeletedBlockRecord | null => {

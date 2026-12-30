@@ -347,17 +347,9 @@ test.describe("/solve block activity", () => {
     expect(activities[3].data).toEqual(moveOfNewBlock);
   });
 
-  // A block that is dropped into the body of a repeat block which stands alone is not reported as moved:
-  // only moves into or out of a stack of two or more blocks below each other are reported, and the body of
-  // a C block does not count. The platform gets the creation without a parent and never learns where the
-  // block went, while the same block dropped below a lone block is reported (see the test of a new block
-  // attached to a stack). The expectation below is the correct behavior, so the test is expected to fail
-  // until this is fixed (test.fail turns an unexpected pass into a failure).
   test("reports a new block dropped into the body of a lone repeat block as moved", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     await loadTask(
       pwPage,
       changedTask(tasks.testTask, {

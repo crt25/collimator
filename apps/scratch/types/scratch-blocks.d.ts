@@ -15,6 +15,7 @@ declare namespace ScratchBlocksExtended {
 
   interface BlockInput {
     fieldRow: BlockFieldRow[];
+    name: string;
   }
 
   interface BlockThis {
@@ -33,6 +34,8 @@ declare namespace ScratchBlocksExtended {
     getNextBlock: () => Block | null;
     getParent: () => Block | null;
     getChildren: () => Block[];
+    getInputWithBlock: (block: Block) => BlockInput | null;
+    isShadow: () => boolean;
     getDescendants: (ordered: boolean, ignoreShadows?: boolean) => Block[];
     setDeletable: (deletable: boolean) => void;
     setEditable: (editable: boolean) => void;

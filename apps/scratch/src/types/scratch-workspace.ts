@@ -23,6 +23,7 @@ export interface WorkspaceChangeEvent {
   oldXml?: Element;
   oldParentId?: string | null;
   newParentId?: string | null;
+  newInputName?: string;
   isOutside?: boolean;
 
   group?: string;
