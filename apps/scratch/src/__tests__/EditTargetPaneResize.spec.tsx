@@ -7,6 +7,8 @@ import {
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { TargetPanePage } from "./page-objects/target-pane";
+import { sendRpc, sendTask } from "./rpc-helpers";
+import tasks from "./tasks";
 
 declare global {
   interface Window {
@@ -132,5 +134,101 @@ test.describe("/edit target pane after a change of size", () => {
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
+  });
+
+  test("centers the blocks of a task that is loaded after the stage got smaller while the sounds tab is shown", async ({
+    page: pwPage,
+  }) => {
+    const { page } = await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const stack = page.taskBlocks.catActor.visualTopOfEditableStack;
+    const smallStageButton = pwPage.getByRole("button", {
+      name: "Switch to small stage",
+    });
+    const largeStageButton = pwPage.getByRole("button", {
+      name: "Switch to large stage",
+    });
+
+    await expect(stack).toBeVisible();
+    const sizeBefore = await workspaceSize(pwPage);
+
+    // control: a task loaded after the same change of size, with the code tab shown, centers the blocks anew
+    await smallStageButton.click();
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+    const notCentered = await stackPosition(page);
+    const shown = await sendTask(pwPage, tasks.testTask.file, { id: 60 });
+    expect(shown.error).toBeUndefined();
+    await expect.poll(() => stackPosition(page)).not.toEqual(notCentered);
+    const centered = await stackPosition(page);
+    await largeStageButton.click();
+    await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
+
+    await pane.tab("Sounds").click();
+    await expect(stack).toBeHidden();
+    await smallStageButton.click();
+    await expect(smallStageButton).toHaveAttribute("aria-pressed", "true");
+    const hidden = await sendTask(pwPage, tasks.testTask.file, { id: 61 });
+    expect(hidden.error).toBeUndefined();
+    await pane.tab("Code").click();
+    await expect(stack).toBeVisible();
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+
+    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
+    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
+    test.fail();
+
+    expect(await stackPosition(page)).toEqual(centered);
+  });
+
+  test("centers the blocks when the task is asked for after the window got smaller while the sounds tab is shown", async ({
+    page: pwPage,
+  }) => {
+    const { page } = await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const stack = page.taskBlocks.catActor.visualTopOfEditableStack;
+    const viewport = pwPage.viewportSize()!;
+    const smallerViewport = {
+      width: viewport.width,
+      height: viewport.height - 200,
+    };
+
+    await expect(stack).toBeVisible();
+    const sizeBefore = await workspaceSize(pwPage);
+
+    // control: asking for the task after the same change of size, with the code tab shown, centers the blocks anew
+    await pwPage.setViewportSize(smallerViewport);
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+    const notCentered = await stackPosition(page);
+    const shown = await sendRpc(pwPage, { id: 60, method: "getTask" });
+    expect(shown.error).toBeUndefined();
+    await expect.poll(() => stackPosition(page)).not.toEqual(notCentered);
+    const centered = await stackPosition(page);
+    await pwPage.setViewportSize(viewport);
+    await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
+
+    await pane.tab("Sounds").click();
+    await expect(stack).toBeHidden();
+    // the task must not be asked for before the page knows about its new size
+    const resized = pwPage.evaluate(
+      () =>
+        new Promise((resolve) =>
+          window.addEventListener("resize", () => resolve(true), {
+            once: true,
+          }),
+        ),
+    );
+    await pwPage.setViewportSize(smallerViewport);
+    await resized;
+    const hidden = await sendRpc(pwPage, { id: 61, method: "getTask" });
+    expect(hidden.error).toBeUndefined();
+    await pane.tab("Code").click();
+    await expect(stack).toBeVisible();
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+
+    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
+    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
+    test.fail();
+
+    expect(await stackPosition(page)).toEqual(centered);
   });
 });
