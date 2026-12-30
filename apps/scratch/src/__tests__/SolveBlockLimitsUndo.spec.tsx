@@ -37,7 +37,7 @@ const undo = async (pwPage: Page): Promise<void> => {
   await waitForTheRefusal(pwPage);
 };
 
-/** Shorter than the usual wait, for the assertions of the known bugs. */
+/** Shorter than the usual wait. */
 const bugTimeout = { timeout: 5 * 1000 };
 
 /** Loads the test task with other block limits. On the small screen the workspace needs the zoom. */
@@ -73,10 +73,6 @@ const submittedIds = async (pwPage: Page): Promise<string[]> => {
 // The test task allows 7 motion_movesteps and 2 motion_turnright. Its editable stack is a move block
 // with a turn block below it.
 //
-// The known bugs below assert what is correct and are expected to fail until they are fixed. The
-// marker comes after the steps that set the test up, so a broken setup is still reported. The
-// assertions after it wait less than usual: a test that runs out of time fails despite the marker.
-//
 // The setups do not ask what happens to a block of the task that lies below or inside a block the
 // student deletes.
 test.describe("/solve undo and the block limits with blocks of the task", () => {
@@ -102,7 +98,6 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
   });
 
-  // Known bug: when the deletion of a task block is refused, the step before it is undone as well.
   test("keeps the block added before when the deletion of a task block the student may not add is refused", async ({
     page: pwPage,
   }) => {
@@ -122,7 +117,6 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     await waitForTheRefusal(pwPage);
     await expect(inWorkspace(pwPage, turnId)).toHaveCount(1);
 
-    test.fail();
     await expect(inWorkspace(pwPage, added)).toHaveCount(1, bugTimeout);
     await expect(moveSteps).toHaveText("6", bugTimeout);
     const ids = await submittedIds(pwPage);
@@ -154,7 +148,6 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     expect(ids).toEqual(expect.arrayContaining([topId, turnId, added]));
   });
 
-  // Known bug: the undo of a deletion also undoes the step before it.
   test("keeps the block added before a deletion when the student undoes it, with a task block they may not add below the deleted block", async ({
     page: pwPage,
   }) => {
@@ -181,12 +174,10 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     await expect(inWorkspace(pwPage, own)).toHaveCount(1);
     await expect(inWorkspace(pwPage, turnId)).toHaveCount(1);
 
-    test.fail();
     await expect(inWorkspace(pwPage, other)).toHaveCount(1, bugTimeout);
     expect(await submittedIds(pwPage)).toContain(other);
   });
 
-  // Known bug: the step before is the one that added the deleted block, so the block stays away.
   test("brings a deleted block back on undo when it was the last one the student added, with a task block they may not add below it", async ({
     page: pwPage,
   }) => {
@@ -208,11 +199,9 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     await undo(pwPage);
     await expect(inWorkspace(pwPage, turnId)).toHaveCount(1);
 
-    test.fail();
     await expect(inWorkspace(pwPage, own)).toHaveCount(1, bugTimeout);
   });
 
-  // Known bug: the same when the task block is of a kind whose limit is used up.
   test("brings a deleted block back on undo when the limit of the task block below it is used up", async ({
     page: pwPage,
   }) => {
@@ -243,11 +232,9 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
       await expect(inWorkspace(pwPage, id)).toHaveCount(1);
     }
 
-    test.fail();
     await expect(inWorkspace(pwPage, own)).toHaveCount(1, bugTimeout);
   });
 
-  // Known bug: the same with the task block in the body of the block of the student.
   test("keeps the block added before a deletion when the student undoes the deletion of a repeat block with a task block inside", async ({
     page: pwPage,
   }) => {
@@ -281,13 +268,10 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     await expect(inWorkspace(pwPage, repeat)).toHaveCount(1);
     await expect(inWorkspace(pwPage, turnId)).toHaveCount(1);
 
-    test.fail();
     await expect(inWorkspace(pwPage, other)).toHaveCount(1, bugTimeout);
     expect(await submittedIds(pwPage)).toContain(other);
   });
 
-  // Known bug: the blocks that undo shows again are not part of the work. Another block is added
-  // before the deletion, so that the deleted blocks are shown again after the undo.
   test("submits the blocks that undo shows again after the deletion of a block with a task block they may not add below it", async ({
     page: pwPage,
   }) => {
@@ -312,7 +296,6 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
       await expect(inWorkspace(pwPage, id)).toHaveCount(1);
     }
 
-    test.fail();
     expect(await submittedIds(pwPage)).toEqual(
       expect.arrayContaining([own, topId, turnId]),
     );

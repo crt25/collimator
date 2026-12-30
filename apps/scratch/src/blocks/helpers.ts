@@ -61,6 +61,37 @@ const pendingRejectionBlockIds = new Set<string>();
 // Used to detect when a block dragged onto another sprite was created in the same gesture
 let blockCreatedInCurrentGesture: string | undefined;
 
+// Blocks refused while they were dragged: they stay when they are dropped outside the workspace
+const refusedBlockIds = new Set<string>();
+
+// Whether undo or a redraw of the workspace brings the block back, which the limits do not apply to.
+// A block is added, newly or by redo, when its creation is on the undo stack and no deletion of it
+// waits to be redone. Added blocks and blocks that were refused before are checked.
+const isBlockBroughtBack = (
+  event: WorkspaceChangeEvent,
+  block: ScratchBlocksExtended.Block,
+  workspace: ScratchBlocksExtended.Workspace,
+): boolean => {
+  const { undoStack_, redoStack_ } = workspace as unknown as {
+    undoStack_: WorkspaceChangeEvent[];
+    redoStack_: WorkspaceChangeEvent[];
+  };
+
+  const isAddition =
+    undoStack_.some(
+      (entry) => entry.type === "create" && entry.blockId === event.blockId,
+    ) &&
+    !redoStack_.some(
+      (entry) => entry.type === "delete" && entry.blockId === event.blockId,
+    );
+
+  const holdsRefusedBlock = block
+    .getDescendants(false)
+    .some((descendant) => refusedBlockIds.has(descendant.id));
+
+  return !isAddition && !holdsRefusedBlock;
+};
+
 const shouldPreventBlockCreation = (
   event: WorkspaceChangeEvent,
   vm: VMExtended,
@@ -106,6 +137,12 @@ const shouldPreventBlockCreation = (
 
   const eventBlockId = event.blockId ?? "";
 
+  if (isBlockCreated && isBlockBroughtBack(event, block, workspace)) {
+    // no drag created this block
+    blockCreatedInCurrentGesture = undefined;
+    return false;
+  }
+
   const excludeStackBlocksInRuntime =
     isBlockDraggedToSprite && blockCreatedInCurrentGesture === eventBlockId;
 
@@ -136,6 +173,10 @@ const shouldPreventBlockCreation = (
     const hasActiveGesture = !!(workspace as any).currentGesture_;
     if (hasActiveGesture) {
       pendingRejectionBlockIds.add(event.blockId ?? "");
+      // the editor creates a shadow block itself, when a reporter leaves its input
+      if (!(block as unknown as { isShadow: () => boolean }).isShadow()) {
+        refusedBlockIds.add(eventBlockId);
+      }
     } else {
       // the block is already on the workspace, so we must explicitly undo to remove it
       // see Blockly.onKeyDown_ in scratch-blocks/core/blockly.js
