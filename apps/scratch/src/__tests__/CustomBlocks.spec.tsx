@@ -143,6 +143,56 @@ const allowingCustomBlocks = (): ReturnType<typeof changedTask> =>
     },
   });
 
+/**
+ * A task that has a custom block with one input of its own, but does not allow custom blocks: every
+ * copy of the input is refused, as it should be.
+ */
+const refusingCustomBlocks = (): ReturnType<typeof changedTask> =>
+  changedTask(tasks.testTask, {
+    project: (project) => {
+      const blocks = project.targets[1].blocks as Record<string, unknown>;
+
+      blocks.definition = {
+        opcode: "procedures_definition",
+        next: null,
+        parent: null,
+        inputs: { custom_block: [1, "prototype"] },
+        fields: {},
+        shadow: false,
+        topLevel: true,
+        x: 187,
+        y: -90,
+      };
+      blocks.prototype = {
+        opcode: "procedures_prototype",
+        next: null,
+        parent: "definition",
+        inputs: { inputId: [1, "inputReporter"] },
+        fields: {},
+        shadow: true,
+        topLevel: false,
+        mutation: {
+          tagName: "mutation",
+          children: [],
+          proccode: "jump %s",
+          argumentids: '["inputId"]',
+          argumentnames: '["number or text"]',
+          argumentdefaults: '[""]',
+          warp: "false",
+        },
+      };
+      blocks.inputReporter = {
+        opcode: "argument_reporter_string_number",
+        next: null,
+        parent: "prototype",
+        inputs: {},
+        fields: { VALUE: ["number or text", null] },
+        shadow: true,
+        topLevel: false,
+      };
+    },
+  });
+
 test.describe("/solve custom blocks", () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await open(page, `${baseURL!}/solve`);
@@ -213,6 +263,27 @@ test.describe("/solve custom blocks", () => {
 
     await sendTask(pwPage, allowingCustomBlocks().file);
     await makeCustomBlock(pwPage);
+    await expect.poll(() => blocksInWorkspace(pwPage)).toBeGreaterThan(0);
+    expect(await copiesOfInput(pwPage)).toBe(0);
+
+    await dragReporterOut(pwPage, "stage");
+
+    // read what is shown first: the workspace is drawn again from the project when the submission is made
+    const shown = await settledCopiesOfInput(pwPage);
+    expect(shown).toBe(await copiesOfInputInSubmission(pwPage, 1));
+  });
+
+  // Known bug: a copy that is not allowed and is dropped outside the workspace (here on the stage) is
+  // refused but never taken back. It stays in the workspace at the place of the input, although the
+  // project does not have it. The expectation is the correct behavior (what is shown is what is
+  // submitted), so the test is expected to fail until this is fixed. The task does not allow custom
+  // blocks, so every copy is refused.
+  test("shows the copies of the input that are in the submission after a copy the task does not allow was dropped on the stage", async ({
+    page: pwPage,
+  }) => {
+    test.fail();
+
+    await sendTask(pwPage, refusingCustomBlocks().file);
     await expect.poll(() => blocksInWorkspace(pwPage)).toBeGreaterThan(0);
     expect(await copiesOfInput(pwPage)).toBe(0);
 
