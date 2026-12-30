@@ -8,6 +8,7 @@ import { AssertionVariantTaskPage } from "./page-objects/assertion-variant-task"
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { sendRpc } from "./rpc-helpers";
 import assertionVariants from "./tasks/assertion-variants";
+import { changedTask } from "./tasks/task-builders";
 import type { Locator } from "playwright/test";
 
 declare global {
@@ -61,6 +62,28 @@ test.describe("/solve assertion scenarios", () => {
 
     await expect(page.assertionState.passed).toHaveText("1");
     await expect(page.assertionState.total).toHaveText("1");
+  });
+
+  test("counts an assertion that only a clone of the sprite checks", async ({
+    page: pwPage,
+  }) => {
+    // the assertion stands below "when I start as a clone" instead of the after-run hat
+    const task = changedTask(assertionVariants.clone, {
+      project: (project) => {
+        const blocks = project.targets[1].blocks as Record<
+          string,
+          { opcode: string }
+        >;
+
+        blocks["4_e9[GL:|#*oG]X]FdQm"].opcode = "control_start_as_clone";
+      },
+    });
+    const page = await AssertionVariantTaskPage.load(pwPage, task);
+
+    await page.pressGreenFlag();
+
+    await expect(page.assertionState.total).toHaveText("1");
+    await expect(page.assertionState.passed).toHaveText("0");
   });
 
   test("counts the blocks a student adds once while a clone of the sprite is alive", async ({
@@ -369,5 +392,81 @@ test.describe("/solve assertion scenarios", () => {
     });
 
     expect(firstDelayWithoutResult).toBeNull();
+  });
+
+  test("counts the assertion of a clone that is clicked after its sprite, in a run of its own", async ({
+    page: pwPage,
+  }) => {
+    // The assertion stands below "when this sprite clicked" and holds for every x below 200. The clone
+    // goes to x 120 and fails an assertion of its own there, which shows that it has arrived.
+    const task = changedTask(assertionVariants.clone, {
+      crt: (crt) => {
+        crt.enableStageInteractions = true;
+      },
+      project: (project) => {
+        const blocks = project.targets[1].blocks as Record<
+          string,
+          Record<string, unknown>
+        >;
+
+        blocks["4_e9[GL:|#*oG]X]FdQm"].opcode = "event_whenthisspriteclicked";
+        Object.assign(blocks["f();?%T;l:K-w%Qo!`Dg"], {
+          opcode: "operator_lt",
+          inputs: {
+            OPERAND1: [3, "KMNp~3loiK%UvhdlsKNE", [10, "0"]],
+            OPERAND2: [1, [10, "200"]],
+          },
+        });
+        blocks.startAsClone = {
+          opcode: "control_start_as_clone",
+          next: "cloneGoes",
+          parent: null,
+          inputs: {},
+          fields: {},
+          shadow: false,
+          topLevel: true,
+          x: 572,
+          y: 384,
+        };
+        blocks.cloneGoes = {
+          opcode: "motion_setx",
+          next: "cloneArrived",
+          parent: "startAsClone",
+          inputs: { X: [1, [4, "120"]] },
+          fields: {},
+          shadow: false,
+          topLevel: false,
+        };
+        blocks.cloneArrived = {
+          opcode: "assertions_noop_assert",
+          next: null,
+          parent: "cloneGoes",
+          inputs: {},
+          fields: {},
+          shadow: false,
+          topLevel: false,
+        };
+      },
+    });
+    const page = await AssertionVariantTaskPage.load(pwPage, task);
+    const clickStageAt = async (x: number): Promise<void> => {
+      const stage = (await pwPage.locator("canvas").first().boundingBox())!;
+
+      await pwPage.mouse.click(
+        stage.x + stage.width * (0.5 + x / 480),
+        stage.y + stage.height / 2,
+      );
+    };
+
+    await page.pressGreenFlag();
+    await expect(page.assertionState.total).toHaveText("1");
+
+    // the sprite checks the assertion in one run, the clone in the next
+    await clickStageAt(0);
+    await expect(page.assertionState.total).toHaveText("2");
+    await clickStageAt(120);
+
+    await expect(page.assertionState.total).toHaveText("3");
+    await expect(page.assertionState.passed).toHaveText("2");
   });
 });
