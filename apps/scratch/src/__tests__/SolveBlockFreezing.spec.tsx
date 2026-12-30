@@ -166,15 +166,9 @@ test.describe("/solve block freezing", () => {
     );
   });
 
-  // Known bug: after another sprite was selected and the first one again, the frozen and
-  // appendable markings are gone from the blocks, and blocks can be connected above both stacks.
-  // The expectations below are the correct behavior, so the test is expected to fail until this is
-  // fixed (test.fail turns an unexpected pass into a failure).
   test("keeps frozen and appendable stacks closed after another sprite was selected", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page } = await TestTaskPage.load(pwPage);
     const {
       topOfFrozenStack,
