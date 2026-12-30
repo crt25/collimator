@@ -1170,6 +1170,13 @@ class Blocks extends React.Component<Props, State> {
 
     if (!isBlocked) {
       this.props.vm.blockListener(event);
+    } else if (event.type === "endDrag") {
+      // the vm still has to end the drag, but must not copy the blocks
+      this.props.vm.blockListener({
+        type: event.type,
+        blockId: event.blockId,
+        isOutside: false,
+      });
     }
 
     if (!this.blocks) {
