@@ -18,6 +18,7 @@
     "posttest": "nyc report && yarn test:cov:disable",
     "lint": "eslint src/",
     "lint:fix": "eslint --fix src/",
+    "lint:imports": "depcruise src --config .dependency-cruiser.cjs",
     "i18n:extract": "formatjs extract 'src/{components,sections,extensions,blocks,hooks}/**/*.{js,ts,tsx}' --format crowdin --out-file src/content/locales/en.json",
     "i18n:compile": "formatjs compile-folder --ast --format crowdin src/content/locales src/content/compiled-locales",
     "i18n:fill": "node ./scripts/fill-locales.mjs",
@@ -223,6 +224,7 @@
     "@types/webpack": "^5.28.5",
     "archiver": "^7.0.1",
     "cross-env": "^7.0.3",
+    "dependency-cruiser": "^18.9.1",
     "eslint-config-next": "16.0.10",
     "eslint-plugin-import": "^2.32.0",
     "nyc": "^17.1.0"
