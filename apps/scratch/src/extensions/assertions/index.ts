@@ -57,9 +57,15 @@ const blockIconURI = testIconWhite;
  */
 const menuIconURI = testIconBlack;
 
+type AssertionResult = {
+  assertionName: string;
+  blockId: string;
+  run: number;
+};
+
 type CustomState = {
-  passedAssertions: { assertionName: string; blockId: string }[];
-  failedAssertions: { assertionName: string; blockId: string }[];
+  passedAssertions: AssertionResult[];
+  failedAssertions: AssertionResult[];
 };
 
 const EXTENSION_ID = ExtensionId.Assertions;
@@ -130,6 +136,12 @@ class AssertionExtension {
    * Whether assertions are currently being run.
    */
   private runningAssertions: boolean = false;
+
+  /**
+   * The number of the current run. A run ends when its assertions have run,
+   * so the after-run scripts belong to the run before them.
+   */
+  private run: number = 0;
 
   private passedAssertions: Assertion[] = [];
   private failedAssertions: Assertion[] = [];
@@ -325,22 +337,36 @@ class AssertionExtension {
     const targetStates = this.runtime.targets.map((target) => ({
       targetId: target.id,
       targetName: target.getName(),
-      state: getCustomState(target),
+      state: this.getReportedState(target),
     }));
 
     this.passedAssertions = targetStates.flatMap(
       ({ targetId, targetName, state }) =>
         state.passedAssertions.map(
-          (a) => ({ targetId, targetName, ...a }) satisfies Assertion,
+          ({ assertionName, blockId }) =>
+            ({
+              targetId,
+              targetName,
+              assertionName,
+              blockId,
+            }) satisfies Assertion,
         ),
     );
 
     this.failedAssertions = targetStates.flatMap(
       ({ targetId, targetName, state }) =>
         state.failedAssertions.map(
-          (a) => ({ targetId, targetName, ...a }) satisfies Assertion,
+          ({ assertionName, blockId }) =>
+            ({
+              targetId,
+              targetName,
+              assertionName,
+              blockId,
+            }) satisfies Assertion,
         ),
     );
+
+    this.run++;
 
     this.updateBlockGlow();
 
@@ -350,6 +376,42 @@ class AssertionExtension {
       this.failedAssertions,
     );
   };
+
+  /**
+   * The results that a target adds to the reported ones. A clone shares the name
+   * and the blocks of its sprite, so it adds none for a block that the sprite
+   * has a result for from the same run.
+   */
+  private getReportedState(target: VM.TargetExtended): CustomState {
+    const state = getCustomState(target);
+
+    if (target.isOriginal) {
+      return state;
+    }
+
+    const keyOf = ({ run, blockId }: AssertionResult): string =>
+      `${run} ${blockId}`;
+
+    const checkedBySprite = new Set(
+      this.runtime.targets
+        .filter((other) => other.isOriginal && other.sprite === target.sprite)
+        .map(getCustomState)
+        .flatMap(({ passedAssertions, failedAssertions }) => [
+          ...passedAssertions,
+          ...failedAssertions,
+        ])
+        .map(keyOf),
+    );
+
+    return {
+      passedAssertions: state.passedAssertions.filter(
+        (result) => !checkedBySprite.has(keyOf(result)),
+      ),
+      failedAssertions: state.failedAssertions.filter(
+        (result) => !checkedBySprite.has(keyOf(result)),
+      ),
+    };
+  }
 
   /**
    * Callback for when the red stop button is pressed.
@@ -453,6 +515,7 @@ class AssertionExtension {
     const newAssertion = {
       assertionName: args.NAME ?? formatMessage(messages.unnamedAssertion),
       blockId: thread.stack[thread.stack.length - 1],
+      run: this.run,
     };
 
     setCustomState(target, {

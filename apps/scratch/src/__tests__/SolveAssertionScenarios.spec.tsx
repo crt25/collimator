@@ -41,14 +41,9 @@ test.describe("/solve assertion scenarios", () => {
     await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
   });
 
-  // Known bug: the after-run assertions also run for the clone of the sprite, which never moved, so a
-  // correct solution shows 1 passed of 2 and the clone's copy of the assertion fails. The expectation is
-  // the correct behavior, so the test is expected to fail until this is fixed.
   test("counts an assertion once when the sprite has made a clone of itself", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const page = await AssertionVariantTaskPage.load(
       pwPage,
       assertionVariants.clone,
