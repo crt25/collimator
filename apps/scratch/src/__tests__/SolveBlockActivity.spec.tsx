@@ -391,6 +391,57 @@ test.describe("/solve block activity", () => {
     ).toMatchObject([{ data: { blockId: innerId, newParentId: repeatId } }]);
   });
 
+  test("does not report the number that comes back into a lone block when a variable or reporter is taken out", async ({
+    page: pwPage,
+  }) => {
+    await loadTask(
+      pwPage,
+      changedTask(tasks.testTask, {
+        project: (project) => {
+          Object.assign(project.targets[1].blocks as object, {
+            loneSteps: {
+              opcode: "motion_movesteps",
+              next: null,
+              parent: null,
+              inputs: { STEPS: [3, "innerReporter", [4, "10"]] },
+              fields: {},
+              shadow: false,
+              topLevel: true,
+              x: 400,
+              y: -150,
+            },
+            innerReporter: {
+              opcode: "motion_xposition",
+              next: null,
+              parent: "loneSteps",
+              inputs: {},
+              fields: {},
+              shadow: false,
+              topLevel: false,
+            },
+          });
+        },
+      }),
+    );
+
+    const page = ActivityPage.attach(pwPage);
+    await page.resetZoom();
+
+    const reporter = pwPage.locator(
+      "g.blocklyDraggable[data-id='innerReporter']",
+    );
+    await page.dragToFreePlace(reporter);
+
+    const activities = await activitiesUntilStop(pwPage, page);
+
+    // the number is back in the field, which is a move for the editor
+    expect(
+      activities.filter((activity) => activity.action === "move"),
+    ).toMatchObject([
+      { data: { blockId: "innerReporter", oldParentId: "loneSteps" } },
+    ]);
+  });
+
   test("sends the new structure of the stacks when a block is moved", async ({
     page: pwPage,
   }) => {
@@ -408,6 +459,86 @@ test.describe("/solve block activity", () => {
     expect(
       blocks[await page.idOf(taskBlocks.visualTopOfEditableStack)].next,
     ).toBeNull();
+  });
+
+  test("reports only the move out when the other number field of a lone task block does not take a reporter", async ({
+    page: pwPage,
+  }) => {
+    await loadTask(
+      pwPage,
+      changedTask(tasks.testTask, {
+        project: (project) => {
+          Object.assign(project.targets[1].blocks as object, {
+            loneAdder: {
+              opcode: "operator_add",
+              next: null,
+              parent: null,
+              inputs: {
+                // no number below: one would not survive taking the drop back
+                NUM1: [2, "innerReporter"],
+                NUM2: [1, [4, "2"]],
+              },
+              fields: {},
+              shadow: false,
+              topLevel: true,
+              x: 400,
+              y: -150,
+            },
+            innerReporter: {
+              opcode: "motion_xposition",
+              next: null,
+              parent: "loneAdder",
+              inputs: {},
+              fields: {},
+              shadow: false,
+              topLevel: false,
+            },
+          });
+        },
+      }),
+    );
+
+    const page = ActivityPage.attach(pwPage);
+    await page.resetZoom();
+
+    const host = pwPage.locator("g.blocklyDraggable[data-id='loneAdder']");
+    const reporter = pwPage.locator(
+      "g.blocklyDraggable[data-id='innerReporter']",
+    );
+    await page.scrollBlockIntoView(host);
+
+    const from = (await page.outlineOf(reporter).boundingBox())!;
+    await pwPage.mouse.move(from.x + 6, from.y + from.height / 2);
+    await pwPage.mouse.down();
+    await pwPage.mouse.move(from.x + 40, from.y + 60, { steps: 5 });
+
+    // the number of the second field, which the reporter is let go on at its left edge
+    const field = (await host
+      .locator("g[data-shapes='argument round']")
+      .boundingBox())!;
+    await pwPage.mouse.move(field.x + 6, field.y + field.height / 2, {
+      steps: 10,
+    });
+    await expect
+      .poll(async () =>
+        Math.abs((await page.outlineOf(reporter).boundingBox())!.x - field.x),
+      )
+      .toBeLessThan(5);
+    await pwPage.mouse.up();
+
+    const activities = await activitiesUntilStop(pwPage, page);
+    const stop = activities[activities.length - 1];
+
+    // the number of the task stays, and the reporter is back in its first field
+    expect(stop.solution.targets[1].blocks.loneAdder.inputs).toEqual({
+      NUM1: [2, "innerReporter"],
+      NUM2: [1, [4, "2"]],
+    });
+    expect(
+      activities.filter((activity) => activity.action === "move"),
+    ).toMatchObject([
+      { data: { blockId: "innerReporter", newParentId: null } },
+    ]);
   });
 
   test("reports a block dragged to the toolbox as deleted", async ({
@@ -436,6 +567,55 @@ test.describe("/solve block activity", () => {
       blockType: "motion_movesteps",
       deletedBlocks: [],
     });
+  });
+
+  test("reports no move for a block that is let go over the stage while it snaps into a lone repeat block", async ({
+    page: pwPage,
+  }) => {
+    await loadTask(
+      pwPage,
+      changedTask(tasks.testTask, {
+        crt: (crt) => {
+          crt.allowedBlocks.control_repeat = -1;
+        },
+      }),
+    );
+
+    const page = ActivityPage.attach(pwPage);
+    await page.resetZoom();
+
+    // the repeat block stands at the right edge of the workspace, next to the stage
+    const stage = (await pwPage.locator("canvas").first().boundingBox())!;
+    const canvas = (await page.blockCanvas.boundingBox())!;
+    const repeat = await page.createNewStack("control_repeat", {
+      grab: { x: 8, y: 50 },
+      drop: { x: stage.x - 60 - canvas.x, y: stage.y + 80 - canvas.y },
+    });
+    const body = (await page.outlineOf(repeat).boundingBox())!;
+    const blocksBefore = await page.blocksOfCurrentTarget.count();
+
+    // a new block is taken by its right end, which is over the stage when its left end is in the body
+    const block = (await page
+      .getBlockInToolbox("motion_movesteps")
+      .boundingBox())!;
+    const grab = { x: block.width - 6, y: 10 };
+    await pwPage.mouse.move(block.x + grab.x, block.y + grab.y);
+    await pwPage.mouse.down();
+    await pwPage.mouse.move(body.x + 12 + grab.x, body.y + 34 + grab.y, {
+      steps: 15,
+    });
+    expect(body.x + 12 + grab.x).toBeGreaterThan(stage.x);
+    await expect(pwPage.locator("g.blocklyInsertionMarker")).not.toHaveCount(0);
+    await pwPage.mouse.up();
+
+    // the editor takes the drop back
+    await expect(page.blocksOfCurrentTarget).toHaveCount(blocksBefore);
+
+    const activities = await activitiesUntilStop(pwPage, page);
+
+    expect(activities.filter((activity) => activity.action === "move")).toEqual(
+      [],
+    );
   });
 
   test("lists the blocks below the top one when a stack is deleted", async ({
