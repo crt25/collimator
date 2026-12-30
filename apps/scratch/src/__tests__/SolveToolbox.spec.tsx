@@ -550,6 +550,9 @@ test.describe("/solve toolbox", () => {
 
     // a student can use it
     await page.getCategory("My Blocks").click();
+    // the click scrolls the flyout; a trial click waits until the block has stopped moving, so that
+    // the drag, which does not wait by itself, takes hold of it
+    await call.click({ trial: true });
     await page.createNewStack("procedures_call");
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       blocksWithDefinition + 1,
