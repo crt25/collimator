@@ -7,12 +7,17 @@ import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { sendRpc, submittedProject } from "./rpc-helpers";
 import { loadTask } from "./helpers";
 import {
-  SolvePage,
+  blockIds,
+  drag,
   dragIntoBody,
   dragToToolbox,
   inWorkspace,
+  leftEdgeOf,
   newBlockOf,
+  SolvePage,
   waitForTheRefusal,
+  waitUntilStill,
+  workspaceBlocks,
   zoomOutTwice,
 } from "./workspace-helpers";
 import tasks from "./tasks";
@@ -339,5 +344,130 @@ test.describe("/solve undo and the block limits with blocks of the task", () => 
     for (const id of [own, turnId]) {
       await expect(inWorkspace(pwPage, id)).toHaveCount(1);
     }
+  });
+
+  test("does not bring a refused paste in on redo", async ({
+    page: pwPage,
+  }) => {
+    const page = await loadWithLimits(pwPage, () => {});
+    const turnRight = page.getBlockConfigButton("motion_turnright");
+
+    const first = await newBlockOf(pwPage, () =>
+      page.createNewStack("motion_turnright"),
+    );
+    await newBlockOf(pwPage, () =>
+      page.createNewStack("motion_turnright", { drop: { x: 450, y: 60 } }),
+    );
+    await expect(turnRight).toHaveText("0");
+    const count = (await blockIds(pwPage)).length;
+
+    await page.copyStack(inWorkspace(pwPage, first));
+    await page.pasteStack();
+    await waitForTheRefusal(pwPage);
+    await expect(pwPage.locator(workspaceBlocks)).toHaveCount(count);
+
+    await pwPage.keyboard.press("ControlOrMeta+Shift+Z");
+    await waitForTheRefusal(pwPage);
+
+    await expect(pwPage.locator(workspaceBlocks)).toHaveCount(count);
+    await expect(turnRight).toHaveText("0");
+  });
+
+  test("does not add the block to the shown sprite on redo after it was dragged from the toolbox onto another sprite", async ({
+    page: pwPage,
+  }) => {
+    const page = await loadWithLimits(pwPage, () => {});
+    const turnRight = page.getBlockConfigButton("motion_turnright");
+
+    await newBlockOf(pwPage, () => page.createNewStack("motion_turnright"));
+    await expect(turnRight).toHaveText("1");
+    const count = (await blockIds(pwPage)).length;
+
+    // the block goes straight to the sprite in the sprite pane, without being dropped in the workspace
+    const box = (await page
+      .getBlockInToolbox("motion_turnright")
+      .boundingBox())!;
+    await pwPage.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await pwPage.mouse.down();
+    await pwPage.mouse.move(box.x + 100, box.y + 100, { steps: 5 });
+    await page.getSpriteSelectorItem("Sprite2").hover({ force: true });
+    await pwPage.mouse.up();
+    await expect(turnRight).toHaveText("0");
+    await waitForTheRefusal(pwPage);
+
+    await pwPage.keyboard.press("ControlOrMeta+Shift+Z");
+    await waitForTheRefusal(pwPage);
+
+    await expect(pwPage.locator(workspaceBlocks)).toHaveCount(count);
+    await expect(turnRight).toHaveText("0");
+  });
+
+  test("does not copy a pasted block over the limit after another sprite was shown", async ({
+    page: pwPage,
+  }) => {
+    const page = await loadWithLimits(pwPage, () => {});
+    const turnRight = page.getBlockConfigButton("motion_turnright");
+
+    const own = await newBlockOf(pwPage, () =>
+      page.createNewStack("motion_turnright"),
+    );
+    await page.copyStack(inWorkspace(pwPage, own));
+    const pasted = await newBlockOf(pwPage, () => page.pasteStack());
+    await expect(turnRight).toHaveText("0");
+
+    await page.getSpriteSelectorItem("Sprite2").click();
+    await expect(pwPage.locator(workspaceBlocks)).toHaveCount(0);
+    await page.getSpriteSelectorItem("Sprite1").click();
+    await expect(inWorkspace(pwPage, pasted)).toHaveCount(1);
+    await waitForTheRefusal(pwPage);
+
+    await page.dragBlockToSprite(inWorkspace(pwPage, pasted), "Sprite2");
+    await waitForTheRefusal(pwPage);
+
+    await expect(turnRight).toHaveText("0");
+    await page.getSpriteSelectorItem("Sprite2").click();
+    await expect(pwPage.locator(workspaceBlocks)).toHaveCount(0);
+  });
+
+  test("takes back only the last step when a reporter is put into an input out of which one was dragged before", async ({
+    page: pwPage,
+  }) => {
+    const page = await loadWithLimits(pwPage, (allowed) => {
+      allowed.operator_add = -1;
+    });
+    const own = await newBlockOf(pwPage, () =>
+      page.createNewStack("motion_movesteps"),
+    );
+    const input = await leftEdgeOf(
+      inWorkspace(pwPage, own).locator("g[data-shapes='argument round']"),
+    );
+    await pwPage
+      .locator(".scratchCategoryMenuItem", { hasText: "Operators" })
+      .click();
+    // the toolbox scrolls to the category
+    await waitUntilStill(page.getBlockInToolbox("operator_add"));
+    const reporter = await newBlockOf(pwPage, async () =>
+      drag(
+        pwPage,
+        await leftEdgeOf(page.getBlockInToolbox("operator_add")),
+        input,
+      ),
+    );
+    const inOwn = inWorkspace(pwPage, own).locator(`[data-id='${reporter}']`);
+    await expect(inOwn).toHaveCount(1);
+
+    // out of the input, which shows its default value again, and back into it
+    await drag(pwPage, await leftEdgeOf(inWorkspace(pwPage, reporter)), {
+      x: input.x,
+      y: input.y - 100,
+    });
+    await expect(inOwn).toHaveCount(0);
+    await drag(pwPage, await leftEdgeOf(inWorkspace(pwPage, reporter)), input);
+    await expect(inOwn).toHaveCount(1);
+
+    await undo(pwPage);
+
+    await expect(inOwn).toHaveCount(0);
+    await expect(inWorkspace(pwPage, reporter)).toHaveCount(1);
   });
 });

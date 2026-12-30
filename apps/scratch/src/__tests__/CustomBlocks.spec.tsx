@@ -8,6 +8,7 @@ import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { sendRpc, sendTask, submittedProject } from "./rpc-helpers";
 import tasks from "./tasks";
 import { changedTask } from "./tasks/task-builders";
+import { drag, leftEdgeOf } from "./workspace-helpers";
 import type { Page } from "playwright/test";
 
 declare global {
@@ -292,6 +293,29 @@ test.describe("/solve custom blocks", () => {
     // read what is shown first: the workspace is drawn again from the project when the submission is made
     const shown = await settledCopiesOfInput(pwPage);
     expect(shown).toBe(await copiesOfInputInSubmission(pwPage, 1));
+  });
+
+  test("does not submit a refused copy of the input that undo brings back after it was dropped on the toolbox", async ({
+    page: pwPage,
+  }) => {
+    await sendTask(pwPage, refusingCustomBlocks().file);
+    await expect.poll(() => blocksInWorkspace(pwPage)).toBeGreaterThan(0);
+    const toolbox = (await RpcPage.attach(pwPage).toolbox.boundingBox())!;
+    const input = pwPage
+      .locator("g.blocklyDraggable[data-shapes='c-block c-1 hat']")
+      .last()
+      .locator("g[data-shapes='argument round']")
+      .first();
+
+    await drag(pwPage, await leftEdgeOf(input), {
+      x: toolbox.x + toolbox.width / 2,
+      y: toolbox.y + toolbox.height / 2,
+    });
+    await settledCopiesOfInput(pwPage);
+    await pwPage.keyboard.press("ControlOrMeta+Z");
+    await settledCopiesOfInput(pwPage);
+
+    expect(await copiesOfInputInSubmission(pwPage, 1)).toBe(0);
   });
 });
 
