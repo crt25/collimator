@@ -6,6 +6,7 @@ import {
 import { isTopOfItsStack } from "./freezing-helpers";
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
+import { sendRpc } from "./rpc-helpers";
 
 declare global {
   interface Window {
@@ -270,6 +271,66 @@ test.describe("/solve block freezing", () => {
       visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
     );
 
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+  });
+
+  // The app loads the project again when the platform fetches the submission, and the blocks of
+  // the stacks are marked again. After a language change the editor is mounted anew, so its
+  // listeners for a loaded project run in another order than at the start.
+  test("lets the student delete a block added to an appendable stack after a language change and a fetched submission", async ({
+    page: pwPage,
+  }) => {
+    const { page, task } = await TestTaskPage.load(pwPage);
+    const { visualTopOfAppendableStack, visualBottomOfAppendableStack } =
+      page.taskBlocks.catActor;
+
+    await pwPage.evaluate(() => {
+      const event = new window.MockMessageEvent(window.parent, {
+        id: 52,
+        method: "setLocale",
+        params: "fr",
+      });
+
+      window.dispatchEvent(event);
+    });
+    await expect(page.stage).toContainText("Scène");
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+
+    await page.appendNewBlockTo(
+      "motion_movesteps",
+      visualBottomOfAppendableStack,
+    );
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the editor tells the VM about the dropped block one tick later
+    await pwPage.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
+    );
+
+    const response = await sendRpc(pwPage, { id: 53, method: "getSubmission" });
+    expect(response.error).toBeUndefined();
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the added block is the last block of the appendable stack
+    await page.removeBlock(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
+    );
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+
+    // the task blocks of the stack stay closed
+    await page.removeBlock(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
+    );
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       task.blocksOfMainTarget,
     );

@@ -4,9 +4,13 @@ import {
   MockMessageEvent,
 } from "./mock-message-event";
 import { AssertionVariantTaskPage } from "./page-objects/assertion-variant-task";
+import { RpcPage } from "./page-objects/rpc-page";
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
+import { sendRpc, sendSubmission, sendTask } from "./rpc-helpers";
+import tasks from "./tasks";
 import assertionVariants from "./tasks/assertion-variants";
+import { changedTask } from "./tasks/task-builders";
 import type { Locator } from "playwright/test";
 
 declare global {
@@ -164,5 +168,73 @@ test.describe("/solve block freezing scenarios", () => {
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       task.blocksOfMainTarget,
     );
+  });
+
+  // A project file stores the reporter of a variable without an id, so it gets a new one at every
+  // load. Only the block that holds it tells that it came with the task.
+  test("keeps a variable of the task in a slot of a frozen and of an appendable stack closed", async ({
+    page: pwPage,
+  }) => {
+    const topOfFrozenStack = "*t~VMcxLD[(lt8Ja;s#-";
+    const topOfAppendableStack = "iY}I[=PNCjG}GzJS1G/X";
+    const variable = [12, "my variable", "`jEk@4|i[#Fk?(8x)AV.-my variable"];
+    let projectJson = "";
+
+    const task = changedTask(tasks.testTask, {
+      project: (project) => {
+        const sprite = project.targets.find(
+          (target) => target.name === "Sprite1",
+        )!;
+        const blocks = sprite.blocks as Record<
+          string,
+          { inputs: Record<string, unknown> }
+        >;
+
+        blocks[topOfFrozenStack].inputs.SECS = [3, variable, [4, "1"]];
+        blocks[topOfAppendableStack].inputs.DIRECTION = [
+          3,
+          variable,
+          [8, "90"],
+        ];
+        projectJson = JSON.stringify(project);
+      },
+    });
+    const page = RpcPage.attach(pwPage);
+
+    const expectVariablesToBeClosed = async (when: string): Promise<void> => {
+      for (const [top, state] of [
+        [topOfFrozenStack, "frozen"],
+        [topOfAppendableStack, "appendable"],
+      ]) {
+        const reporter = pwPage
+          .locator(`[data-id='${top}']`)
+          .locator("g.blocklyDraggable[data-id]", { hasText: /my\svariable/ });
+
+        await expect(reporter, when).toHaveClass(
+          new RegExp(`frozen-block-${state}`),
+        );
+
+        const blocks = await page.blocksOfCurrentTarget.count();
+        await page.removeBlock(reporter);
+
+        await expect(reporter, when).toHaveCount(1);
+        await expect(page.blocksOfCurrentTarget, when).toHaveCount(blocks);
+      }
+    };
+
+    const loaded = await sendTask(pwPage, task.file, { id: 60 });
+    expect(loaded.error).toBeUndefined();
+    await page.resetZoom();
+    await expectVariablesToBeClosed("when the task is loaded");
+
+    const reopened = await sendSubmission(pwPage, task.file, projectJson, {
+      id: 61,
+    });
+    expect(reopened.error).toBeUndefined();
+    await expectVariablesToBeClosed("when the submission is opened again");
+
+    const fetched = await sendRpc(pwPage, { id: 62, method: "getSubmission" });
+    expect(fetched.error).toBeUndefined();
+    await expectVariablesToBeClosed("after the submission was fetched");
   });
 });
