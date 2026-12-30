@@ -214,6 +214,7 @@ class Blocks extends React.Component<Props, State> {
   private builtToolboxXML?: string;
   private setToolboxRefreshEnabled?: (enabled: boolean) => void;
   private toolboxUpdateTimeout?: number;
+  private centerWhenShown = false;
 
   private fieldChangeDebouncers = new Map<
     string,
@@ -472,18 +473,25 @@ class Blocks extends React.Component<Props, State> {
     if (this.props.isVisible) {
       // Scripts tab
       this.getWorkspace().setVisible(true);
+      let redrawn: Promise<void> | undefined;
       if (
         prevProps.locale !== this.props.locale ||
         this.props.locale !== this.props.vm.getLocale()
       ) {
         // call setLocale if the locale has changed, or changed while the blocks were hidden.
         // vm.getLocale() will be out of sync if locale was changed while not visible
-        this.setLocale();
+        redrawn = this.setLocale();
       } else {
         this.refreshWorkspace();
       }
 
       window.dispatchEvent(new Event("resize"));
+
+      if (this.centerWhenShown) {
+        this.centerWhenShown = false;
+        // a new language draws the blocks again, at the remembered position
+        Promise.resolve(redrawn).then(() => this.centerBlocks());
+      }
     } else {
       this.getWorkspace().setVisible(false);
     }
@@ -515,12 +523,14 @@ class Blocks extends React.Component<Props, State> {
 
   setLocale() {
     this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
-    this.props.vm.setLocale(this.props.locale, this.props.messages).then(() => {
-      const flyout = this.getWorkspaceFlyout();
+    return this.props.vm
+      .setLocale(this.props.locale, this.props.messages)
+      .then(() => {
+        const flyout = this.getWorkspaceFlyout();
 
-      flyout.setRecyclingEnabled(false);
-      this.refreshWorkspace();
-    });
+        flyout.setRecyclingEnabled(false);
+        this.refreshWorkspace();
+      });
   }
 
   updateToolbox() {
@@ -660,6 +670,18 @@ class Blocks extends React.Component<Props, State> {
       this.requestToolboxUpdate();
     }
 
+    // a hidden workspace without a height cannot be centered, this waits until it is shown
+    this.centerWhenShown =
+      !this.props.isVisible && !workspace.getMetrics()?.viewHeight;
+
+    if (!this.centerWhenShown) {
+      this.centerBlocks();
+    }
+  };
+
+  centerBlocks() {
+    const workspace = this.getWorkspace();
+
     const blockId =
       workspace
         .getAllBlocks()
@@ -672,7 +694,7 @@ class Blocks extends React.Component<Props, State> {
     } else {
       workspace.scrollCenter();
     }
-  };
+  }
 
   updateToolboxBlockValue(id: string, value: string) {
     this.withToolboxUpdates(() => {

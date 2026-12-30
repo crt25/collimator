@@ -196,10 +196,6 @@ test.describe("/edit target pane after a change of size", () => {
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
 
-    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
-    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
-    test.fail();
-
     expect(await stackPosition(page)).toEqual(centered);
   });
 
@@ -247,10 +243,6 @@ test.describe("/edit target pane after a change of size", () => {
     await pane.tab("Code").click();
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
-
-    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
-    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
-    test.fail();
 
     expect(await stackPosition(page)).toEqual(centered);
   });
