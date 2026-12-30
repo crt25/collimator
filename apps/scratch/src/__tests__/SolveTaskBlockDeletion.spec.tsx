@@ -455,4 +455,90 @@ test.describe("/solve deleting blocks of the task with blocks of the student", (
       task.blocksOfMainTarget + 1,
     );
   });
+
+  // Known bug: a block of the task that hangs below a block of the student is deleted with it, also
+  // in an appendable stack after the toolbox was rebuilt.
+  test("keeps a task block moved below a block added to an appendable stack when the student drags that block away, after the toolbox was rebuilt", async ({
+    page: pwPage,
+  }) => {
+    const { page, task } = await TestTaskPage.load(pwPage);
+    const { editableBlock, visualBottomOfAppendableStack } =
+      page.taskBlocks.catActor;
+
+    const own = await newBlockOf(pwPage, page, () =>
+      page.appendNewBlockTo("motion_movesteps", visualBottomOfAppendableStack),
+    );
+
+    await rebuildToolbox(pwPage, page);
+    await zoomOutTwice(pwPage);
+
+    await dragStackBelow(pwPage, page, editableBlock, own);
+    await expect(own.locator(editableBlock)).toHaveCount(1);
+    await waitForTheEditor(pwPage);
+
+    // the block of the task alone stays
+    await dragToToolbox(pwPage, page, editableBlock);
+    await expect(own.locator(editableBlock)).toHaveCount(1);
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget + 1,
+    );
+
+    await dragToToolbox(pwPage, page, own);
+
+    await expect(own).toHaveCount(0);
+
+    test.fail();
+    await expect(inWorkspace(pwPage, editableBlock)).toHaveCount(1, bugTimeout);
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+      bugTimeout,
+    );
+  });
+
+  // Known bug: a block of the task that was brought back by undo is no longer treated as one, also
+  // in an appendable stack, where it is also no longer grey.
+  test("keeps a task block brought back by undo closed in an appendable stack after the toolbox was rebuilt", async ({
+    page: pwPage,
+  }) => {
+    const { page, task } = await TestTaskPage.load(pwPage);
+    const { editableBlock, visualBottomOfAppendableStack } =
+      page.taskBlocks.catActor;
+
+    const own = await newBlockOf(pwPage, page, () =>
+      page.appendNewBlockTo("motion_movesteps", visualBottomOfAppendableStack),
+    );
+    await zoomOutTwice(pwPage);
+    await dragStackBelow(pwPage, page, editableBlock, own);
+    await expect(own.locator(editableBlock)).toHaveCount(1);
+    await waitForTheEditor(pwPage);
+
+    await dragToToolbox(pwPage, page, own);
+    await expect(own).toHaveCount(0);
+
+    await pwPage.keyboard.press("ControlOrMeta+Z");
+    await expectBothBlocks(pwPage, page, task, own, editableBlock);
+    await dragStackBelow(
+      pwPage,
+      page,
+      editableBlock,
+      own.locator("> .blocklyPath").first(),
+    );
+    await expect(own.locator(editableBlock)).toHaveCount(1);
+    await waitForTheEditor(pwPage);
+
+    await rebuildToolbox(pwPage, page);
+    test.fail();
+    await expect(editableBlock).toHaveClass(
+      /frozen-block-appendable/,
+      bugTimeout,
+    );
+
+    await dragToToolbox(pwPage, page, editableBlock);
+
+    await expect(inWorkspace(pwPage, editableBlock)).toHaveCount(1, bugTimeout);
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget + 1,
+      bugTimeout,
+    );
+  });
 });
