@@ -7,6 +7,7 @@ import {
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { TargetPanePage } from "./page-objects/target-pane";
+import { ToolboxPage } from "./page-objects/toolbox-page";
 import { sendRpc, sendTask } from "./rpc-helpers";
 import tasks from "./tasks";
 
@@ -126,6 +127,36 @@ test.describe("/edit target pane after a change of size", () => {
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
+  });
+
+  test("keeps the palette in place when the stage gets smaller while the sounds tab is shown", async ({
+    page: pwPage,
+  }) => {
+    await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const firstBlock = ToolboxPage.attach(pwPage).flyoutBlocks.first();
+    const palettePosition = async () =>
+      Math.round((await firstBlock.boundingBox())!.y);
+    const smallStageButton = pwPage.getByRole("button", {
+      name: "Switch to small stage",
+    });
+
+    await expect(firstBlock).toBeVisible();
+    const top = await palettePosition();
+    await pwPage.locator("svg.blocklyFlyout").first().hover();
+    await pwPage.mouse.wheel(0, 200);
+    await expect.poll(palettePosition).toBeLessThan(top);
+    const before = await palettePosition();
+    const sizeBefore = await workspaceSize(pwPage);
+
+    await pane.tab("Sounds").click();
+    await expect(firstBlock).toBeHidden();
+    await smallStageButton.click();
+    await expect(smallStageButton).toHaveAttribute("aria-pressed", "true");
+    await pane.tab("Code").click();
+    await expect(firstBlock).toBeVisible();
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+    expect(await palettePosition()).toEqual(before);
   });
 
   test("centers the blocks of a task that is loaded after the stage got smaller while the sounds tab is shown", async ({
