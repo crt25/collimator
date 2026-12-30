@@ -370,7 +370,11 @@ test.describe("/solve block activity", () => {
     const page = ActivityPage.attach(pwPage);
     await page.resetZoom();
 
-    const repeat = await page.createNewStack("control_repeat");
+    // taken by its left side, because its center is empty, and dropped above the stacks of the task
+    const repeat = await page.createNewStack("control_repeat", {
+      grab: { x: 8, y: 50 },
+      drop: { x: 400, y: 80 },
+    });
     const repeatId = await page.idOf(repeat);
     await page.dropNewBlockIntoBodyOf("motion_movesteps", repeat);
 

@@ -236,7 +236,22 @@ export class ScratchEditorPage {
     });
   }
 
-  async createNewStack(opcode: string) {
+  /**
+   * @param places.grab where to take the block in the toolbox, from its top left corner. Its center by
+   * default, which is an empty place in a block with a body, such as repeat.
+   * @param places.drop where to let go, from the top left corner of the workspace. Near the bottom right
+   * corner by default, where a high block can connect to a stack above it.
+   */
+  async createNewStack(
+    opcode: string,
+    {
+      grab,
+      drop,
+    }: {
+      grab?: { x: number; y: number };
+      drop?: { x: number; y: number };
+    } = {},
+  ) {
     const stackDropMargin = 150;
 
     const getStackDropCoordinate = (canvasSize: number) =>
@@ -254,7 +269,8 @@ export class ScratchEditorPage {
 
     await this.getBlockInToolbox(opcode).dragTo(this.blockCanvas, {
       force: true,
-      targetPosition: {
+      sourcePosition: grab,
+      targetPosition: drop ?? {
         // keep the new stack away from the toolbox
         // on a workspace thinner than twice the margin, fallback to its midpoint
         x: getStackDropCoordinate(canvasBounds.width),
