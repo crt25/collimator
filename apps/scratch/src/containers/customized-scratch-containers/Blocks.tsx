@@ -211,8 +211,10 @@ class Blocks extends React.Component<Props, State> {
   private workspace?: Workspace;
   private blocks?: HTMLElement;
   private _renderedToolboxXML?: string;
+  private builtToolboxXML?: string;
   private setToolboxRefreshEnabled?: (enabled: boolean) => void;
   private toolboxUpdateTimeout?: number;
+  private centerWhenShown = false;
 
   private fieldChangeDebouncers = new Map<
     string,
@@ -298,6 +300,10 @@ class Blocks extends React.Component<Props, State> {
     }
 
     this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+
+    // the toolbox may still be the one built before a language change, and reused
+    // blocks keep their texts: reuse only once a toolbox built here has been drawn
+    this.getWorkspaceFlyout().setRecyclingEnabled(false);
 
     overrideBlockDuplicateOption({
       canEditTask: this.props.canEditTask ?? true,
@@ -467,18 +473,25 @@ class Blocks extends React.Component<Props, State> {
     if (this.props.isVisible) {
       // Scripts tab
       this.getWorkspace().setVisible(true);
+      let redrawn: Promise<void> | undefined;
       if (
         prevProps.locale !== this.props.locale ||
         this.props.locale !== this.props.vm.getLocale()
       ) {
         // call setLocale if the locale has changed, or changed while the blocks were hidden.
         // vm.getLocale() will be out of sync if locale was changed while not visible
-        this.setLocale();
+        redrawn = this.setLocale();
       } else {
         this.refreshWorkspace();
       }
 
       window.dispatchEvent(new Event("resize"));
+
+      if (this.centerWhenShown) {
+        this.centerWhenShown = false;
+        // a new language draws the blocks again, at the remembered position
+        Promise.resolve(redrawn).then(() => this.centerBlocks());
+      }
     } else {
       this.getWorkspace().setVisible(false);
     }
@@ -510,15 +523,14 @@ class Blocks extends React.Component<Props, State> {
 
   setLocale() {
     this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
-    this.props.vm.setLocale(this.props.locale, this.props.messages).then(() => {
-      const flyout = this.getWorkspaceFlyout();
+    return this.props.vm
+      .setLocale(this.props.locale, this.props.messages)
+      .then(() => {
+        const flyout = this.getWorkspaceFlyout();
 
-      flyout.setRecyclingEnabled(false);
-      this.refreshWorkspace();
-      this.withToolboxUpdates(() => {
-        flyout.setRecyclingEnabled(true);
+        flyout.setRecyclingEnabled(false);
+        this.refreshWorkspace();
       });
-    });
   }
 
   updateToolbox() {
@@ -533,6 +545,10 @@ class Blocks extends React.Component<Props, State> {
     const offset = workspace.toolbox_.getCategoryScrollOffset();
     workspace.updateToolbox(this.props.toolboxXML);
     this._renderedToolboxXML = this.props.toolboxXML;
+
+    if (this.props.toolboxXML === this.builtToolboxXML) {
+      this.getWorkspaceFlyout().setRecyclingEnabled(true);
+    }
 
     // In order to catch any changes that mutate the toolbox during "normal runtime"
     // (variable changes/etc), re-enable toolbox refresh.
@@ -654,6 +670,18 @@ class Blocks extends React.Component<Props, State> {
       this.requestToolboxUpdate();
     }
 
+    // a hidden workspace without a height cannot be centered, this waits until it is shown
+    this.centerWhenShown =
+      !this.props.isVisible && !workspace.getMetrics()?.viewHeight;
+
+    if (!this.centerWhenShown) {
+      this.centerBlocks();
+    }
+  };
+
+  centerBlocks() {
+    const workspace = this.getWorkspace();
+
     const blockId =
       workspace
         .getAllBlocks()
@@ -666,7 +694,7 @@ class Blocks extends React.Component<Props, State> {
     } else {
       workspace.scrollCenter();
     }
-  };
+  }
 
   updateToolboxBlockValue(id: string, value: string) {
     this.withToolboxUpdates(() => {
@@ -762,7 +790,7 @@ class Blocks extends React.Component<Props, State> {
         xml: string;
       }[];
 
-      return makeToolboxXML(
+      this.builtToolboxXML = makeToolboxXML(
         false,
         target.isStage,
         target.id,
@@ -775,6 +803,8 @@ class Blocks extends React.Component<Props, State> {
           : "",
         this.props.canEditTask ? null : this.props.vm.crtConfig?.allowedBlocks,
       );
+
+      return this.builtToolboxXML;
     } catch {
       return null;
     }
@@ -1162,6 +1192,13 @@ class Blocks extends React.Component<Props, State> {
 
     if (!isBlocked) {
       this.props.vm.blockListener(event);
+    } else if (event.type === "endDrag") {
+      // the vm still has to end the drag, but must not copy the blocks
+      this.props.vm.blockListener({
+        type: event.type,
+        blockId: event.blockId,
+        isOutside: false,
+      });
     }
 
     if (!this.blocks) {

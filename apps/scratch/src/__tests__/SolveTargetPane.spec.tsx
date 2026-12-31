@@ -668,16 +668,10 @@ test.describe("/solve target pane", () => {
     await expect(sprite2).not.toHaveClass(tileStates.receivedBlocks);
   });
 
-  // Known bug (B18): when the limit refuses a copy the drag end never reaches the editor, so the
-  // sprites stay raised, as if a block were still being dragged. The expectation below is the correct
-  // behavior, so the test is expected to fail until this is fixed.
   test("takes the raised look off the tiles after a copy that the limit refuses", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
-    // using up the limit and dragging is long when every worker is busy, and a timeout counts as a
-    // failure of the run even in a test that is expected to fail
+    // using up the limit and dragging is long when every worker is busy
     test.slow();
 
     const { page } = await TestTaskPage.load(pwPage);
@@ -695,7 +689,7 @@ test.describe("/solve target pane", () => {
     const canvas = (await page.blockCanvas.boundingBox())!;
     await pwPage.mouse.move(canvas.x + canvas.width / 2, canvas.y + 100);
 
-    // the drag has ended long ago, so the failure does not need the long default wait
+    // the drag has ended long ago, so this does not need the long default wait
     await expect(sprite2).not.toHaveClass(tileStates.raised, { timeout: 3000 });
   });
 

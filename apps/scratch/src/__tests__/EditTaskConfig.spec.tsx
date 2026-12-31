@@ -9,6 +9,9 @@ import { EditTaskPage } from "./page-objects/edit-task";
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { exportedCrtConfig, sendRpc } from "./rpc-helpers";
+import { loadTask } from "./helpers";
+import tasks from "./tasks";
+import { changedTask } from "./tasks/task-builders";
 
 declare global {
   interface Window {
@@ -155,14 +158,9 @@ test.describe("/edit task config", () => {
     await expect(taskConfig.stageInteraction).not.toBeChecked();
   });
 
-  // Known bug: the maximum execution time typed into the form stays in the field when the
-  // form is closed without saving, although the other settings are restored. The expectation is
-  // the correct behavior, so the test is expected to fail until this is fixed.
   test("shows the saved maximum execution time again when the task config is closed without saving", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page } = await AssertionTaskPage.load(pwPage);
     const { taskConfig } = ModesPage.attach(pwPage);
 
@@ -172,6 +170,29 @@ test.describe("/edit task config", () => {
 
     await page.openTaskConfig();
     await expect(taskConfig.maximumExecutionTime).toHaveValue("5");
+  });
+
+  test("shows the default maximum execution time again for a task without one when the task config is closed without saving", async ({
+    page: pwPage,
+  }) => {
+    const task = changedTask(tasks.assertionTask, {
+      crt: (crt) => {
+        (crt as unknown as Record<string, unknown>).maximumExecutionTimeInMs =
+          null;
+      },
+    });
+    await loadTask(pwPage, task);
+    const page = ModesPage.attach(pwPage);
+    const { taskConfig } = page;
+
+    await page.openTaskConfig();
+    await expect(taskConfig.maximumExecutionTime).toHaveValue("30");
+    await taskConfig.maximumExecutionTime.fill("60");
+    await taskConfig.close.click();
+    await expect(page.taskConfigForm).toHaveCount(0);
+
+    await page.openTaskConfig();
+    await expect(taskConfig.maximumExecutionTime).toHaveValue("30");
   });
 
   test("exports a maximum execution time of zero as zero", async ({

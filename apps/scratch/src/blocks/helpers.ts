@@ -173,10 +173,7 @@ const shouldPreventBlockCreation = (
     const hasActiveGesture = !!(workspace as any).currentGesture_;
     if (hasActiveGesture) {
       pendingRejectionBlockIds.add(event.blockId ?? "");
-      // the editor creates a shadow block itself, when a reporter leaves its input
-      if (!(block as unknown as { isShadow: () => boolean }).isShadow()) {
-        refusedBlockIds.add(eventBlockId);
-      }
+      refusedBlockIds.add(eventBlockId);
     } else {
       // the block is already on the workspace, so we must explicitly undo to remove it
       // see Blockly.onKeyDown_ in scratch-blocks/core/blockly.js
@@ -291,6 +288,22 @@ const countStackBlocksInRuntimeByType = (
 ): Record<string, number> =>
   countBlocksByType(blocks.filter((block) => findBlockInRuntime(vm, block.id)));
 
+// A shadow block in an input with a stored default value is that value, which the editor puts back on
+// its own, as when a reporter leaves. An input just added, as to a custom block, has none stored.
+const isDefaultValuePutBack = (block: ScratchBlocksExtended.Block): boolean => {
+  const candidate = block as unknown as {
+    isShadow: () => boolean;
+    outputConnection: {
+      targetConnection: { getShadowDom: () => Element | null } | null;
+    } | null;
+  };
+
+  return (
+    candidate.isShadow() &&
+    !!candidate.outputConnection?.targetConnection?.getShadowDom()
+  );
+};
+
 /**
  * Check if adding blocks from the flyout would exceed the limits set in the config.
  * It checks the number of blocks currently used in the workspace and the number of blocks being added, and compares it to the limits set in the config.
@@ -303,6 +316,10 @@ export const wouldExceedLimits = (
   const config = vm.crtConfig;
   if (!config) {
     console.debug(`${logModule} No config found, not blocking any blocks`);
+    return false;
+  }
+
+  if (isDefaultValuePutBack(block)) {
     return false;
   }
 

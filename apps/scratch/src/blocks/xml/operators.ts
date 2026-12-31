@@ -24,18 +24,12 @@ export enum OperatorsOpCode {
   mathop = "operator_mathop",
 }
 
-const apple = ScratchBlocks.ScratchMsgs.translate(
-  "OPERATORS_JOIN_APPLE",
-  "apple",
-);
-const banana = ScratchBlocks.ScratchMsgs.translate(
-  "OPERATORS_JOIN_BANANA",
-  "banana",
-);
-const letter = ScratchBlocks.ScratchMsgs.translate(
-  "OPERATORS_LETTEROF_APPLE",
-  "a",
-);
+const apple = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("OPERATORS_JOIN_APPLE", "apple");
+const banana = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("OPERATORS_JOIN_BANANA", "banana");
+const letter = (): string =>
+  ScratchBlocks.ScratchMsgs.translate("OPERATORS_LETTEROF_APPLE", "a");
 
 const operatorXmlByOpCode: Record<
   OperatorsOpCode,
@@ -158,12 +152,12 @@ const operatorXmlByOpCode: Record<
         <block type="operator_join">
             <value name="STRING1">
                 <shadow type="text">
-                    <field name="TEXT">${apple} </field>
+                    <field name="TEXT">${apple()} </field>
                 </shadow>
             </value>
             <value name="STRING2">
                 <shadow type="text">
-                    <field name="TEXT">${banana}</field>
+                    <field name="TEXT">${banana()}</field>
                 </shadow>
             </value>
         </block>`,
@@ -179,7 +173,7 @@ const operatorXmlByOpCode: Record<
             </value>
             <value name="STRING">
                 <shadow type="text">
-                    <field name="TEXT">${apple}</field>
+                    <field name="TEXT">${apple()}</field>
                 </shadow>
             </value>
         </block>`,
@@ -190,7 +184,7 @@ const operatorXmlByOpCode: Record<
         <block type="operator_length">
             <value name="STRING">
                 <shadow type="text">
-                    <field name="TEXT">${apple}</field>
+                    <field name="TEXT">${apple()}</field>
                 </shadow>
             </value>
         </block>`,
@@ -201,12 +195,12 @@ const operatorXmlByOpCode: Record<
         <block type="operator_contains" id="operator_contains">
             <value name="STRING1">
                 <shadow type="text">
-                    <field name="TEXT">${apple}</field>
+                    <field name="TEXT">${apple()}</field>
                 </shadow>
             </value>
             <value name="STRING2">
                 <shadow type="text">
-                    <field name="TEXT">${letter}</field>
+                    <field name="TEXT">${letter()}</field>
                 </shadow>
             </value>
         </block>`,

@@ -1,6 +1,11 @@
 import { StudentActionType } from "../../../types/scratch-student-activities";
 import { WorkspaceChangeEvent } from "../../../types/scratch-workspace";
-import { isBlockPartOfLargeStack, wasPartOfLargeStack } from "../scratch-block";
+import {
+  isBlockPartOfLargeStack,
+  isOfDragEndedOutside,
+  wasPartOfLargeStack,
+  wasPutUnderParent,
+} from "../scratch-block";
 import { isTrackableStudentAction } from "./helpers";
 import type { Block } from "scratch-blocks";
 
@@ -13,6 +18,11 @@ export const shouldTrackMoveBlock = (
     return false;
   }
 
-  // Move/Remove only tracks blocks in large stacks
-  return isBlockPartOfLargeStack(block) || wasPartOfLargeStack(event);
+  // Move/Remove only tracks blocks in large stacks and blocks put into another
+  return (
+    isBlockPartOfLargeStack(block) ||
+    wasPartOfLargeStack(event) ||
+    // The editor takes back a drop outside of the workspace
+    (wasPutUnderParent(block, event) && !isOfDragEndedOutside(event))
+  );
 };

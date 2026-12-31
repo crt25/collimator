@@ -103,15 +103,9 @@ test.describe("/solve task loading", () => {
     );
   });
 
-  // Known bug: when the request that sets the language also fails, the error is in the
-  // language the app had before the request (English here), not in the requested one, although a
-  // French translation exists. The expectation is the correct behavior, so the test is expected to
-  // fail until this is fixed.
   test("gives the error message in the language of the request that fails", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const failed = await sendTask(pwPage, createMissingAssetsTask().file, {
       id: 1,
       params: { language: "fr" },

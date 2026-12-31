@@ -6,6 +6,11 @@ import type { WorkspaceChangeEvent } from "../../../types/scratch-workspace";
 
 const logModule = `${logBaseModule}[scratch-block/lifecycle]`;
 
+let groupOfDragEndedOutside: string | null | undefined = null;
+
+export const isOfDragEndedOutside = (event: WorkspaceChangeEvent): boolean =>
+  event.group === groupOfDragEndedOutside;
+
 interface BlockLifecycleParams {
   event: WorkspaceChangeEvent;
   vm: VM;
@@ -40,6 +45,9 @@ export const handleBlockLifecycle = ({
 
     case "endDrag":
       {
+        // The moves of a drop carry the same group and are handled later
+        groupOfDragEndedOutside = event.isOutside ? event.group : null;
+
         // When a block is dragged onto another sprite, the VM copies it into
         // that target after this event is processed (BLOCK_DRAG_END ->
         // shareBlocksToTarget resolves in a promise callback), so no

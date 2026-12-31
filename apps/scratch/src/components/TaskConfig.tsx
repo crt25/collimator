@@ -35,6 +35,9 @@ const Label = styled.label`
   }
 `;
 
+const getMaximumExecutionTimeInS = (config: ScratchCrtConfig) =>
+  (config.maximumExecutionTimeInMs ?? defaultMaximumExecutionTimeInMs) / 1000;
+
 const TaskConfig = ({
   vm,
   isShown,
@@ -110,10 +113,7 @@ const TaskConfig = ({
       vm.crtConfig.allowedBlocks.customBlocks ?? false,
     );
     setAllowVariableBlocks(vm.crtConfig.allowedBlocks.variables ?? false);
-    setMaximumExecutionTimeInS(
-      (vm.crtConfig?.maximumExecutionTimeInMs ??
-        defaultMaximumExecutionTimeInMs) / 1000,
-    );
+    setMaximumExecutionTimeInS(getMaximumExecutionTimeInS(vm.crtConfig));
     setEnableStageInteractions(vm.crtConfig?.enableStageInteractions ?? false);
   }, [
     vm.crtConfig,
@@ -171,6 +171,7 @@ const TaskConfig = ({
     setEnableAssertions(assertionsEnabled);
 
     if (isShown && vm.crtConfig) {
+      setMaximumExecutionTimeInS(getMaximumExecutionTimeInS(vm.crtConfig));
       configSnapshot.current = {
         allowedBlocks: { ...vm.crtConfig.allowedBlocks },
         enableStageInteractions: vm.crtConfig.enableStageInteractions ?? false,

@@ -43,7 +43,8 @@ const xmlEscape = function (unsafe: string): string {
 const xmlOpen = '<xml style="display: none">';
 const xmlClose = "</xml>";
 
-const allBlocksAreDisabled = `<category name="${xmlEscape(formatMessage(messages.allBlocksDisabled))}" />`;
+const allBlocksAreDisabled = (): string =>
+  `<category name="${xmlEscape(formatMessage(messages.allBlocksDisabled))}" />`;
 
 /**
  * The number of blocks that are allowed to be used for a given task.
@@ -284,7 +285,7 @@ const makeToolboxXML = function (
 
   if (!everything.find((xml) => xml.includes("<category"))) {
     // if all blocks are disabled, show a message
-    everything.push(allBlocksAreDisabled);
+    everything.push(allBlocksAreDisabled());
   }
 
   everything.push(xmlClose);

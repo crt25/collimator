@@ -7,6 +7,7 @@ import {
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
 import { TargetPanePage } from "./page-objects/target-pane";
+import { ToolboxPage } from "./page-objects/toolbox-page";
 import { sendRpc, sendTask } from "./rpc-helpers";
 import tasks from "./tasks";
 
@@ -79,10 +80,6 @@ test.describe("/edit target pane after a change of size", () => {
     await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
 
-    // Known bug: a smaller stage while another tab is shown moves the blocks of the hidden code
-    // workspace, so the test is expected to fail from here on until this is fixed.
-    test.fail();
-
     await pane.tab("Sounds").click();
     await expect(stack).toBeHidden();
     await smallStageButton.click();
@@ -122,10 +119,6 @@ test.describe("/edit target pane after a change of size", () => {
     await expect.poll(() => workspaceSize(pwPage)).toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
 
-    // Known bug: a smaller window while another tab is shown moves the blocks of the hidden code
-    // workspace, so the test is expected to fail from here on until this is fixed.
-    test.fail();
-
     await pane.tab("Sounds").click();
     await expect(stack).toBeHidden();
     await pwPage.setViewportSize(smallerViewport);
@@ -134,6 +127,36 @@ test.describe("/edit target pane after a change of size", () => {
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
     expect(await stackPosition(page)).toEqual(before);
+  });
+
+  test("keeps the palette in place when the stage gets smaller while the sounds tab is shown", async ({
+    page: pwPage,
+  }) => {
+    await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const firstBlock = ToolboxPage.attach(pwPage).flyoutBlocks.first();
+    const palettePosition = async () =>
+      Math.round((await firstBlock.boundingBox())!.y);
+    const smallStageButton = pwPage.getByRole("button", {
+      name: "Switch to small stage",
+    });
+
+    await expect(firstBlock).toBeVisible();
+    const top = await palettePosition();
+    await pwPage.locator("svg.blocklyFlyout").first().hover();
+    await pwPage.mouse.wheel(0, 200);
+    await expect.poll(palettePosition).toBeLessThan(top);
+    const before = await palettePosition();
+    const sizeBefore = await workspaceSize(pwPage);
+
+    await pane.tab("Sounds").click();
+    await expect(firstBlock).toBeHidden();
+    await smallStageButton.click();
+    await expect(smallStageButton).toHaveAttribute("aria-pressed", "true");
+    await pane.tab("Code").click();
+    await expect(firstBlock).toBeVisible();
+    await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
+    expect(await palettePosition()).toEqual(before);
   });
 
   test("centers the blocks of a task that is loaded after the stage got smaller while the sounds tab is shown", async ({
@@ -172,10 +195,6 @@ test.describe("/edit target pane after a change of size", () => {
     await pane.tab("Code").click();
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
-
-    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
-    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
-    test.fail();
 
     expect(await stackPosition(page)).toEqual(centered);
   });
@@ -225,10 +244,52 @@ test.describe("/edit target pane after a change of size", () => {
     await expect(stack).toBeVisible();
     await expect.poll(() => workspaceSize(pwPage)).not.toEqual(sizeBefore);
 
-    // Known bug: blocks that are centered while the code workspace is hidden after a change of size
-    // end up behind the toolbox, so the test is expected to fail from here on until this is fixed.
-    test.fail();
-
     expect(await stackPosition(page)).toEqual(centered);
+  });
+
+  test("centers the blocks in the new language when the task is asked for after the language changed and the stage got smaller while the costumes tab is shown", async ({
+    page: pwPage,
+  }) => {
+    const { page } = await TestTaskPage.load(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const stack = page.taskBlocks.catActor.visualTopOfEditableStack;
+
+    await expect(stack).toBeVisible();
+    const textBefore = (await stack.textContent())!;
+
+    // the change of language builds the editor anew, so the costumes tab has to be opened again
+    await pane.tab("Costumes").click();
+    await expect(stack).toBeHidden();
+    const changed = await sendRpc(pwPage, {
+      id: 60,
+      method: "setLocale",
+      params: "fr",
+    });
+    expect(changed.error).toBeUndefined();
+    await expect(page.stage).toContainText("Scène");
+    await pane.tab("Costumes").click();
+    await expect(stack).toBeHidden();
+    const smallStageButton = pwPage.getByRole("button", {
+      name: "Passer à la petite scène",
+    });
+    await smallStageButton.click();
+    await expect(smallStageButton).toHaveAttribute("aria-pressed", "true");
+    const hidden = await sendRpc(pwPage, { id: 61, method: "getTask" });
+    expect(hidden.error).toBeUndefined();
+    await pane.tab("Code").click();
+    // the blocks are drawn again in the new language once the code tab is shown
+    await expect(stack).not.toHaveText(textBefore);
+    const returned = await stackPosition(page);
+
+    // control: asking for the task with the code tab shown centers the blocks, wherever they were scrolled to
+    await pwPage.locator(".blocklySvg").first().hover();
+    await pwPage.mouse.wheel(0, 100);
+    await expect.poll(() => stackPosition(page)).not.toEqual(returned);
+    const scrolled = await stackPosition(page);
+    const shown = await sendRpc(pwPage, { id: 62, method: "getTask" });
+    expect(shown.error).toBeUndefined();
+    await expect.poll(() => stackPosition(page)).not.toEqual(scrolled);
+
+    expect(await stackPosition(page)).toEqual(returned);
   });
 });

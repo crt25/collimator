@@ -5,8 +5,9 @@ import {
 } from "./mock-message-event";
 import { EditTaskPage, Extension } from "./page-objects/edit-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
+import { TargetPanePage } from "./page-objects/target-pane";
 import { ToolboxPage } from "./page-objects/toolbox-page";
-import { sendTask } from "./rpc-helpers";
+import { sendRpc, sendTask } from "./rpc-helpers";
 import tasks from "./tasks";
 import { changedTask } from "./tasks/task-builders";
 
@@ -424,6 +425,33 @@ test.describe("/edit toolbox", () => {
       .toEqual(["costume1", "switch costume to"]);
   });
 
+  test("keeps a text typed into the toolbox when another sprite is selected", async ({
+    page: pwPage,
+  }) => {
+    const page = ToolboxPage.attach(pwPage);
+    const say = page.getBlockInToolbox("looks_say");
+    const switchCostume = page.getTargetBlockInToolbox("looks_switchcostumeto");
+
+    await sendTask(pwPage, tasks.testTask.file);
+    await expect
+      .poll(() => page.fieldTexts(switchCostume))
+      .toEqual(["costume2", "switch costume to"]);
+
+    await page.getCategory("Looks").click();
+    await say.locator("g.blocklyEditableText").click();
+    await pwPage.locator("input.blocklyHtmlInput").fill("typed");
+    await pwPage.keyboard.press("Enter");
+    await expect.poll(() => page.fieldTexts(say)).toEqual(["typed", "say"]);
+
+    await selectSprite(page, "Sprite2");
+    // the toolbox has been drawn for the other sprite
+    await expect
+      .poll(() => page.fieldTexts(switchCostume))
+      .toEqual(["costume1", "switch costume to"]);
+
+    await expect.poll(() => page.fieldTexts(say)).toEqual(["typed", "say"]);
+  });
+
   test("offers the last sound of the sprite in the sound blocks", async ({
     page: pwPage,
   }) => {
@@ -612,13 +640,23 @@ test.describe("/edit toolbox", () => {
     );
   });
 
+  test("translates the default letter of the contains block", async ({
+    page: pwPage,
+  }) => {
+    const page = ToolboxPage.attach(pwPage);
+
+    await sendTask(pwPage, tasks.testTask.file, {
+      params: { language: "fr" },
+    });
+
+    await expect
+      .poll(() => page.fieldTexts(page.getBlockInToolbox("operator_contains")))
+      .toEqual(["pomme", "p", "contient", "?"]);
+  });
+
   test("translates the default texts of the say, think, ask and join blocks", async ({
     page: pwPage,
   }) => {
-    // Bug B21: the default texts are read once when the module is loaded, so they stay in
-    // English after the language is set to French (the category names do change)
-    test.fail();
-
     const page = ToolboxPage.attach(pwPage);
 
     await sendTask(pwPage, tasks.testTask.file, {
@@ -635,6 +673,31 @@ test.describe("/edit toolbox", () => {
     await expect
       .poll(() => page.fieldTexts(page.getBlockInToolbox("operator_join")))
       .toEqual(["pomme ", "banane", "regrouper", "et"]);
+  });
+
+  test("shows the example texts of the current language after changes made with the costumes open", async ({
+    page: pwPage,
+  }) => {
+    const page = ToolboxPage.attach(pwPage);
+    const pane = TargetPanePage.attach(pwPage);
+    const say = page.getBlockInToolbox("looks_say");
+
+    await sendTask(pwPage, tasks.testTask.file);
+    await expect.poll(() => page.fieldTexts(say)).toEqual(["Hello!", "say"]);
+
+    await pane.tab("Costumes").click();
+    await sendRpc(pwPage, { id: 50, method: "setLocale", params: "fr" });
+    await expect(page.stage).toContainText("Scène");
+
+    // Sprite1 has two costumes, Sprite2 one
+    await page.getSpriteSelectorItem("Sprite2").click();
+    await expect(pane.assetItems).toHaveCount(1);
+
+    await sendRpc(pwPage, { id: 51, method: "setLocale", params: "en" });
+    await expect(page.stage).toContainText("Stage");
+    await pane.tab("Code").click();
+
+    await expect.poll(() => page.fieldTexts(say)).toEqual(["Hello!", "say"]);
   });
 });
 

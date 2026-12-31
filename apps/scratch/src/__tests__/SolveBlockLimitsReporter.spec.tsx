@@ -192,7 +192,6 @@ test.describe("/solve removing a reporter from a number input", () => {
   });
 
   for (const { way, remove } of removals) {
-    // Known bug: the input is left empty.
     test(`shows the number of the input again after the student removes their reporter ${way}`, async ({
       page: pwPage,
     }) => {
@@ -203,14 +202,12 @@ test.describe("/solve removing a reporter from a number input", () => {
       await expect(inWorkspace(pwPage, reporter)).toHaveCount(0);
       await expect(inWorkspace(pwPage, own)).toHaveCount(1);
 
-      test.fail();
       await expect(numberIn(inWorkspace(pwPage, own), "25")).toHaveCount(
         1,
         bugTimeout,
       );
     });
 
-    // Known bug: the reporter comes back beside the blocks, not into the input.
     test(`puts the reporter back into the input on undo after the student removed it ${way}`, async ({
       page: pwPage,
     }) => {
@@ -224,14 +221,12 @@ test.describe("/solve removing a reporter from a number input", () => {
       await waitForTheRefusal(pwPage);
       await expect(inWorkspace(pwPage, reporter)).toHaveCount(1);
 
-      test.fail();
       await expect(
         inWorkspace(pwPage, own).locator(`[data-id='${reporter}']`),
       ).toHaveCount(1, bugTimeout);
     });
   }
 
-  // Known bug: the same with a block inside the reporter, which goes and comes back with it.
   test("puts a reporter with a block inside back into the input on undo", async ({
     page: pwPage,
   }) => {
@@ -255,7 +250,6 @@ test.describe("/solve removing a reporter from a number input", () => {
     await waitForTheRefusal(pwPage);
     await expect(innerInReporter).toHaveCount(1);
 
-    test.fail();
     await expect(
       inWorkspace(pwPage, own).locator(`[data-id='${reporter}']`),
     ).toHaveCount(1, bugTimeout);
