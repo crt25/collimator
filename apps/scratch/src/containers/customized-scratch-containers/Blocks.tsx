@@ -558,6 +558,8 @@ class Blocks extends React.Component<Props, State> {
       addBlockConfigButtons(this.props.vm, this.blocks, this.props.canEditTask);
 
       if (!this.props.canEditTask) {
+        // only here, and not when a project is loaded: an export loads the project again,
+        // and the blocks tell whose they are only once it has returned.
         freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
       }
     }
@@ -663,12 +665,6 @@ class Blocks extends React.Component<Props, State> {
       workspace.centerOnBlock(blockId);
     } else {
       workspace.scrollCenter();
-    }
-
-    if (this.blocks && !this.props.canEditTask) {
-      // the project is frequently reloaded in dev mode,
-      // so we need to re-freeze the blocks on reload.
-      freezeTaskBlocks(this.props.vm, this.getWorkspace(), this.blocks);
     }
   };
 

@@ -6,6 +6,7 @@ import {
 import { isTopOfItsStack } from "./freezing-helpers";
 import { TestTaskPage } from "./page-objects/test-task";
 import { ScratchEditorPage } from "./page-objects/scratch-editor";
+import { sendRpc } from "./rpc-helpers";
 
 declare global {
   interface Window {
@@ -166,15 +167,9 @@ test.describe("/solve block freezing", () => {
     );
   });
 
-  // Known bug: after another sprite was selected and the first one again, the frozen and
-  // appendable markings are gone from the blocks, and blocks can be connected above both stacks.
-  // The expectations below are the correct behavior, so the test is expected to fail until this is
-  // fixed (test.fail turns an unexpected pass into a failure).
   test("keeps frozen and appendable stacks closed after another sprite was selected", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page } = await TestTaskPage.load(pwPage);
     const {
       topOfFrozenStack,
@@ -231,15 +226,9 @@ test.describe("/solve block freezing", () => {
     );
   });
 
-  // Known bug: when the toolbox is rebuilt (here by a language change), every block of an
-  // appendable stack, including the ones the student added, gets the appendable marking and can no
-  // longer be dragged. The expectations below are the correct behavior, so the test is expected to
-  // fail until this is fixed.
   test("lets the student delete a block added to an appendable stack after the toolbox was refreshed", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     const { page, task } = await TestTaskPage.load(pwPage);
     const { visualTopOfAppendableStack, visualBottomOfAppendableStack } =
       page.taskBlocks.catActor;
@@ -250,6 +239,17 @@ test.describe("/solve block freezing", () => {
     );
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       task.blocksOfMainTarget + 1,
+    );
+
+    // the new block is part of the appendable stack
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the editor tells the VM about the dropped block one tick later; a rebuild before that would
+    // leave the block outside the stack
+    await pwPage.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
     );
 
     // changing the language rebuilds the toolbox and marks the blocks of the stacks again
@@ -271,6 +271,66 @@ test.describe("/solve block freezing", () => {
       visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
     );
 
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+  });
+
+  // The app loads the project again when the platform fetches the submission, and the blocks of
+  // the stacks are marked again. After a language change the editor is mounted anew, so its
+  // listeners for a loaded project run in another order than at the start.
+  test("lets the student delete a block added to an appendable stack after a language change and a fetched submission", async ({
+    page: pwPage,
+  }) => {
+    const { page, task } = await TestTaskPage.load(pwPage);
+    const { visualTopOfAppendableStack, visualBottomOfAppendableStack } =
+      page.taskBlocks.catActor;
+
+    await pwPage.evaluate(() => {
+      const event = new window.MockMessageEvent(window.parent, {
+        id: 52,
+        method: "setLocale",
+        params: "fr",
+      });
+
+      window.dispatchEvent(event);
+    });
+    await expect(page.stage).toContainText("Scène");
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+
+    await page.appendNewBlockTo(
+      "motion_movesteps",
+      visualBottomOfAppendableStack,
+    );
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the editor tells the VM about the dropped block one tick later
+    await pwPage.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
+    );
+
+    const response = await sendRpc(pwPage, { id: 53, method: "getSubmission" });
+    expect(response.error).toBeUndefined();
+    await expect(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]"),
+    ).toHaveCount(4);
+
+    // the added block is the last block of the appendable stack
+    await page.removeBlock(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
+    );
+    await expect(page.blocksOfCurrentTarget).toHaveCount(
+      task.blocksOfMainTarget,
+    );
+
+    // the task blocks of the stack stay closed
+    await page.removeBlock(
+      visualTopOfAppendableStack.locator("g.blocklyDraggable[data-id]").last(),
+    );
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       task.blocksOfMainTarget,
     );

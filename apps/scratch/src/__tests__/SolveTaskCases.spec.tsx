@@ -186,15 +186,9 @@ test.describe("/solve task cases", () => {
     expect(await countPosted(pwPage, "postTaskStarted")).toBe(1);
   });
 
-  // Known bug (same cause as the one for the toolbox refresh): the whole stack that is open to
-  // students gets its marking, the block the student added included, so it cannot be dragged or deleted
-  // after the submission is opened again. The expectation is the correct behavior, so the test is
-  // expected to fail until this is fixed.
   test("lets the student delete a block of a reopened submission", async ({
     page: pwPage,
   }) => {
-    test.fail();
-
     await sendSubmission(
       pwPage,
       tasks.assertionTask.file,

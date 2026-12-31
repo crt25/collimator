@@ -550,6 +550,9 @@ test.describe("/solve toolbox", () => {
 
     // a student can use it
     await page.getCategory("My Blocks").click();
+    // the click scrolls the flyout; a trial click waits until the block has stopped moving, so that
+    // the drag, which does not wait by itself, takes hold of it
+    await call.click({ trial: true });
     await page.createNewStack("procedures_call");
     await expect(page.blocksOfCurrentTarget).toHaveCount(
       blocksWithDefinition + 1,
@@ -587,11 +590,6 @@ test.describe("/solve toolbox", () => {
   test("shows the variables made in the second sprite in its variables category", async ({
     page: pwPage,
   }) => {
-    // Bug B23 (teacher report, item 6): a variable made while the second sprite is selected is
-    // created (it is in the submission) but is not shown in the toolbox of any sprite, so students
-    // cannot use it
-    test.fail();
-
     const page = ToolboxPage.attach(pwPage);
     // the reporter of the variable (the dropdowns of the other variable blocks show the name too)
     const variable = (name: string) =>
@@ -604,12 +602,6 @@ test.describe("/solve toolbox", () => {
     await makeVariable(pwPage, "globalvar", "For all sprites");
     await makeVariable(pwPage, "localvar", "For this sprite only");
 
-    // both variables exist
-    expect(await variablesInSubmission(pwPage, 5)).toMatchObject({
-      Stage: expect.arrayContaining(["globalvar"]),
-      Sprite2: ["localvar"],
-    });
-
     await expect(variable("globalvar")).toHaveCount(1);
     await expect(variable("localvar")).toHaveCount(1);
 
@@ -620,5 +612,11 @@ test.describe("/solve toolbox", () => {
     );
     await expect(variable("globalvar")).toHaveCount(1);
     await expect(variable("localvar")).toHaveCount(0);
+
+    // both variables are in the submission
+    expect(await variablesInSubmission(pwPage, 5)).toMatchObject({
+      Stage: expect.arrayContaining(["globalvar"]),
+      Sprite2: ["localvar"],
+    });
   });
 });

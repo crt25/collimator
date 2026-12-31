@@ -370,7 +370,11 @@ test.describe("/solve block activity", () => {
     const page = ActivityPage.attach(pwPage);
     await page.resetZoom();
 
-    const repeat = await page.createNewStack("control_repeat");
+    // taken by its left side, because its center is empty, and dropped above the stacks of the task
+    const repeat = await page.createNewStack("control_repeat", {
+      grab: { x: 8, y: 50 },
+      drop: { x: 400, y: 80 },
+    });
     const repeatId = await page.idOf(repeat);
     await page.dropNewBlockIntoBodyOf("motion_movesteps", repeat);
 
@@ -505,7 +509,10 @@ test.describe("/solve block activity", () => {
     page: pwPage,
   }) => {
     const { page, task, taskBlocks } = await ActivityPage.load(pwPage);
-    const stack = taskBlocks.visualTopOfEditableStack;
+    // only in the block canvas: a copy of a deleted block, with its id, fades out beside the canvas
+    const stack = page.blockCanvas
+      .locator(".blocklyBlockCanvas")
+      .locator(taskBlocks.visualTopOfEditableStack);
 
     // where the stack is, seen from the frozen stack: the workspace is scrolled on the way
     const place = async (): Promise<{ x: number; y: number }> => {
